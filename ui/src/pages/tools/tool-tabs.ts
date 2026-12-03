@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   ClipboardPaste,
   FlaskConical,
@@ -30,7 +31,7 @@ export const ADVANCED_TABS = [
 export const DEVELOPER_TABS = [
   { key: "gateways", label: "Gateways", icon: Network },
   { key: "profiles", label: "Profiles", icon: Layers },
-  { key: "smoke-lab", label: "Smoke Lab", icon: FlaskConical },
+  { key: "smoke-lab", label: __uiText("Smoke Lab"), icon: FlaskConical },
 ] as const;
 
 export const TOOL_TABS = [...ADVANCED_TABS, ...DEVELOPER_TABS] as const;

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
@@ -15,7 +16,7 @@ import { describeError } from "@/api/errors";
 const inviteRoleOptions = [
   {
     value: "viewer",
-    label: "Viewer",
+    label: __uiText("Viewer"),
     description: "Can view organization work and follow along.",
     gets: "View-only organization membership.",
   },
@@ -27,13 +28,13 @@ const inviteRoleOptions = [
   },
   {
     value: "admin",
-    label: "Admin",
+    label: __uiText("Admin"),
     description: "Recommended for operators who need to invite people, create agents, and approve joins.",
     gets: "Can create agents, invite users, assign tasks, and approve join requests.",
   },
   {
     value: "owner",
-    label: "Owner",
+    label: __uiText("Owner"),
     description: "Full organization access, including membership management.",
     gets: "Everything in Admin, plus managing members.",
   },
@@ -77,7 +78,7 @@ export function InvitesSection() {
       afterFallback?.();
     }
     pushToast({
-      title: "Clipboard unavailable",
+      title: __uiText("Clipboard unavailable"),
       body: unavailableBody,
       tone: "warn",
     });
@@ -130,7 +131,7 @@ export function InvitesSection() {
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to create invite",
+        title: __uiText("Failed to create invite"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -145,7 +146,7 @@ export function InvitesSection() {
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to revoke invite",
+        title: __uiText("Failed to revoke invite"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -212,9 +213,7 @@ export function InvitesSection() {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium">{option.label}</span>
                       {option.value === "operator" ? (
-                        <Badge variant="outline" className="border-border text-muted-foreground">
-                          Default
-                        </Badge>
+                        <Badge variant="outline" className="border-border text-muted-foreground">{__uiText("Default")}{" "}</Badge>
                       ) : null}
                     </span>
                     <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
@@ -232,7 +231,7 @@ export function InvitesSection() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={() => createInviteMutation.mutate()} disabled={createInviteMutation.isPending}>
-            {createInviteMutation.isPending ? "Creating…" : "Create invite"}
+            {createInviteMutation.isPending ? __uiText("Creating…") : "Create invite"}
           </Button>
           <span className="text-sm text-muted-foreground">Invite history below keeps the audit trail.</span>
         </div>
@@ -244,9 +243,7 @@ export function InvitesSection() {
                 <div className="text-sm font-medium">Latest invite link</div>
                 {latestInviteCopied ? (
                   <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
-                    <Check className="h-3.5 w-3.5" />
-                    Copied
-                  </div>
+                    <Check className="h-3.5 w-3.5" />{__uiText("Copied")}{" "}</div>
                 ) : null}
               </div>
               <div className="text-sm text-muted-foreground">
@@ -275,9 +272,7 @@ export function InvitesSection() {
                   setLatestInviteCopied(copied);
                 }}
               >
-                <Copy className="h-4 w-4" />
-                Copy link
-              </Button>
+                <Copy className="h-4 w-4" />{__uiText("Copy link")}{" "}</Button>
             </div>
           </div>
         ) : null}
@@ -308,10 +303,10 @@ export function InvitesSection() {
                   <tr className="border-b border-border">
                     <th className="px-5 py-3 font-medium text-muted-foreground">State</th>
                     <th className="px-5 py-3 font-medium text-muted-foreground">For</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Invited by</th>
-                    <th className="px-5 py-3 font-medium text-muted-foreground">Created</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{__uiText("Invited by")}</th>
+                    <th className="px-5 py-3 font-medium text-muted-foreground">{__uiText("Created")}</th>
                     <th className="px-5 py-3 font-medium text-muted-foreground">Join request</th>
-                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Action</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">{__uiText("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -348,9 +343,7 @@ export function InvitesSection() {
                             variant="outline"
                             onClick={() => revokeMutation.mutate(invite.id)}
                             disabled={revokeMutation.isPending}
-                          >
-                            Revoke
-                          </Button>
+                          >{__uiText("Revoke")}{" "}</Button>
                         ) : (
                           <span className="text-xs text-muted-foreground">Inactive</span>
                         )}

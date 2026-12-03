@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ExecutionAgentQueue } from "@paperclipai/shared";
 import { Hourglass } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -60,8 +61,6 @@ export function AgentQueueWaitChip({ queue }: { queue: ExecutionAgentQueue | nul
       aria-label={title}
       data-testid="agent-queue-wait-chip"
     >
-      <Hourglass className="size-3" aria-hidden="true" />
-      Waiting
-    </span>
+      <Hourglass className="size-3" aria-hidden="true" />{__uiText("Waiting")}{" "}</span>
   );
 }

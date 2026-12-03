@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   Component,
   createContext,
@@ -601,9 +602,7 @@ function LauncherModalShell({
             size="sm"
             className="ml-auto"
             onClick={() => void closeLauncher(instance.key, { reason: "programmatic" })}
-          >
-            Close
-          </Button>
+          >{__uiText("Close")}{" "}</Button>
         </div>
         <div
           className={cn(

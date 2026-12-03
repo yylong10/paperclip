@@ -439,6 +439,8 @@ export interface PaperclipClaudeSettingsIdentity {
  * or a resumable session and forces a fresh launch.
  */
 export interface SessionFingerprintIdentity {
+  readonly sessionConfigOverrides?: ReadonlyArray<{ key: string; value: string }>;
+  readonly approvedPermissionTitles?: readonly string[];
   readonly agentIdentityKeyId?: string;
   readonly acpxAgent: string;
   readonly agentCommand: string;
@@ -516,3 +518,5 @@ export interface AcpRunContext {
   readonly sessionKey: string;
   readonly launchEnvironment: LaunchEnvironment;
 }
+
+

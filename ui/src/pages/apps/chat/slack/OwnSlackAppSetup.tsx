@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
@@ -146,7 +147,7 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
         </Button>
         <div id="slack-configuration-token-help" className="space-y-3 pb-3 text-sm">
           <ol className="list-decimal space-y-2 pl-5">
-            <li>In Slack app settings, find <strong>Your App Configuration Tokens</strong> and choose <strong>Generate Token</strong>.</li>
+            <li>In Slack app settings, find <strong>Your App Configuration Tokens</strong>{" "}{__uiText("and choose")}{" "}<strong>Generate Token</strong>.</li>
             <li>Select the workspace where you want to install your bot.</li>
             <li>Copy the <strong>Access Token</strong> and paste it below.</li>
           </ol>

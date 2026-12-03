@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2 } from "lucide-react";
@@ -120,7 +121,7 @@ export function ChatIdentityConfirm() {
       </div>
       <dl className={cn("divide-y divide-border border-y border-border", ANALYTICS_MASK_CLASS)}>
         <div className="flex items-center justify-between gap-4 py-3">
-          <dt className="text-sm text-muted-foreground">Provider</dt>
+          <dt className="text-sm text-muted-foreground">{__uiText("Provider")}</dt>
           <dd className="text-sm font-medium">
             {providerNames[identity.provider]}
           </dd>
@@ -137,7 +138,7 @@ export function ChatIdentityConfirm() {
           <dd className="text-right text-sm font-medium">{paperclipAccount}</dd>
         </div>
         <div className="flex items-center justify-between gap-4 py-3">
-          <dt className="text-sm text-muted-foreground">Agent</dt>
+          <dt className="text-sm text-muted-foreground">{__uiText("Agent")}</dt>
           <dd className="text-sm font-medium">
             {identity.botLabel ?? "Paperclip agent"}
           </dd>

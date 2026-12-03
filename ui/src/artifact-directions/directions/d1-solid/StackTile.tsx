@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LabGroup } from "../../kit";
@@ -109,7 +110,7 @@ export function StackTile({ group }: { group: LabGroup }) {
             {/* Always two lines — what is in it, then when — so the feet of a row line up; a long count wraps inside its own line. */}
             <p className={cn(META_TEXT, "flex min-w-0 flex-1 flex-col text-(--solid-meta)")}>
               <Counts lead={count} of={group.artifacts} />
-              <span className="truncate">Updated {group.updatedLabel}</span>
+              <span className="truncate">{__uiText("Updated")}{" "}{group.updatedLabel}</span>
             </p>
             <a
               data-primary

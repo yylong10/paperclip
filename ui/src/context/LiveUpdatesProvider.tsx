@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { LiveTranscriptInterests, DISCONNECTED_TRANSCRIPT_STREAM } from "../lib/live-transcript-interests";
 import { RUN_STARTUP_STAGES, resolveAgentAppearance, TASK_IDENTITY_CHANGED_FIELD, issueActivityChangesTaskIdentity, type RunStartupStage } from "@paperclipai/shared";
 import { getPageVisibility, usePageVisibility } from "../lib/page-visibility";
@@ -60,7 +61,6 @@ import {
 } from "../lib/optimistic-issue-runs";
 import { useConnectivityStore } from "../lib/connectivity";
 import { queryKeys } from "../lib/queryKeys";
-import { isReplayWorkContentSourceChange, replayWorkContentQueryKeys } from "../lib/analytics/replay-work-content";
 import { extractCompanyPrefixFromPath, toCompanyRelativePath } from "../lib/company-routes";
 import { useLocation } from "../lib/router";
 import { agentRouteRef } from "../lib/utils";
@@ -1333,7 +1333,7 @@ function buildAgentStatusToast(
     title,
     body,
     tone,
-    action: { label: "View agent", href: `/agents/${agentId}` },
+    action: { label: __uiText("View agent"), href: `/agents/${agentId}` },
     dedupeKey: `agent-status:${agentId}:${status}`,
   };
 }
@@ -1401,7 +1401,7 @@ function buildRunStatusToast(
     body,
     tone,
     ttlMs: status === "succeeded" ? 5000 : 7000,
-    action: { label: "View run", href: `/agents/${agentId}/runs/${runId}` },
+    action: { label: __uiText("View run"), href: `/agents/${agentId}/runs/${runId}` },
     dedupeKey: `run-status:${runId}:${status}`,
   };
 }
@@ -1655,13 +1655,6 @@ function invalidateActivityQueries(
 
   if (action?.startsWith("ai_connection.") || action?.startsWith("connection_grant.")) {
     queryClient.invalidateQueries({ queryKey: ["ai-connections", companyId] });
-  }
-
-  if (isReplayWorkContentSourceChange(action)) {
-    // A new Google or Slack source must mask session replay at once: the reset
-    // drops the cached lists, so work content stays masked until they reload.
-    void queryClient.resetQueries({ queryKey: replayWorkContentQueryKeys.connections(companyId) });
-    void queryClient.resetQueries({ queryKey: replayWorkContentQueryKeys.chatEndpoints(companyId) });
   }
 
   if (action?.startsWith("primary_agent.") || action?.startsWith("agent.") || action?.startsWith("resource_membership.")) {

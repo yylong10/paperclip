@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AppContextMenu, contextLinkInfo, type ContextAction } from "@/components/AppContextMenu";
 import * as RouterDom from "react-router-dom";
 import type { NavigateOptions, To } from "react-router-dom";
 import type { Issue } from "@paperclipai/shared";
@@ -58,6 +59,7 @@ export function useCaseHref(): (...segments: string[]) => string {
 export * from "react-router-dom";
 
 type CompanyLinkProps = React.ComponentProps<typeof RouterDom.Link> & {
+  contextActions?: ContextAction[];
   disableIssueQuicklook?: boolean;
   issuePrefetch?: Issue | null;
   issueQuicklookSide?: React.ComponentProps<typeof IssueLinkQuicklook>["issueQuicklookSide"];
@@ -67,6 +69,7 @@ type CompanyLinkProps = React.ComponentProps<typeof RouterDom.Link> & {
 export const Link = React.forwardRef<HTMLAnchorElement, CompanyLinkProps>(
   function CompanyLink({
     to,
+    contextActions,
     disableIssueQuicklook = false,
     issuePrefetch = null,
     issueQuicklookSide,
@@ -77,8 +80,12 @@ export const Link = React.forwardRef<HTMLAnchorElement, CompanyLinkProps>(
     const resolvedTo = resolveTo(to, companyPrefix);
     const issuePathId = parseIssuePathIdFromPath(typeof resolvedTo === "string" ? resolvedTo : resolvedTo.pathname);
 
+    const href = RouterDom.useHref(resolvedTo);
+    const contextNavigate = RouterDom.useNavigate();
+    const wrap = (child: React.ReactElement) => contextLinkInfo(href)
+      ? <AppContextMenu href={href} actions={contextActions} onNavigate={contextNavigate}>{child}</AppContextMenu> : child;
     if (issuePathId) {
-      return (
+      return wrap(
         <IssueLinkQuicklook
           ref={ref}
           to={resolvedTo}
@@ -92,7 +99,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, CompanyLinkProps>(
       );
     }
 
-    return <RouterDom.Link ref={ref} to={resolvedTo} {...props} />;
+    return wrap(<RouterDom.Link ref={ref} to={resolvedTo} {...props} />);
   },
 );
 

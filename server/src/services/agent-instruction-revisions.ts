@@ -1,3 +1,4 @@
+import { externalInstructionRevisionService } from "./external-instruction-history.js";
 import { currentPluginInteractionOrigin } from "./plugin-interaction-context.js";
 import { extractAgentMentionIds } from "@paperclipai/shared";
 import { assertAgentInteraction } from "./agent-interaction-policy.js";
@@ -481,19 +482,24 @@ export function agentInstructionRevisionService(db: Db) {
       suffix: end ? a.slice(-end).join("") : "",
     };
   }
+  const external = externalInstructionRevisionService(db);
+  async function usesExternal(target: InstructionTarget) {
+    const [agent] = await db.select().from(agents).where(and(eq(agents.id,target.agentId),eq(agents.companyId,target.companyId)));
+    return agent ? agentInstructionsBundleMode(agent) === "external" : false;
+  }
   return {
     readCommittedForRuntime,
-    readCurrent,
+    readCurrent: async (target: InstructionTarget, actor: AuthorizationActor) => await usesExternal(target) ? external.readCurrent(target, actor) : readCurrent(target, actor),
     readForPluginReset,
     commitPluginReset: (input: Omit<InstructionCommitInput, "source"> & { configuredEntryFile: string }, actor: PluginResetActor) =>
       commitInternal({ ...input, source: "api" }, actor, input.configuredEntryFile),
-    readRevision,
-    history,
-    diff,
+    readRevision: async (target: Parameters<typeof readRevision>[0], actor: AuthorizationActor) => await usesExternal(target) ? external.readRevision(target, actor) : readRevision(target, actor),
+    history: async (target: Parameters<typeof history>[0], actor: AuthorizationActor) => await usesExternal(target) ? external.history(target, actor) : history(target, actor),
+    diff: async (target: Parameters<typeof diff>[0], actor: AuthorizationActor) => await usesExternal(target) ? external.diff(target, actor) : diff(target, actor),
     materializeCurrent,
-    commit: (input: InstructionCommitInput, actor: AuthorizationActor) =>
-      commitInternal(input, actor),
-    restore: (
+    commit: async (input: InstructionCommitInput, actor: AuthorizationActor) =>
+      await usesExternal(input) ? external.commit(input, actor) : commitInternal(input, actor),
+    restore: async (
       input: InstructionTarget & {
         entryFile: string;
         baseRevisionId: string;
@@ -501,6 +507,6 @@ export function agentInstructionRevisionService(db: Db) {
       },
       actor: AuthorizationActor,
     ) =>
-      commitInternal({ ...input, restoreRevisionId: input.revisionId }, actor),
+      await usesExternal(input) ? external.restore(input, actor) : commitInternal({ ...input, restoreRevisionId: input.revisionId }, actor),
   };
 }

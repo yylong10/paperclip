@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMutation } from "@tanstack/react-query";
 import { ENVIRONMENT_LEASE_POLICIES, WORKSPACE_SOURCE_VERIFICATION_REASONS } from "@paperclipai/shared";
 import { issuesApi } from "../api/issues";
@@ -32,7 +33,7 @@ export function RunWorkspaceSourceInspection({ issueId, runId, companyId }: { is
         {pending ? "Inspecting recovery…" : "Inspect recovery"}
       </Button>
       {error ? <p role="alert" className="text-xs text-destructive">
-        {error instanceof Error ? error.message : "Recovery inspection failed. Try inspecting again."}
+        {error instanceof Error ? error.message : __uiText("Recovery inspection failed. Try inspecting again.")}
       </p> : null}
       {listing.data?.actions.length === 0 ? <p className="text-xs text-muted-foreground">No recorded recovery action for this run.</p> : null}
       {listing.data?.actions.map(action => (
@@ -48,7 +49,7 @@ export function RunWorkspaceSourceInspection({ issueId, runId, companyId }: { is
       ))}
       {current ? <div className="space-y-2 text-xs" role="status">
         <p className="font-medium">Current recorded-source identity</p>
-        <p className="font-mono text-muted-foreground">Action {current.actionId}</p>
+        <p className="font-mono text-muted-foreground">{__uiText("Action")}{" "}{current.actionId}</p>
         <p className="text-muted-foreground">This read-only observation checks recorded identity. It does not confirm provider termination, local files, or successful preservation.</p>
         {current.status === "verified" ? <p>Recorded-source identity verified.</p>
           : current.status === "not_inspected" ? <p>Source not inspected: this record exceeds the inspection limit.</p>

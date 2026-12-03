@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanySecret } from "@paperclipai/shared";
@@ -45,7 +46,7 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
     },
     onError: (err) =>
       pushToast({
-        title: "Couldn't remove your value",
+        title: __uiText("Couldn't remove your value"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -60,7 +61,7 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
   );
 
   return (
-    <section aria-label="My secrets" className="flex flex-1 flex-col gap-4">
+    <section aria-label={__uiText("My secrets")} className="flex flex-1 flex-col gap-4">
       <p className="max-w-xl text-sm text-muted-foreground">
         Values only you provide. Agents use them when they work for you.
         {missingCount > 0 ? (
@@ -164,9 +165,7 @@ function MyUserSecretRow({
               : `Added ${relativeTime(secret.createdAt)}`}
           </span>
           {!disabledDefinition ? (
-            <Button variant="ghost" size="sm" onClick={onSet}>
-              Replace
-            </Button>
+            <Button variant="ghost" size="sm" onClick={onSet}>{__uiText("Replace")}{" "}</Button>
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

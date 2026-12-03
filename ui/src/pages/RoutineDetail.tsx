@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Issue, RoutineDetail as RoutineDetailType, RoutineTrigger } from "@paperclipai/shared";
@@ -399,9 +400,9 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
     if (!routineTitle) return;
     setBreadcrumbs(
       view === "routine"
-        ? [{ label: "Routines", href: "/routines" }, { label: routineTitle }]
+        ? [{ label: __uiText("Routines"), href: "/routines" }, { label: routineTitle }]
         : [
-            { label: "Routines", href: "/routines" },
+            { label: __uiText("Routines"), href: "/routines" },
             { label: routineTitle, href: routinePath(routineId) },
             { label: view === "history" ? "Version history" : "Audit log" },
           ],

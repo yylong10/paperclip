@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import type { CloudInstanceHealthStatus } from "@/api/health";
 import { cloudStackEntryUrl } from "@/lib/cloudLinks";
@@ -23,8 +24,8 @@ export function CloudSignIn({ cloud, returnTo }: { cloud: CloudInstanceHealthSta
       <h1 className="text-xl font-semibold">Sign in to Paperclip Cloud</h1>
       <p role="alert" className="text-sm text-muted-foreground">
         {entryUrl
-          ? "We couldn't restore your session. Continue to Paperclip Cloud to try again."
-          : "Cloud sign-in is unavailable for this workspace. Please contact your administrator."}
+          ? __uiText("We couldn't restore your session. Continue to Paperclip Cloud to try again.")
+          : __uiText("Cloud sign-in is unavailable for this workspace. Please contact your administrator.")}
       </p>
       {entryUrl && (
         <Button asChild>

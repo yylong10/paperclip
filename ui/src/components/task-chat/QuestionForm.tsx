@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Check,
@@ -179,9 +180,7 @@ function SelectOption({
         <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium leading-5 text-foreground">
           <span>{label}</span>
           {recommended ? (
-            <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground">
-              Recommended
-            </span>
+            <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground">{__uiText("Recommended")}</span>
           ) : null}
         </span>
         {description ? (
@@ -566,7 +565,7 @@ function QuestionFormForRequest({
             {decision && questionSet.questions.length > 1 ? <span>{page + 1}.</span> : null}
             <MarkdownBody mediaMode="reference" linkIssueReferences={false} className={cn("min-w-0", decision && "text-(length:--text-compact)")}>{question.prompt}</MarkdownBody>
           </div>
-          {decision ? <span aria-hidden className="text-muted-foreground"> · {question.required ? "Required" : "Optional"}</span> : null}
+          {decision ? <span aria-hidden className="text-muted-foreground"> · {question.required ? __uiText("Required") : __uiText("Optional")}</span> : null}
         </div>
         {question.helpText ? (
           <p className="mt-1 text-xs leading-4 text-muted-foreground">
@@ -637,7 +636,7 @@ function QuestionFormForRequest({
             <div className="space-y-1.5">
               <SelectOption
                 id={`${id}-${question.id}-custom`}
-                label={question.customAnswer?.label ?? "Other"}
+                label={question.customAnswer?.label ?? __uiText("Other")}
                 selected={isCustomActive}
                 multiple={multiple}
                 disabled={disabled || working != null}
@@ -671,7 +670,7 @@ function QuestionFormForRequest({
         </div>
       )}
       {currentError && attemptedQuestions[question.id] ? (
-        <p role="alert" className="mt-2 text-xs text-destructive">{currentError}</p>
+        <p role="alert" className="mt-2 text-xs text-destructive">{__uiText(currentError)}</p>
       ) : null}
   </>;
   return (
@@ -702,7 +701,7 @@ function QuestionFormForRequest({
       <div aria-live="assertive">
         {errorMessage ? (
           <div className="mt-2 rounded-sm border border-destructive/60 bg-destructive/10 px-2.5 py-2 text-sm text-destructive">
-            {errorMessage}
+            {__uiText(errorMessage)}
           </div>
         ) : null}
       </div>
@@ -718,9 +717,7 @@ function QuestionFormForRequest({
             >
               {working === "cancel" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
-              ) : null}{" "}
-              Cancel
-            </Button>
+              ) : null}{" "}{__uiText("Cancel")}</Button>
           ) : null}
           {!question.required ? (
             <Button
@@ -729,9 +726,7 @@ function QuestionFormForRequest({
               variant="outline"
               disabled={busy}
               onClick={skipQuestion}
-            >
-              Skip
-            </Button>
+            >{__uiText("Skip")}</Button>
           ) : null}
           <Button
             type="button"
@@ -742,7 +737,7 @@ function QuestionFormForRequest({
             {working === "submit" ? (
               <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
             ) : null}
-            {isLastPage ? (questionSet.submitLabel ?? "Submit answers") : "Next"}
+            {isLastPage ? (questionSet.submitLabel ?? "Submit answers") : __uiText("Next")}
           </Button>
         </div>
       </DecisionCardFooter>

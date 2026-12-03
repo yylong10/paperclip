@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type { Agent } from "@paperclipai/shared";
 import { Building2, ChevronRight, CircleHelp, Users } from "lucide-react";
@@ -36,7 +37,7 @@ export function SecretProvidedBy({ perUser, coverage }: { perUser: boolean; cove
     <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="truncate">
-        {perUser ? "Each user" : "Organization"}
+        {perUser ? "Each user" : __uiText("Organization")}
         {perUser && coverage ? <> · {coverage}</> : null}
       </span>
     </span>
@@ -48,9 +49,7 @@ export function HowSecretsWork() {
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground">
-          <CircleHelp className="h-3.5 w-3.5" aria-hidden />
-          How secrets work
-        </button>
+          <CircleHelp className="h-3.5 w-3.5" aria-hidden />{__uiText("How secrets work")}{" "}</button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 text-sm">
         <ol className="flex list-decimal flex-col gap-2 pl-4 text-muted-foreground">

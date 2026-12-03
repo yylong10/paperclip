@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -113,7 +114,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       pushToast({ title: "Smoke services started", tone: "success" });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: "Couldn't start services", body: describeError(e).body, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: __uiText("Couldn't start services"), body: describeError(e).body, tone: "error" }),
   });
 
   const stopMutation = useMutation({
@@ -122,7 +123,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       pushToast({ title: "Smoke services stopped", tone: "info" });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: "Couldn't stop services", body: describeError(e).body, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: __uiText("Couldn't stop services"), body: describeError(e).body, tone: "error" }),
   });
 
   const installMutation = useMutation({
@@ -134,7 +135,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       });
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: "Couldn't install fixtures", body: describeError(e).body, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: __uiText("Couldn't install fixtures"), body: describeError(e).body, tone: "error" }),
   });
 
   const resetMutation = useMutation({
@@ -144,7 +145,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       setSelectedRunId(null);
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: "Couldn't reset", body: describeError(e).body, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: __uiText("Couldn't reset"), body: describeError(e).body, tone: "error" }),
   });
 
   const runSmokeMutation = useMutation({
@@ -158,7 +159,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       setSelectedRunId(r.run.id);
       refresh();
     },
-    onError: (e: Error) => pushToast({ title: "Couldn't start a run", body: describeError(e).body, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: __uiText("Couldn't start a run"), body: describeError(e).body, tone: "error" }),
   });
 
   const anyMutating =
@@ -178,7 +179,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
         </div>
         <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
           The Smoke Lab is an experimental developer surface for exercising the integration paths
-          against deterministic local fixtures. Turn on <code className="rounded bg-muted px-1 py-0.5 text-xs">Smoke Lab</code>{" "}
+          against deterministic local fixtures. Turn on <code className="rounded bg-muted px-1 py-0.5 text-xs">{__uiText("Smoke Lab")}</code>{" "}
           under Settings → Experimental to enable it.
         </p>
       </div>
@@ -198,8 +199,8 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       <header>
         <div className="flex flex-wrap items-center gap-2">
           <FlaskConical className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-xl font-bold text-foreground">Smoke Lab</h1>
-          <Badge variant="outline">Experimental</Badge>
+          <h1 className="text-xl font-bold text-foreground">{__uiText("Smoke Lab")}</h1>
+          <Badge variant="outline">{__uiText("Experimental")}</Badge>
           <a
             href="https://github.com/paperclipai/paperclip/blob/master/doc/connections/SMOKE-LAB-TUTORIAL.md"
             target="_blank"
@@ -246,9 +247,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
               variant="outline"
               onClick={() => stopMutation.mutate()}
               disabled={anyMutating}
-            >
-              Stop
-            </Button>
+            >{__uiText("Stop")}{" "}</Button>
             <Button
               size="sm"
               variant="outline"
@@ -263,8 +262,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
               onClick={() => resetMutation.mutate()}
               disabled={anyMutating}
             >
-              <RotateCcw className="h-4 w-4" /> Reset
-            </Button>
+              <RotateCcw className="h-4 w-4" />{" "}{__uiText("Reset")}{" "}</Button>
           </div>
         </div>
 
@@ -300,7 +298,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
               </div>
               <dl className="mt-3 space-y-1 text-xs">
                 <div className="flex items-baseline gap-2">
-                  <dt className="w-16 shrink-0 text-muted-foreground">URL</dt>
+                  <dt className="w-16 shrink-0 text-muted-foreground">{__uiText("URL")}</dt>
                   <dd className="min-w-0 break-all font-mono text-foreground">
                     {service.url ?? <span className="text-muted-foreground">not running</span>}
                   </dd>
@@ -342,7 +340,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">Path</th>
+                <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">{__uiText("Path")}</th>
                 {LIFECYCLE_STAGES.map((stage) => (
                   <th key={stage.key} className="px-2 py-2 text-center font-medium text-muted-foreground">
                     {stage.label}
@@ -384,7 +382,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-foreground">Runs</h2>
+            <h2 className="text-sm font-semibold text-foreground">{__uiText("Runs")}</h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className={cn("h-2 w-2 rounded-full", HEALTH_STYLES[health])} />
               {health === "unknown" ? "no runs yet" : health}
@@ -438,8 +436,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
             {activeRun && (
               <div className="flex flex-col">
                 <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-                  <span className="text-xs text-muted-foreground">
-                    Started {formatTime(activeRun.startedAt)} · finished {formatTime(activeRun.finishedAt)}
+                  <span className="text-xs text-muted-foreground">{__uiText("Started")}{" "}{formatTime(activeRun.startedAt)} · finished {formatTime(activeRun.finishedAt)}
                   </span>
                   <StatusBadge status={activeRun.status} />
                 </div>

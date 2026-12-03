@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 // token-extraction: allowlisted — intentional one-off decoration (DECISION-SHEET.md B1
 // user ruling). The bg-[...gradient...] / shadow-[...] literals in this demo/UX-lab page
 // are deliberate one-off decoration, reverted from --gradient-extract-*/--shadow-extract-*
@@ -255,9 +256,7 @@ export function IssueChatUxLab() {
               <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground/80">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70" />
-                </span>
-                Worked
-              </span>
+                </span>{__uiText("Worked")}{" "}</span>
               <span className="text-xs text-muted-foreground/60">for 1 min 24s</span>
             </div>
           </div>

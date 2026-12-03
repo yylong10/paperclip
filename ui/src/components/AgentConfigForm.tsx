@@ -1,11 +1,6 @@
-import { preferredLoginEnvironmentId, environmentLoginRequiresAgent, environmentSupportsLoginPty } from "@paperclipai/shared";
-import {
-  normalizeSubmittedBrowserCode,
-  validateSubmittedBrowserCode,
-} from "@/lib/onboarding-login-helpers";
-import { useVisibilityLoginRecovery } from "@/lib/use-visibility-login-recovery";
+import { uiText as __uiText } from "@/i18n/ui-text";
+import { environmentLoginRequiresAgent, environmentSupportsLoginPty } from "@paperclipai/shared";
 import { matchesAdapterLoginTarget, useAdapterLoginCancellation } from "./useAdapterLoginCancellation";
-import { QueryStateConflictError } from "@/lib/query-client";
 import { ACCOUNT_BOUND_MODEL_DISCOVERY_QUERY_OPTIONS, antigravityModelGroup, isAccountBoundAcpxAgent } from "@/lib/native-model-catalog";
 import { useConnectionModels } from "./ai-connections/useConnectionModels";
 import { agentHarnessName, agentHarnessType, agentRunner, paperclipRunnerProfileForHarness, normalizeClaudeRunnerOptions, type AgentRunnerChoice } from "@paperclipai/shared";
@@ -317,35 +312,35 @@ function formatArgList(value: unknown): string {
 }
 
 const openCodeThinkingEffortOptions = [
-  { id: "", label: "Auto" },
+  { id: "", label: __uiText("Auto") },
   { id: "minimal", label: "Minimal" },
-  { id: "low", label: "Low" },
-  { id: "medium", label: "Medium" },
-  { id: "high", label: "High" },
+  { id: "low", label: __uiText("Low") },
+  { id: "medium", label: __uiText("Medium") },
+  { id: "high", label: __uiText("High") },
   { id: "xhigh", label: "X-High" },
-  { id: "max", label: "Max" },
+  { id: "max", label: __uiText("Max") },
 ] as const;
 
 const cursorModeOptions = [
-  { id: "", label: "Auto" },
-  { id: "plan", label: "Plan" },
+  { id: "", label: __uiText("Auto") },
+  { id: "plan", label: __uiText("Plan") },
   { id: "ask", label: "Ask" },
 ] as const;
 
 const claudeThinkingEffortOptions = [
-  { id: "", label: "Auto" },
-  { id: "low", label: "Low" },
-  { id: "medium", label: "Medium" },
-  { id: "high", label: "High" },
+  { id: "", label: __uiText("Auto") },
+  { id: "low", label: __uiText("Low") },
+  { id: "medium", label: __uiText("Medium") },
+  { id: "high", label: __uiText("High") },
 ] as const;
 
 // Kimi exposes low/high/max (no "medium") via each model's support_efforts;
 // the kimi_local adapter maps a legacy "medium" onto "high" at runtime.
 const kimiThinkingEffortOptions = [
-  { id: "", label: "Auto" },
-  { id: "low", label: "Low" },
-  { id: "high", label: "High" },
-  { id: "max", label: "Max" },
+  { id: "", label: __uiText("Auto") },
+  { id: "low", label: __uiText("Low") },
+  { id: "high", label: __uiText("High") },
+  { id: "max", label: __uiText("Max") },
 ] as const;
 
 const MAX_TURN_CONTINUATION_DEFAULT_MAX_ATTEMPTS = 2;
@@ -1518,16 +1513,13 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
   // advertises the login pseudo-terminal capability. Read the capability for the
   // effective environment provider. The form reads the adapter login capability,
   // not the adapter name: every adapter login gates on this provider capability.
-  const loginEnvironmentId = preferredLoginEnvironmentId(effectiveLoginEnvironment, isRunnerHarness ? harnessType : adapterType, environmentCapabilities?.pluginLoginTargets,
-    { ownEnvironmentId: !isCreate && (props.agent.lifecycleState === "ready" || props.agent.lifecycleState === "verifying") ? savedLoginEnvironmentId : null, allowAutomatic: false });
-  const loginEnvironment = environments.find(env => env.id === loginEnvironmentId);
-  const providerSupportsLoginPty = environmentSupportsLoginPty(loginEnvironment, environmentCapabilities, isRunnerHarness ? harnessType : adapterType);
-  const loginRequiresAgent = environmentLoginRequiresAgent(loginEnvironment, environmentCapabilities);
+  const providerSupportsLoginPty = environmentSupportsLoginPty(effectiveLoginEnvironment, environmentCapabilities, isRunnerHarness ? harnessType : adapterType);
+  const loginRequiresAgent = environmentLoginRequiresAgent(effectiveLoginEnvironment);
   const showAdapterLogin =
     (isCreate || !currentAiConnection) &&
     adapterSupportsSandboxLogin &&
-    (!loginRequiresAgent || (!isCreate && savedLoginEnvironmentId === loginEnvironmentId)) &&
-    Boolean(loginEnvironmentId) &&
+    !(isCreate && loginRequiresAgent) &&
+    Boolean(effectiveLoginEnvironmentId) &&
     Boolean(selectedCompanyId) &&
     Boolean(authMissingCheck) &&
     providerSupportsLoginPty;
@@ -1596,8 +1588,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       // `showAdapterLogin` already requires a selected company and a non-empty
       // environment id, so both are present here.
       login:
-        showAdapterLogin && selectedCompanyId && loginEnvironmentId
-          ? { companyId: selectedCompanyId, adapterType: isRunnerHarness ? harnessType : adapterType, environmentId: loginEnvironmentId }
+        showAdapterLogin && selectedCompanyId && effectiveLoginEnvironmentId
+          ? { companyId: selectedCompanyId, adapterType: isRunnerHarness ? harnessType : adapterType, environmentId: effectiveLoginEnvironmentId }
           : null,
     });
     return () => {
@@ -1611,7 +1603,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
     showAdapterLogin,
     selectedCompanyId,
     adapterType,
-    loginEnvironmentId,
+    effectiveLoginEnvironmentId,
   ]);
 
   // Current model for display
@@ -1656,9 +1648,9 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
           : adapterType === "kimi_local"
             ? kimiThinkingEffortOptions
             : adapterType === "pi_local"
-              ? [{ id: "", label: "Auto" }, ...["off", "minimal", "low", "medium", "high", "xhigh"].map(id => ({ id, label: id }))]
+              ? [{ id: "", label: __uiText("Auto") }, ...["off", "minimal", "low", "medium", "high", "xhigh"].map(id => ({ id, label: id }))]
               : harnessType === "claude_local" || harnessType === "grok_local"
-                ? [{ id: "", label: "Auto" }, ...setupEfforts(harnessType, currentModelId).map((id) => ({
+                ? [{ id: "", label: __uiText("Auto") }, ...setupEfforts(harnessType, currentModelId).map((id) => ({
                     id,
                     label: id === "xhigh" ? "X-High" : id[0].toUpperCase() + id.slice(1),
                   }))]
@@ -1766,9 +1758,9 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
         {isDirty && !props.hideInlineSave && (
           <div className="sticky top-0 z-10 flex items-center justify-end border-b border-primary/20 bg-background/90 px-4 py-2 backdrop-blur-sm">
             <div className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground">Unsaved changes</span>
+              <span className="text-xs text-muted-foreground">{__uiText("Unsaved changes")}</span>
               <Button size="sm" onClick={handleSave} disabled={props.isSaving}>
-                {props.isSaving ? "Saving..." : "Save"}
+                {props.isSaving ? __uiText("Saving...") : __uiText("Save")}
               </Button>
             </div>
           </div>
@@ -1777,8 +1769,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
         {props.environmentVariablesPlacement === "secrets" && (
           <div data-config-section="environment-variables" className={cn(!cards && "border-b border-border")}>
             {cards
-              ? <h3 className="mb-3 text-sm font-medium">Environment variables</h3>
-              : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Environment variables</div>
+              ? <h3 className="mb-3 text-sm font-medium">{__uiText("Environment variables")}</h3>
+              : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Environment variables")}</div>
             }
             <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? (panels ? "rounded-lg bg-(--agent-detail-tile) p-(--agent-detail-module-inset)" : "rounded-lg border border-border p-4") : "px-4 pb-3")}>
               {environmentVariablesEditor}
@@ -1788,8 +1780,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
 
         <div data-config-section="secrets" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? <h3 className="mb-3 text-sm font-medium">Secret access</h3>
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Secret access</div>
+            ? <h3 className="mb-3 text-sm font-medium">{__uiText("Secret access")}</h3>
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Secret access")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "space-y-3 px-4 pb-3")}>
             <p className="text-xs text-muted-foreground">{help.secretAccess}</p>
@@ -1826,9 +1818,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter className="sm:justify-between">
-                  <Button type="button" variant="ghost" onClick={() => setPendingEnvBindConflict(null)}>
-                    Cancel
-                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => setPendingEnvBindConflict(null)}>{__uiText("Cancel")}{" "}</Button>
                   <div className="flex items-center gap-2">
                     <Button
                       type="button"
@@ -1857,8 +1847,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                         );
                         setPendingEnvBindConflict(null);
                       }}
-                    >
-                      Replace {pendingEnvBindConflict?.binding.envKey}
+                    >{__uiText("Replace")}{" "}{pendingEnvBindConflict?.binding.envKey}
                     </Button>
                   </div>
                 </DialogFooter>
@@ -1894,7 +1883,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
               {runnerUpgradePending ? "Upgrading…" : "Upgrade runner"}
             </Button>
           </div>
-          {runnerUpgradeError ? <p role="alert" className="text-sm text-destructive">{runnerUpgradeError}</p> : null}
+          {runnerUpgradeError ? <p role="alert" className="text-sm text-destructive">{__uiText(runnerUpgradeError)}</p> : null}
         </div>
       ) : null}
       {runnerUpgraded ? <p role="status" className="text-sm text-muted-foreground">Upgraded to Paperclip Runner.</p> : null}
@@ -1908,13 +1897,13 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {isDirty && !props.hideInlineSave && (
         <div className="sticky top-0 z-10 flex items-center justify-end px-4 py-2 bg-background/90 backdrop-blur-sm border-b border-primary/20">
           <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground">Unsaved changes</span>
+            <span className="text-xs text-muted-foreground">{__uiText("Unsaved changes")}</span>
             <Button
               size="sm"
               onClick={handleSave}
               disabled={!isCreate && props.isSaving}
             >
-              {!isCreate && props.isSaving ? "Saving..." : "Save"}
+              {!isCreate && props.isSaving ? __uiText("Saving...") : __uiText("Save")}
             </Button>
           </div>
         </div>
@@ -1924,20 +1913,20 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {!isCreate && (
         <div data-config-section="identity" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? <h3 className="text-sm font-medium mb-3">{props.sectionTitles?.["identity"] ?? "Identity"}</h3>
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Identity</div>
+            ? <h3 className="text-sm font-medium mb-3">{props.sectionTitles?.["identity"] ?? __uiText("Identity")}</h3>
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Identity")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
-            <Field label="Name" hint={help.name}>
+            <Field label={__uiText("Name")} hint={help.name}>
               <DraftInput
                 value={eff("identity", "name", props.agent.name)}
                 onCommit={(v) => mark("identity", "name", v)}
                 immediate
                 className={inputClass}
-                placeholder="Agent name"
+                placeholder={__uiText("Agent name")}
               />
             </Field>
-            <Field label="Title" hint={help.title}>
+            <Field label={__uiText("Title")} hint={help.title}>
               <DraftInput
                 value={eff("identity", "title", props.agent.title ?? "")}
                 onCommit={(v) => mark("identity", "title", v || null)}
@@ -1946,7 +1935,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                 placeholder="e.g. VP of Engineering"
               />
             </Field>
-            <Field label="Reports to" hint={help.reportsTo}>
+            <Field label={__uiText("Reports to")} hint={help.reportsTo}>
               <ReportsToPicker
                 agents={companyAgents}
                 value={eff("identity", "reportsTo", props.agent.reportsTo ?? null)}
@@ -1990,8 +1979,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
         // Render the environment read-only instead of the selectable picker.
         <div data-config-section="environment" className={cn(!cards && (isCreate ? "border-t border-border" : "border-b border-border"))}>
           {cards
-            ? (untitled("environment") ? null : <h3 className="text-sm font-medium mb-3">Environment</h3>)
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Environment</div>
+            ? (untitled("environment") ? null : <h3 className="text-sm font-medium mb-3">{__uiText("Environment")}</h3>)
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Environment")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
             <Field
@@ -2015,8 +2004,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       ) : showEnvironmentOverrideControl ? (
         <div data-config-section="environment" className={cn(!cards && (isCreate ? "border-t border-border" : "border-b border-border"))}>
           {cards
-            ? (untitled("environment") ? null : <h3 className="text-sm font-medium mb-3">Environment</h3>)
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Environment</div>
+            ? (untitled("environment") ? null : <h3 className="text-sm font-medium mb-3">{__uiText("Environment")}</h3>)
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Environment")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
             <Field label="Environment override">
@@ -2049,8 +2038,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       <div data-config-section="adapter" className={cn(!cards && (isCreate ? "border-t border-border" : "border-b border-border"))}>
         {untitled("adapter") && !showInlineAdapterTestEnvironmentButton ? null : <div className={cn(cards ? "flex items-center justify-between mb-3" : "px-4 py-2 flex items-center justify-between gap-2")}>
           {cards
-            ? (untitled("adapter") ? <span /> : <h3 className="text-sm font-medium">{props.sectionTitles?.["adapter"] ?? "Adapter"}</h3>)
-            : <span className="text-xs font-medium text-muted-foreground">Adapter</span>
+            ? (untitled("adapter") ? <span /> : <h3 className="text-sm font-medium">{props.sectionTitles?.["adapter"] ?? __uiText("Adapter")}</h3>)
+            : <span className="text-xs font-medium text-muted-foreground">{__uiText("Adapter")}</span>
           }
           {showInlineAdapterTestEnvironmentButton && (
             <Button
@@ -2067,7 +2056,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
         </div>}
         <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
           {showAdapterTypeField && isGrokBotRunner && (
-            <Field label="Harness" hint={help.adapterType}>
+            <Field label={__uiText("Harness")} hint={help.adapterType}>
               <div className="inline-flex items-center gap-1.5">
                 <AdapterMark type="grok_bot" className="size-4" />
                 <span>Grok Bot</span>
@@ -2088,7 +2077,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                       ? harnessType
                       : adapterType;
             return (
-            <Field label="Harness" hint={help.adapterType}>
+            <Field label={__uiText("Harness")} hint={help.adapterType}>
               <AdapterTypeDropdown
                 value={currentHarnessChoice}
                 disabledTypes={adapterPickerDisabledTypes}
@@ -2204,11 +2193,11 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
           {showInlineAdapterTestEnvironmentFeedback && showAdapterLogin && (
             <AdapterLoginPanel
               requiresAgent={loginRequiresAgent}
-              agentId={!isCreate && loginRequiresAgent && savedLoginEnvironmentId === loginEnvironmentId ? props.agent.id : undefined}
-              key={`${adapterType}:${loginEnvironmentId}`}
+              agentId={!isCreate && loginRequiresAgent ? props.agent.id : undefined}
+              key={`${adapterType}:${effectiveLoginEnvironmentId}`}
               companyId={selectedCompanyId!}
               adapterType={isRunnerHarness ? harnessType : adapterType}
-              environmentId={loginEnvironmentId!}
+              environmentId={effectiveLoginEnvironmentId!}
               onStored={isCreate ? handleClaudeLoginStored : handleClaudeLoginStoredEdit}
               onApplyStored={
                 isCreate ? handleApplyStoredClaudeLogin : handleApplyStoredClaudeLoginEdit
@@ -2219,7 +2208,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
 
           {/* Working directory */}
           {showLegacyWorkingDirectoryField && (
-            <Field label="Working directory (deprecated)" hint={help.cwd}>
+            <Field label={__uiText("Working directory (deprecated)")} hint={help.cwd}>
               <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5">
                 <FolderOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                 <DraftInput
@@ -2292,7 +2281,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                 emptyDetectHint="No model detected. Select or enter one manually."
               />
               {refreshModelsError ? (
-                <p className="text-xs text-destructive">{refreshModelsError}</p>
+                <p className="text-xs text-destructive">{__uiText(refreshModelsError)}</p>
               ) : connectionModelsError ? (
                 <p className="text-xs text-destructive">{describeError(connectionModelsError).body}</p>
               ) : !connectionModels && fetchedModelsView.kind === "error" ? (
@@ -2349,8 +2338,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {(
         <div data-config-section="configuration" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? (untitled("configuration") ? null : <h3 className="text-sm font-medium mb-3">Configuration</h3>)
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Configuration</div>
+            ? (untitled("configuration") ? null : <h3 className="text-sm font-medium mb-3">{__uiText("Configuration")}</h3>)
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Configuration")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
               {!isCreate && typeof config.bootstrapPromptTemplate === "string" && config.bootstrapPromptTemplate && (
@@ -2382,7 +2371,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
               {renderAdapterFields("configuration")}
               {hasConfigurationAdvancedFields && (
               <CollapsibleSection
-                title="Advanced"
+                title={__uiText("Advanced")}
                 open={configurationAdvancedOpen}
                 onToggle={() => setConfigurationAdvancedOpen(!configurationAdvancedOpen)}
               >
@@ -2399,7 +2388,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                 flashes on a managed instance.
               */}
               {!hideHostPaths && (
-                <Field label="Command" hint={help.localCommand}>
+                <Field label={__uiText("Command")} hint={help.localCommand}>
                   <DraftInput
                     value={
                       isCreate
@@ -2464,8 +2453,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {props.environmentVariablesPlacement !== "secrets" && (isLocal || configSchema?.fields.some((field) => schemaFieldSection(field.key) === "environment")) && (
         <div data-config-section="environment-variables" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? <h3 className="text-sm font-medium mb-3">Environment variables</h3>
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Environment variables</div>
+            ? <h3 className="text-sm font-medium mb-3">{__uiText("Environment variables")}</h3>
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">{__uiText("Environment variables")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
             {isLocal ? environmentVariablesEditor : renderAdapterFields("environment")}
@@ -2477,8 +2466,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {isCreate && showCreateRunPolicySection ? (
         <div data-config-section="run-policy" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? <h3 className="text-sm font-medium flex items-center gap-2 mb-3"><Heart className="h-3 w-3" /> Run Policy</h3>
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground flex items-center gap-2"><Heart className="h-3 w-3" /> Run Policy</div>
+            ? <h3 className="text-sm font-medium flex items-center gap-2 mb-3"><Heart className="h-3 w-3" />{" "}{__uiText("Run Policy")}</h3>
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground flex items-center gap-2"><Heart className="h-3 w-3" />{" "}{__uiText("Run Policy")}</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
             <ToggleWithNumber
@@ -2501,8 +2490,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       ) : !isCreate ? (
         <div data-config-section="run-policy" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? <h3 className="text-sm font-medium flex items-center gap-2 mb-3"><Heart className="h-3 w-3" /> Run Policy</h3>
-            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground flex items-center gap-2"><Heart className="h-3 w-3" /> Run Policy</div>
+            ? <h3 className="text-sm font-medium flex items-center gap-2 mb-3"><Heart className="h-3 w-3" />{" "}{__uiText("Run Policy")}</h3>
+            : <div className="px-4 py-2 text-xs font-medium text-muted-foreground flex items-center gap-2"><Heart className="h-3 w-3" />{" "}{__uiText("Run Policy")}</div>
           }
           <div className={cn(cards ? "border border-border rounded-lg overflow-hidden" : "")}>
             <div className={cn(cards ? "p-4 space-y-3" : "px-4 pb-3 space-y-3")}>
@@ -2584,7 +2573,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Max concurrent runs" hint={help.maxConcurrentRuns}>
+              <Field label={__uiText("Max concurrent runs")} hint={help.maxConcurrentRuns}>
                 <DraftNumberInput
                   value={eff(
                     "heartbeat",
@@ -2641,12 +2630,10 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
         <div className={cn(!cards && "border-b border-border")}>
           {cards ? (
             <h3 className="mb-3 flex items-center gap-2 text-sm font-medium">
-              <Bug className="h-3 w-3" /> Debugging
-            </h3>
+              <Bug className="h-3 w-3" />{" "}{__uiText("Debugging")}{" "}</h3>
           ) : (
             <div className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-muted-foreground">
-              <Bug className="h-3 w-3" /> Debugging
-            </div>
+              <Bug className="h-3 w-3" />{" "}{__uiText("Debugging")}{" "}</div>
           )}
           <div
             className={cn(
@@ -2657,7 +2644,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
             )}
           >
             <ToggleField
-              label="Capture raw provider traces"
+              label={__uiText("Capture raw provider traces")}
               hint="Stores exact provider traffic for every future run until disabled. Traces may contain sensitive prompts and tool arguments, are administrator-only, and expire after 24 hours."
               checked={eff<unknown>("debug", "providerTrace", debug.providerTrace) === "raw"}
               onChange={(enabled) =>
@@ -2910,7 +2897,7 @@ export function AdapterLoginPanel(props: AdapterLoginPanelProps) {
   return <Panel key={agentId} {...props} agentId={agentId} />;
 }
 
-class AdapterLoginConflictError extends QueryStateConflictError {
+class AdapterLoginConflictError extends Error {
   constructor(readonly sessionId: string) {
     super("Another sign-in attempt is active. Finish or cancel that attempt before starting a new sign-in.");
   }
@@ -3269,18 +3256,6 @@ function DisplayedCodeLoginPanel({
     return () => onRetryReadyRef.current?.(null);
   }, [retryReady]);
 
-  useVisibilityLoginRecovery({
-    active: loginActive,
-    sessionActive: isActive,
-    sessionId,
-    autoRefreshOnExpiry: chrome === "onboarding",
-    expired: codeExpired || status === "timed_out",
-    canRetry: retryReady,
-    retrying: retrying || retryLogin.isPending,
-    onRefetch: () => statusQuery.refetch(),
-    onRetry: retryAction,
-  });
-
   useReportLoginFailureOnce(
     isReportableAdapterLoginFailure({
       active: loginActive,
@@ -3299,9 +3274,8 @@ function DisplayedCodeLoginPanel({
       <ProviderSubscriptionCard
         loading={retryLogin.isPending || (!prompt && !failure)}
         failure={failure}
-        failureMessage={requiresAgent ? startError ?? undefined : undefined}
+        failureMessage={automaticComputer ? startError ?? undefined : undefined}
         onRetry={!onRetryReady && retryReady ? retryAction : undefined}
-        onRefresh={!retryLogin.isPending && !startLogin.isPending ? retryAction : undefined}
         providerName={connectSourceName(adapterType)}
         authorizationUrl={prompt?.url}
         onOpenAuthorization={onOpenAuthorization}
@@ -3337,9 +3311,7 @@ function DisplayedCodeLoginPanel({
               className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               disabled={cancelLogin.isPending}
               onClick={() => cancelLogin.mutate()}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}{" "}</Button>
           )}
           <Button
             type="button"
@@ -3348,15 +3320,13 @@ function DisplayedCodeLoginPanel({
             className="h-7 px-2.5 text-xs"
             disabled={startDisabled}
             onClick={() => startLogin.mutate()}
-          >
-            Sign in
-          </Button>
+          >{__uiText("Sign in")}{" "}</Button>
         </div>
       </div>
 
       {startError && (
         <div role="alert" className="text-(length:--text-micro) text-destructive">
-          {startError}
+          {__uiText(startError)}
         </div>
       )}
 
@@ -3366,7 +3336,7 @@ function DisplayedCodeLoginPanel({
         {isActive && !prompt && (
           <div className="flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
             <Loader2 className="size-3 animate-spin shrink-0" />
-            <span>Preparing...</span>
+            <span>{__uiText("Preparing...")}</span>
           </div>
         )}
 
@@ -3397,7 +3367,7 @@ function DisplayedCodeLoginPanel({
               </div>
               <span className={cn("font-mono text-xs text-foreground break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{prompt.code}</span>
             </div>
-            <AdapterLoginCopyButton value={prompt.code} label="Copy code" />
+            <AdapterLoginCopyButton value={prompt.code} label={__uiText("Copy code")} />
           </div>
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -3459,9 +3429,7 @@ function DisplayedCodeLoginPanel({
               onClick={() => {
                 if (accountBinding) void runAccountBinding(accountBinding);
               }}
-            >
-              Retry
-            </Button>
+            >{__uiText("Retry")}{" "}</Button>
           </div>
         )}
       </div>
@@ -3698,7 +3666,7 @@ function SubmittedBrowserCodeLoginPanel({
         const wrongConnection = aiConnection
           ? !matchesAdapterLoginTarget(active, { environmentId, aiConnection })
           : Boolean(active.aiConnection);
-        if (wrongComputer || wrongConnection) throw new QueryStateConflictError("Another sign-in attempt is active. Finish or cancel it in its original account setup before starting this one.");
+        if (wrongComputer || wrongConnection) throw new Error("Another sign-in attempt is active. Finish or cancel it in its original account setup before starting this one.");
         return active;
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return null;
@@ -3900,15 +3868,12 @@ function SubmittedBrowserCodeLoginPanel({
     return () => clearTimeout(timer);
   }, [isActive, expiresAt, sessionId, releaseServerSession]);
 
-  const [codeValidationError, setCodeValidationError] = useState<string | null>(null);
-  const [submittedAttemptFailed, setSubmittedAttemptFailed] = useState(false);
-
-  const normalizedCode = normalizeSubmittedBrowserCode(browserCode);
+  const trimmedCode = browserCode.trim();
   const canSubmit =
     isActive &&
     Boolean(authorizationUrl) &&
     !isCompleting &&
-    isValidBrowserCode(normalizedCode) &&
+    isValidBrowserCode(trimmedCode) &&
     !submitCode.isPending &&
     !codeSubmitted;
 
@@ -3918,22 +3883,13 @@ function SubmittedBrowserCodeLoginPanel({
   onSubmitFailedRef.current = onSubmitFailed;
 
   const handleSubmit = () => {
-    if (codeSubmittedRef.current) return;
-    if (!isValidBrowserCode(normalizedCode)) {
-      if (browserCode.trim().length > 0) {
-        setCodeValidationError(validateSubmittedBrowserCode(browserCode));
-      }
-      return;
-    }
-    if (!canSubmit) return;
+    if (!canSubmit || codeSubmittedRef.current) return;
     codeSubmittedRef.current = true;
-    setCodeValidationError(null);
-    setSubmittedAttemptFailed(false);
     // A new attempt supersedes the last attempt's error, and has to: the
     // failure report below watches for an error after a submit, and one left
     // over from before it would end this attempt the moment it began.
     setStartError(null);
-    submitCode.mutate(normalizedCode);
+    submitCode.mutate(trimmedCode);
     // Reported now, not when the login finishes. A stored login is a poll and a
     // completion read away, long enough that a button still offering "Waiting
     // for code" after the paste read as the paste not having registered.
@@ -4023,12 +3979,7 @@ function SubmittedBrowserCodeLoginPanel({
   useEffect(() => {
     if (!autoSubmit || !pastedRef.current) return;
     pastedRef.current = false;
-    if (!canSubmit) {
-      if (browserCode.trim().length > 0) {
-        setCodeValidationError(validateSubmittedBrowserCode(browserCode));
-      }
-      return;
-    }
+    if (!canSubmit) return;
     handleSubmitRef.current();
   }, [autoSubmit, canSubmit, browserCode]);
 
@@ -4054,7 +4005,6 @@ function SubmittedBrowserCodeLoginPanel({
     if (!startError && !isFailure && !timedOut) return;
     setCodeSubmitted(false);
     codeSubmittedRef.current = false;
-    setSubmittedAttemptFailed(true);
     onSubmitFailedRef.current?.();
   }, [codeSubmitted, startError, isFailure, timedOut]);
 
@@ -4099,8 +4049,6 @@ function SubmittedBrowserCodeLoginPanel({
     onMutate: () => {
       setStartError(null);
       setAuthorizationUrl(null);
-      setCodeValidationError(null);
-      setSubmittedAttemptFailed(false);
     },
     onError: error => setStartError(describeError(error).body),
     onSettled: () => {
@@ -4125,34 +4073,16 @@ function SubmittedBrowserCodeLoginPanel({
     return () => onRetryReadyRef.current?.(null);
   }, [retryReady]);
 
-  useVisibilityLoginRecovery({
-    active: loginActive,
-    sessionActive: isActive,
-    sessionId,
-    autoRefreshOnExpiry: chrome === "onboarding",
-    expired: timedOut || status === "timed_out",
-    canRetry: retryReady,
-    retrying: retrying || retryLogin.isPending,
-    onRefetch: () => statusQuery.refetch(),
-    onRetry: retryAction,
-  });
-
   if (chrome === "onboarding") {
     const failure = !retryLogin.isPending && onboardingFailed
       ? timedOut || status === "timed_out" ? "expired" : "failed"
       : undefined;
-    const onboardingFailureMessage = requiresAgent && startError
-      ? startError
-      : submittedAttemptFailed && failure === "failed"
-        ? "That code wasn’t accepted. Copy the full code from Claude (including any # part) or retry sign-in."
-        : undefined;
     return (
       <ProviderSubscriptionCard
         loading={retryLogin.isPending || (!authorizationUrl && !failure)}
         failure={failure}
-        failureMessage={onboardingFailureMessage}
+        failureMessage={automaticComputer ? startError ?? undefined : undefined}
         onRetry={!onRetryReady && retryReady ? retryAction : undefined}
-        onRefresh={!retryLogin.isPending && !startLogin.isPending && !codeSubmitted && !submitCode.isPending && !isCompleting ? retryAction : undefined}
         providerName={connectSourceName(adapterType)}
         authorizationUrl={authorizationUrl ?? undefined}
         onOpenAuthorization={onOpenAuthorization}
@@ -4170,29 +4100,19 @@ function SubmittedBrowserCodeLoginPanel({
           </p>
         )}
         {!failure && !retryLogin.isPending && (
-          <div className="flex flex-col gap-1.5">
-            <OnboardingCardField
-              value={browserCode}
-              onChange={(next) => {
-                setCodeValidationError(null);
-                setBrowserCode(next);
-              }}
-              onSubmit={handleSubmit}
-              onPaste={() => {
-                pastedRef.current = true;
-              }}
-              // Dots, not the code. It stays in the field after the paste so the
-              // customer can see something landed, and that is all they need to
-              // see of it.
-              masked
-              disabled={submitCode.isPending || isCompleting || codeSubmitted}
-            />
-            {codeValidationError && (
-              <p role="alert" className="px-2 text-xs text-destructive">
-                {codeValidationError}
-              </p>
-            )}
-          </div>
+          <OnboardingCardField
+            value={browserCode}
+            onChange={setBrowserCode}
+            onSubmit={handleSubmit}
+            onPaste={() => {
+              pastedRef.current = true;
+            }}
+            // Dots, not the code. It stays in the field after the paste so the
+            // customer can see something landed, and that is all they need to
+            // see of it.
+            masked
+            disabled={submitCode.isPending || isCompleting || codeSubmitted}
+          />
         )}
       </ProviderSubscriptionCard>
     );
@@ -4216,9 +4136,7 @@ function SubmittedBrowserCodeLoginPanel({
               className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               disabled={cancelLogin.isPending}
               onClick={() => cancelLogin.mutate()}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}{" "}</Button>
           )}
           {/* Apply the existing stored login with no new login round trip. The
               affordance shows only when the status route reports a stored value
@@ -4245,7 +4163,7 @@ function SubmittedBrowserCodeLoginPanel({
             disabled={startDisabled}
             onClick={() => startLogin.mutate()}
           >
-            {storedToken && !isActive && !isStored ? "Sign in to replace" : "Sign in"}
+            {storedToken && !isActive && !isStored ? "Sign in to replace" : __uiText("Sign in")}
           </Button>
         </div>
       </div>
@@ -4269,7 +4187,7 @@ function SubmittedBrowserCodeLoginPanel({
 
       {startError && (
         <div role="alert" className="text-(length:--text-micro) text-destructive">
-          {startError}
+          {__uiText(startError)}
         </div>
       )}
 
@@ -4279,7 +4197,7 @@ function SubmittedBrowserCodeLoginPanel({
         {isActive && !authorizationUrl && !isCompleting && (
           <div className="flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
             <Loader2 className="size-3 animate-spin shrink-0" />
-            <span>Preparing...</span>
+            <span>{__uiText("Preparing...")}</span>
           </div>
         )}
 
@@ -4350,9 +4268,7 @@ function SubmittedBrowserCodeLoginPanel({
                   className="h-7 px-2.5 text-xs"
                   disabled={!canSubmit}
                   onClick={handleSubmit}
-                >
-                  Submit
-                </Button>
+                >{__uiText("Submit")}{" "}</Button>
               </div>
             </div>
           </div>
@@ -4454,11 +4370,11 @@ export function AdapterTypeDropdown({
       ...(antigravityQualified ? [{ value: "antigravity_runtime", label: adapterLabels.antigravity_runtime ?? getAdapterLabel("antigravity_runtime"), experimental: false, comingSoon: false }] : []),
       ...(copilotQualified ? [{ value: "copilot_runtime", label: adapterLabels.copilot_runtime ?? getAdapterLabel("copilot_runtime"), experimental: false, comingSoon: false }] : []),
       ...(openAiDotEnabled ? [{ value: "openai_dot", label: "OpenAI Dot", experimental: true, comingSoon: false }] : []),
-      ...(museEnabled ? [{ value: "muse", label: "Muse — Personal agent", experimental: true, comingSoon: false }] : []),
+      ...(museEnabled ? [{ value: "muse", label: __uiText("Muse — Personal agent"), experimental: true, comingSoon: false }] : []),
     ].filter(item => (!cloud || harnessPolicy.isCloudHarnessAllowed(item.value)) && !item.comingSoon && (item.value !== "paperclip_runner" || nativeRunnerEnabled) && !disabledTypes.has(item.value))
       .sort((a, b) => Number(a.value === "paperclip_runner") - Number(b.value === "paperclip_runner")),
     [cloud, harnessPolicy, disabledTypes, openAiDotEnabled, nativeRunnerEnabled, museEnabled, antigravityQualified, copilotQualified]);
-  return <SelectPopover aria-label="Harness" value={value} onValueChange={onChange}
+  return <SelectPopover aria-label={__uiText("Harness")} value={value} onValueChange={onChange}
     displayValue={<span className="inline-flex min-w-0 items-center gap-1.5">
       <span aria-hidden="true" className="inline-flex shrink-0"><AdapterMark type={value} className="size-4" /></span>
       <span className="truncate">{adapterLabels[value] ?? getAdapterLabel(value)}</span>
@@ -4472,9 +4388,7 @@ export function AdapterTypeDropdown({
 
 function ExperimentalBadge() {
   return (
-    <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-medium leading-none text-amber-700 dark:text-amber-200">
-      Experimental
-    </span>
+    <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-medium leading-none text-amber-700 dark:text-amber-200">{__uiText("Experimental")}{" "}</span>
   );
 }
 
@@ -4617,9 +4531,9 @@ export function ModelDropdown({
     const customOption = "__paperclip_custom_model__";
     const extraModels = [...new Set([value, ...promotedModelIds])].filter(id => id && (!models.some(model => model.id === id) || promotedModelIds.has(id)));
     return (
-      <Field label="Model" hint={help.model}>
+      <Field label={__uiText("Model")} hint={help.model}>
         <NativeSelect
-          aria-label="Model"
+          aria-label={__uiText("Model")}
           aria-busy={loadingModels || refreshingModels}
           value={enteringCustomModel ? customOption : value}
           required={required && !enteringCustomModel}
@@ -4630,7 +4544,7 @@ export function ModelDropdown({
           }}
         >
           <option value="" disabled={!allowDefault}>
-            {allowDefault ? (defaultLabel ?? "Default") : loadingModels ? "Loading models…" : required ? "Select model (required)" : "Select model"}
+            {allowDefault ? (defaultLabel ?? __uiText("Default")) : loadingModels ? __uiText("Loading models…") : required ? __uiText("Select model (required)") : __uiText("Select model")}
           </option>
           {extraModels.map(id => <option key={id} value={id}>{models.find(model => model.id === id)?.label ?? id}</option>)}
           {groupedModels.map(({ provider, heading, entries }) => groupByProvider || heading ? (
@@ -4647,18 +4561,18 @@ export function ModelDropdown({
               placeholder="Enter model ID or alias" autoFocus required={required} />
           </label>
         )}
-        {loadingModels && <p role="status" className="mt-2 text-xs text-muted-foreground">Loading models…</p>}
+        {loadingModels && <p role="status" className="mt-2 text-xs text-muted-foreground">{__uiText("Loading models…")}</p>}
         {onRefreshModels && <Button type="button" variant="ghost" size="sm" disabled={refreshingModels}
-          onClick={() => void onRefreshModels()}>{refreshingModels ? "Refreshing…" : "Refresh models"}</Button>}
+          onClick={() => void onRefreshModels()}>{refreshingModels ? __uiText("Refreshing…") : "Refresh models"}</Button>}
       </Field>
     );
   }
 
   return (
-    <Field label="Model" hint={help.model}>
-      <SelectPopover aria-label="Model" value={value}
+    <Field label={__uiText("Model")} hint={help.model}>
+      <SelectPopover aria-label={__uiText("Model")} value={value}
         displayValue={<span className={cn("truncate", !value && "text-muted-foreground")}>
-          {selected?.label ?? (value || (allowDefault ? (defaultLabel ?? "Default") : required ? "Select model (required)" : "Select model"))}
+          {selected?.label ?? (value || (allowDefault ? (defaultLabel ?? __uiText("Default")) : required ? __uiText("Select model (required)") : __uiText("Select model")))}
         </span>}
         open={open}
         onOpenChange={(nextOpen) => {
@@ -4666,7 +4580,7 @@ export function ModelDropdown({
           if (!nextOpen) setModelSearch("");
         }}
       >
-        <div role="listbox" aria-label="Model">
+        <div role="listbox" aria-label={__uiText("Model")}>
           <div className="relative mb-1">
             <input
               className="w-full px-2 py-1.5 pr-6 text-xs bg-transparent outline-none border-b border-border placeholder:text-muted-foreground/50"
@@ -4800,9 +4714,7 @@ export function ModelDropdown({
                   onChange("");
                   onOpenChange(false);
                 }}
-              >
-                Default
-              </button>
+              >{__uiText("Default")}{" "}</button>
             )}
             {canCreateManualModel && (
               <button
@@ -4862,7 +4774,7 @@ export function ModelDropdown({
             {filteredModels.length === 0 && !canCreateManualModel && promotedModelIds.size === 0 && (
               <div className="px-2 py-2 space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  {loadingModels ? "Loading models…" : onDetectModel
+                  {loadingModels ? __uiText("Loading models…") : onDetectModel
                     ? (emptyDetectHint ?? "No model detected yet. Enter a provider/model manually.")
                     : "No models found."}
                 </p>
@@ -4888,11 +4800,12 @@ function ThinkingEffortDropdown({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  return <Field label="Thinking effort" hint={help.thinkingEffort}>
-    <SelectPopover aria-label="Thinking effort" value={value} onValueChange={onChange}
+  return <Field label={__uiText("Thinking effort")} hint={help.thinkingEffort}>
+    <SelectPopover aria-label={__uiText("Thinking effort")} value={value} onValueChange={onChange}
       open={open} onOpenChange={onOpenChange}
-      options={options.map(option => ({ value: option.id, label: option.label,
+      options={options.map(option => ({ value: option.id, label: __uiText(option.label),
         suffix: option.id ? <span className="text-xs text-muted-foreground font-mono">{option.id}</span> : undefined,
       }))} />
   </Field>;
 }
+

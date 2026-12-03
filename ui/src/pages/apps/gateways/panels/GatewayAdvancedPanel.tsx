@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
@@ -60,7 +61,7 @@ export function GatewayAdvancedPanel({
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't archive the gateway",
+        title: __uiText("Couldn't archive the gateway"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -69,19 +70,19 @@ export function GatewayAdvancedPanel({
   async function copy(value: string, label: string) {
     try {
       await copyTextToClipboard(value);
-      pushToast({ title: "Copied", body: label, tone: "success" });
+      pushToast({ title: __uiText("Copied"), body: label, tone: "success" });
     } catch {
-      pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+      pushToast({ title: __uiText("Copy failed"), body: "Clipboard access is unavailable.", tone: "error" });
     }
   }
 
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-foreground">Transport</h3>
+        <h3 className="text-sm font-semibold text-foreground">{__uiText("Transport")}</h3>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <Row label="Transport" value="streamable_http" />
-          <Row label="Authentication" value="bearer" />
+          <Row label={__uiText("Transport")} value="streamable_http" />
+          <Row label={__uiText("Authentication")} value="bearer" />
           <Row label="Protocol version" value="2025-03-26" />
           <Row label="Public ID" value={gateway.gatewayPublicId} mono />
         </dl>
@@ -90,9 +91,7 @@ export function GatewayAdvancedPanel({
             {endpoint}
           </code>
           <Button variant="outline" size="sm" onClick={() => void copy(endpoint, "Endpoint URL")}>
-            <Copy className="mr-1 h-3.5 w-3.5" />
-            Copy
-          </Button>
+            <Copy className="mr-1 h-3.5 w-3.5" />{__uiText("Copy")}{" "}</Button>
         </div>
       </section>
 
@@ -132,9 +131,7 @@ export function GatewayAdvancedPanel({
               >
                 {archiveMutation.isPending ? "Archiving…" : "Archive gateway"}
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setConfirmName(""); }}>
-                Cancel
-              </Button>
+              <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setConfirmName(""); }}>{__uiText("Cancel")}{" "}</Button>
             </div>
           </div>
         ) : (

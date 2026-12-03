@@ -104,7 +104,6 @@ const publishPkg = {
   description: cliPkg.description,
   type: cliPkg.type,
   bin: cliPkg.bin,
-  ...(cliPkg.exports ? { exports: cliPkg.exports } : {}),
   keywords: cliPkg.keywords,
   license: cliPkg.license,
   repository: cliPkg.repository,

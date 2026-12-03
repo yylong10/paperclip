@@ -62,7 +62,7 @@ export function layoutOrganization(roots: OrgNode[], viewport: { width: number; 
   const arrange = (columns: number): Block => {
     const build = (node: OrgNode, depth: number): Block => {
       const reports = node.reports;
-      const leader = reports.length > 0;
+      const leader = node.departmentHead ?? (reports.length > 0);
       const tier = !leader ? 3 : depth === 0 ? 1 : 2;
       const width = tier === 1 ? g.leaderWidth : tier === 2 ? g.managerWidth : g.memberWidth;
       const height = tier === 1 ? g.leaderHeight : tier === 2 ? g.managerHeight : g.memberHeight;

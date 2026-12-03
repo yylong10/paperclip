@@ -1,10 +1,11 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { groupImageResources } from "./image-resources";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { TaskChatRunHealthBanner } from "./TaskChatRunHealthBanner";
 import { useStreamlinedTaskChatPresentation } from "./presentation-mode";
 import { Check, ChevronRight, X } from "lucide-react";
-import { MarkdownBody } from "@/components/MarkdownBody";
+import { MessageBody as MarkdownBody } from "@/components/MessageBody";
 import type {
   TaskChatTurnItem,
   TaskChatTurnChildItem,
@@ -106,8 +107,8 @@ export function TaskChatTurn({
             {item.summary.durationLabel
               ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
               : item.summary.failed
-                ? "Stopped"
-                : "Worked"}
+                ? __uiText("Stopped")
+                : __uiText("Worked")}
           </span> : null}
         </div> : null}
         <TaskChatRunHealthBanner failures={item.mcpStartupFailures ?? []} />
@@ -135,7 +136,7 @@ export function TaskChatTurn({
               className="break-words px-1 py-2 text-sm text-foreground"
               data-testid="task-chat-agent-bubble"
             >
-              <MarkdownBody softBreaks linkIssueReferences>
+              <MarkdownBody>
                 {item.finalResponse.text}
               </MarkdownBody>
             </div>
@@ -209,11 +210,11 @@ export function TaskChatTurn({
         <SummaryIcon className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>
-        {item.historical ? "Activity" : item.standaloneHeader && item.summary.durationLabel
+        {item.historical ? __uiText("Activity") : item.standaloneHeader && item.summary.durationLabel
           ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
           : item.summary.failed
-            ? "Stopped"
-            : "Worked"}
+            ? __uiText("Stopped")
+            : __uiText("Worked")}
       </span>
       {!item.standaloneHeader && turnSummaryMetrics(item.summary) ? (
         // Time/tools/tokens is demoted, not deleted (PAP-502): it stays in the

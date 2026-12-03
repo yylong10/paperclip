@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useRef, useState } from "react";
 import { FoldVertical, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -142,13 +143,13 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
         <dl className="mt-3 flex flex-col gap-1 border-t border-border pt-2">
           {totals?.inputTokens != null ? (
             <Row
-              label="Input"
+              label={__uiText("Input")}
               value={totals.cachedInputTokens
                 ? `${formatContextTokens(totals.inputTokens)} · ${formatContextTokens(totals.cachedInputTokens)} cached`
                 : formatContextTokens(totals.inputTokens)}
             />
           ) : null}
-          {totals?.outputTokens != null ? <Row label="Output" value={formatContextTokens(totals.outputTokens)} /> : null}
+          {totals?.outputTokens != null ? <Row label={__uiText("Output")} value={formatContextTokens(totals.outputTokens)} /> : null}
           {totals?.reasoningOutputTokens ? (
             <Row label="Reasoning" value={formatContextTokens(totals.reasoningOutputTokens)} muted />
           ) : null}
@@ -159,7 +160,7 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
               muted
             />
           ) : null}
-          {usage.costUsd != null ? <Row label="Cost" value={`$${usage.costUsd.toFixed(2)}`} /> : null}
+          {usage.costUsd != null ? <Row label={__uiText("Cost")} value={`$${usage.costUsd.toFixed(2)}`} /> : null}
           {usage.compactions ? <Row label="Compactions" value={String(usage.compactions)} muted /> : null}
         </dl>
       ) : null}

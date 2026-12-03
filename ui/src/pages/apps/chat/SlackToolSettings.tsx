@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export function SlackCapabilitiesView({
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
       {!capabilities && !error && (
@@ -162,7 +163,7 @@ export function SlackSearchView({
               {status.redirectUri ?? "Configure a public HTTPS URL first."}
             </p>
             <div className="space-y-2">
-              <label htmlFor={`${id}-client`}>Client ID</label>
+              <label htmlFor={`${id}-client`}>{__uiText("Client ID")}</label>
               <Input
                 id={`${id}-client`}
                 value={clientId}
@@ -193,7 +194,7 @@ export function SlackSearchView({
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { useCombinedInboxTasksEnabled } from "@/hooks/useCombinedInboxTasksEnabled";
 import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
@@ -250,7 +251,7 @@ export function CommandPalette() {
               to <span className="font-medium">search all</span> or keep typing to refine.
             </span>
           ) : (
-            "No results found."
+            __uiText("No results found.")
           )}
         </CommandEmpty>
 
@@ -360,43 +361,27 @@ export function CommandPalette() {
           {/* One Dashboard: the Responsibilities home while that experiment is on, the classic one otherwise. */}
           {responsibilitiesEnabled ? (
             <CommandItem onSelect={() => go("/responsibilities")}>
-              <Compass className="mr-2 h-4 w-4" />
-              Dashboard
-            </CommandItem>
+              <Compass className="mr-2 h-4 w-4" />{__uiText("Dashboard")}{" "}</CommandItem>
           ) : (
             <CommandItem onSelect={() => go("/dashboard")}>
-              <LayoutDashboard className="mr-2 h-4 w-4" />
-              Dashboard
-            </CommandItem>
+              <LayoutDashboard className="mr-2 h-4 w-4" />{__uiText("Dashboard")}{" "}</CommandItem>
           )}
           <CommandItem onSelect={() => go(combinedInboxTasksEnabled ? "/issues?view=mine" : "/inbox")}>
             <Inbox className="mr-2 h-4 w-4" />
-            {combinedInboxTasksEnabled ? "My work" : "Inbox"}
+            {combinedInboxTasksEnabled ? "My work" : __uiText("Inbox")}
           </CommandItem>
           <CommandItem onSelect={() => go("/issues")}>
-            <CircleDot className="mr-2 h-4 w-4" />
-            Tasks
-          </CommandItem>
+            <CircleDot className="mr-2 h-4 w-4" />{__uiText("Tasks")}{" "}</CommandItem>
           <CommandItem onSelect={() => go("/projects")}>
-            <Hexagon className="mr-2 h-4 w-4" />
-            Projects
-          </CommandItem>
+            <Hexagon className="mr-2 h-4 w-4" />{__uiText("Projects")}{" "}</CommandItem>
           <CommandItem onSelect={() => go("/goals")}>
-            <Target className="mr-2 h-4 w-4" />
-            Goals
-          </CommandItem>
+            <Target className="mr-2 h-4 w-4" />{__uiText("Goals")}{" "}</CommandItem>
           <CommandItem onSelect={() => go("/agents")}>
-            <Bot className="mr-2 h-4 w-4" />
-            Agents
-          </CommandItem>
+            <Bot className="mr-2 h-4 w-4" />{__uiText("Agents")}{" "}</CommandItem>
           <CommandItem onSelect={() => go("/costs")}>
-            <DollarSign className="mr-2 h-4 w-4" />
-            Costs
-          </CommandItem>
+            <DollarSign className="mr-2 h-4 w-4" />{__uiText("Costs")}{" "}</CommandItem>
           <CommandItem onSelect={() => go("/activity")}>
-            <History className="mr-2 h-4 w-4" />
-            Activity
-          </CommandItem>
+            <History className="mr-2 h-4 w-4" />{__uiText("Activity")}{" "}</CommandItem>
         </CommandGroup>
 
         {visibleIssues.length > 0 && (

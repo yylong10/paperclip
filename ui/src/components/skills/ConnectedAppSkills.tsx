@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanyMcpSkill } from "@paperclipai/shared";
@@ -101,7 +102,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                   </label>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    {skill.allowedToolsApproved ? "Can use" : "Asked to use, not allowed"}: {skill.requestedTools.join(", ")}
+                    {skill.allowedToolsApproved ? "Can use" : __uiText("Asked to use, not allowed")}: {skill.requestedTools.join(", ")}
                   </p>
                 )
               ) : null}
@@ -113,11 +114,11 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                     </Button>
                   ) : null}
                   {reviewable && onApprove ? (
-                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>Approve</Button>
+                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>{__uiText("Approve")}</Button>
                   ) : null}
                   {skill.status !== "declined" && onDecline ? (
                     <Button size="xs" variant="outline" disabled={busy} onClick={() => onDecline(skill)}>
-                      {skill.status === "approved" ? "Turn off" : "Decline"}
+                      {skill.status === "approved" ? "Turn off" : __uiText("Decline")}
                     </Button>
                   ) : null}
                 </div>

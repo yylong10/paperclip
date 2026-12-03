@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Shield, ShieldCheck } from "lucide-react";
@@ -22,9 +23,9 @@ export function InstanceAccess() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Instance settings", href: "/company/settings/instance/general" },
-      { label: "Access" },
+      { label: __uiText("Settings"), href: "/company/settings" },
+      { label: __uiText("Instance settings"), href: "/company/settings/instance/general" },
+      { label: __uiText("Access") },
     ]);
   }, [setBreadcrumbs]);
 
@@ -136,22 +137,20 @@ export function InstanceAccess() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Instance Access</h1>
+          <h1 className="text-lg font-semibold">{__uiText("Instance Access")}</h1>
         </div>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          Search users, manage instance-admin status, and control which organizations they can access.
-        </p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{__uiText("Search users, manage instance-admin status, and control which organizations they can access.")}{" "}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-(--gtc-34)">
         <Card className="block space-y-4 p-4">
           <label className="block space-y-2 text-sm">
-            <span className="font-medium">Search users</span>
+            <span className="font-medium">{__uiText("Search users")}</span>
             <input
               className="w-full rounded-md border border-border bg-background px-3 py-2"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name or email"
+              placeholder={__uiText("Search by name or email")}
             />
           </label>
           <div className="space-y-2">
@@ -176,8 +175,7 @@ export function InstanceAccess() {
                   ) : null}
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground">
-                  {user.activeCompanyMembershipCount} active organization memberships
-                </div>
+                  {user.activeCompanyMembershipCount}{" "}{__uiText("active organization memberships")}{" "}</div>
               </button>
             ))}
           </div>
@@ -211,16 +209,14 @@ export function InstanceAccess() {
                   onClick={() => setAdminMutation.mutate(!(selectedUser?.isInstanceAdmin ?? false))}
                   disabled={setAdminMutation.isPending}
                 >
-                  {selectedUser?.isInstanceAdmin ? "Remove instance admin" : "Promote to instance admin"}
+                  {selectedUser?.isInstanceAdmin ? __uiText("Remove instance admin") : "Promote to instance admin"}
                 </Button>
               </div>
 
               <div className="space-y-3">
                 <div>
-                  <h2 className="text-sm font-semibold">Organization access</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Toggle organization membership for this user. New access defaults to an active operator membership.
-                  </p>
+                  <h2 className="text-sm font-semibold">{__uiText("Organization access")}</h2>
+                  <p className="text-sm text-muted-foreground">{__uiText("Toggle organization membership for this user. New access defaults to an active operator membership.")}{" "}</p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {companies.map((company) => (
@@ -251,13 +247,13 @@ export function InstanceAccess() {
                     onClick={() => updateCompanyAccessMutation.mutate()}
                     disabled={updateCompanyAccessMutation.isPending}
                   >
-                    {updateCompanyAccessMutation.isPending ? "Saving…" : "Save organization access"}
+                    {updateCompanyAccessMutation.isPending ? __uiText("Saving…") : __uiText("Save organization access")}
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-sm font-semibold">Current memberships</h2>
+                <h2 className="text-sm font-semibold">{__uiText("Current memberships")}</h2>
                 <div className="space-y-2">
                   {(userAccessQuery.data?.companyAccess ?? []).map((membership) => (
                     <div
@@ -267,7 +263,7 @@ export function InstanceAccess() {
                       <div>
                         <div className="font-medium">{membership.companyName || membership.companyId}</div>
                         <div className="text-muted-foreground">
-                          {membership.membershipRole || "unset"} • {membership.status}
+                          {__uiText(membership.membershipRole || "unset", "membership.role")} • {__uiText(membership.status, "membership.status")}
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground">

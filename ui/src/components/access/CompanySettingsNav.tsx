@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { PageTabBar } from "@/components/PageTabBar";
 import { Tabs } from "@/components/ui/tabs";
@@ -24,21 +25,21 @@ interface CompanySettingsNavItem {
 }
 
 const builtInPrefixItems: readonly CompanySettingsNavItem[] = [
-  { value: "general", label: "General", href: "/company/settings" },
-  { value: "instance-profile", label: "Profile", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
-  { value: "members", label: "Members", href: "/company/settings/members", hiddenKey: "company.members" },
+  { value: "general", label: __uiText("General"), href: "/company/settings" },
+  { value: "instance-profile", label: __uiText("Profile"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
+  { value: "members", label: __uiText("Members"), href: "/company/settings/members", hiddenKey: "company.members" },
 ];
 
 const builtInSuffixItems: readonly CompanySettingsNavItem[] = [
-  { value: "secrets", label: "Secrets", href: "/company/settings/secrets", hiddenKey: "company.secrets" },
-  { value: "instance-environments", label: "Environments", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
-  { value: "connections", label: "Connections", href: "/company/settings/connections" },
-  { value: "instance-access", label: "Access", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
-  { value: "export", label: "Export", href: "/company/export", hiddenKey: "company.export" },
-  { value: "import", label: "Import", href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
-  { value: "instance-experimental", label: "Experimental", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
-  { value: "instance-plugins", label: "System plugins", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
-  { value: "instance-adapters", label: "Adapters", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
+  { value: "secrets", label: __uiText("Secrets"), href: "/company/settings/secrets", hiddenKey: "company.secrets" },
+  { value: "instance-environments", label: __uiText("Environments"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
+  { value: "connections", label: __uiText("Connections"), href: "/company/settings/connections" },
+  { value: "instance-access", label: __uiText("Access"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
+  { value: "export", label: __uiText("Export"), href: "/company/export", hiddenKey: "company.export" },
+  { value: "import", label: __uiText("Import"), href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
+  { value: "instance-experimental", label: __uiText("Experimental"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
+  { value: "instance-plugins", label: __uiText("System plugins"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
+  { value: "instance-adapters", label: __uiText("Adapters"), href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
 ];
 
 export type CompanySettingsTab =

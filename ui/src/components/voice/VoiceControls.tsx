@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Mic, MicOff, Phone, PhoneOff, RotateCcw, Volume2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,10 +43,10 @@ export function VoiceControls({ state, agentName, muted = false, busy = false, p
         <h3 className="break-words text-sm font-medium">Talk to {agentName}</h3>
         <p role="status" className="text-sm text-muted-foreground">{labels[state]}{muted && !inactive ? " · Microphone muted" : ""}</p>
       </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{__uiText(error)}</p>}
       <div className="flex flex-wrap gap-2">
         {inactive ? (
-          <Button ref={startButton} size="sm" disabled={busy} onClick={onStart}><Phone aria-hidden="true" />{state === "failed" ? "Try again" : "Start voice"}</Button>
+          <Button ref={startButton} size="sm" disabled={busy} onClick={onStart}><Phone aria-hidden="true" />{state === "failed" ? __uiText("Try again") : "Start voice"}</Button>
         ) : (
           <>
             <Button size="sm" variant="outline" aria-pressed={muted} disabled={busy || connecting || state === "ending" || state === "cleanup_failed"} onClick={onMute}>

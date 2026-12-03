@@ -1,0 +1,14 @@
+{
+  "name": "paperclip-local-deepseek-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./ui-parser": "./ui-parser.js"
+  },
+  "paperclip": {
+    "adapterUiParser": "1.0.0"
+  }
+}

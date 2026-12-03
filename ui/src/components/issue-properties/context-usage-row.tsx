@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IssueContextCompaction, IssueContextUsage } from "@paperclipai/shared";
@@ -104,7 +105,7 @@ export function IssueContextUsageRow({
 
   if (view.data) {
     return (
-      <PropertyRow label="Context">
+      <PropertyRow label={__uiText("Context")}>
         <ContextUsageMeter
           usage={contextUsageFromIssue(view.data)}
           compact={contextCompactState(view.data.compaction, compact.isPending, () => compact.mutate())}
@@ -114,7 +115,7 @@ export function IssueContextUsageRow({
   }
   if (view.kind !== "error") return null;
   return (
-    <PropertyRow label="Context">
+    <PropertyRow label={__uiText("Context")}>
       <QueryErrorState
         error={view.error}
         size="inline"

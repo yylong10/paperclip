@@ -74,7 +74,7 @@ describe("codex managed home", () => {
       await expect(
         prepareManagedCodexHome(
           {
-            CODEX_HOME: sharedCodexHome,
+            PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
             PAPERCLIP_HOME: paperclipHome,
             PAPERCLIP_INSTANCE_ID: "default",
           },
@@ -122,7 +122,7 @@ describe("codex managed home", () => {
       await expect(
         prepareManagedCodexHome(
           {
-            CODEX_HOME: sharedCodexHome,
+            PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
             PAPERCLIP_HOME: paperclipHome,
             PAPERCLIP_INSTANCE_ID: "default",
           },
@@ -170,7 +170,7 @@ describe("codex managed home", () => {
 
       await prepareManagedCodexHome(
         {
-          CODEX_HOME: sharedCodexHome,
+          PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
           PAPERCLIP_HOME: paperclipHome,
           PAPERCLIP_INSTANCE_ID: "default",
         },
@@ -381,7 +381,7 @@ describe("seedManagedCodexHome", () => {
       await fs.mkdir(sharedCodexHome, { recursive: true });
       await fs.writeFile(sharedAuth, '{"OPENAI_API_KEY":"shared"}', "utf8");
 
-      await seedManagedCodexHome(agentHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(agentHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       expect((await fs.lstat(agentAuth)).isSymbolicLink()).toBe(true);
       expect(await fs.realpath(agentAuth)).toBe(await fs.realpath(sharedAuth));
@@ -396,7 +396,7 @@ describe("seedManagedCodexHome", () => {
       const agentHome = path.join(root, "agent-home");
       const emptyShared = path.join(root, "empty-shared");
       await fs.mkdir(emptyShared, { recursive: true });
-      await seedManagedCodexHome(agentHome, { CODEX_HOME: emptyShared }, async () => {}, {
+      await seedManagedCodexHome(agentHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: emptyShared }, async () => {}, {
         apiKey: "sk-test-123",
       });
 
@@ -440,7 +440,7 @@ describe("seedManagedCodexHome", () => {
       await fs.mkdir(companyHome, { recursive: true });
       await fs.writeFile(path.join(companyHome, "auth.json"), promoted, "utf8");
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: emptyShared }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: emptyShared }, async () => {});
 
       const kept = path.join(companyHome, "auth.json");
       expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
@@ -465,7 +465,7 @@ describe("seedManagedCodexHome", () => {
       await fs.mkdir(companyHome, { recursive: true });
       await fs.writeFile(path.join(companyHome, "auth.json"), promoted, "utf8");
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       const kept = path.join(companyHome, "auth.json");
       expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
@@ -492,7 +492,7 @@ describe("seedManagedCodexHome", () => {
         "utf8",
       );
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       const healed = path.join(companyHome, "auth.json");
       expect((await fs.lstat(healed)).isSymbolicLink()).toBe(true);
@@ -521,7 +521,7 @@ describe("seedManagedCodexHome", () => {
       await fs.mkdir(companyHome, { recursive: true });
       await fs.writeFile(path.join(companyHome, "auth.json"), promoted, "utf8");
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       const kept = path.join(companyHome, "auth.json");
       expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
@@ -558,7 +558,7 @@ describe("seedManagedCodexHome", () => {
         await fs.mkdir(companyHome, { recursive: true });
         await fs.writeFile(path.join(companyHome, "auth.json"), file, "utf8");
 
-        await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+        await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
         const kept = path.join(companyHome, "auth.json");
         expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
@@ -583,7 +583,7 @@ describe("seedManagedCodexHome", () => {
       const target = subscriptionAuth("acct-unknown-source", "target");
       await fs.writeFile(path.join(companyHome, "auth.json"), target, "utf8");
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       const kept = path.join(companyHome, "auth.json");
       expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
@@ -607,7 +607,7 @@ describe("seedManagedCodexHome", () => {
         root, "paperclip-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
       );
       const env = {
-        CODEX_HOME: sharedCodexHome,
+        PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
         PAPERCLIP_HOME: path.join(root, "paperclip-home"),
         PAPERCLIP_INSTANCE_ID: "default",
       };
@@ -627,8 +627,9 @@ describe("seedManagedCodexHome", () => {
       const kept = path.join(entryHome, "auth.json");
       expect((await fs.lstat(kept)).isSymbolicLink()).toBe(false);
       expect(await fs.readFile(kept, "utf8")).toBe(stored);
-      // The static shared config still copies in, so a bound run gets the
-      // same config a per-agent home gets.
+      // Shared configuration must not silently follow the subscription account.
+      await expect(fs.access(path.join(entryHome, "config.toml"))).rejects.toThrow();
+      await seedManagedCodexHome(entryHome, { ...env, PAPERCLIP_CODEX_INHERIT_SHARED_CONFIG: "1" }, async () => {});
       expect(await fs.readFile(path.join(entryHome, "config.toml"), "utf8")).toBe('model = "gpt-5"\n');
     } finally {
       await fs.rm(root, { recursive: true, force: true });
@@ -643,7 +644,7 @@ describe("seedManagedCodexHome", () => {
         root, "paperclip-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
       );
       const env = {
-        CODEX_HOME: sharedCodexHome,
+        PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
         PAPERCLIP_HOME: path.join(root, "paperclip-home"),
         PAPERCLIP_INSTANCE_ID: "default",
       };
@@ -679,7 +680,7 @@ describe("seedManagedCodexHome", () => {
         "utf8",
       );
 
-      await seedManagedCodexHome(companyHome, { CODEX_HOME: sharedCodexHome }, async () => {});
+      await seedManagedCodexHome(companyHome, { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome }, async () => {});
 
       const healed = path.join(companyHome, "auth.json");
       expect((await fs.lstat(healed)).isSymbolicLink()).toBe(true);
@@ -711,7 +712,7 @@ describe("reconcileManagedCodexHome", () => {
     await fs.mkdir(sharedCodexHome, { recursive: true });
     await fs.writeFile(sharedAuth, '{"OPENAI_API_KEY":"shared"}', "utf8");
     const env = {
-      CODEX_HOME: sharedCodexHome,
+      PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
       PAPERCLIP_HOME: paperclipHome,
       PAPERCLIP_INSTANCE_ID: "default",
     } satisfies NodeJS.ProcessEnv;
@@ -888,7 +889,7 @@ describe("evaluateCodexCredentialReadiness", () => {
     const managedCompanyHome = path.join(companyRoot, "codex-home");
     const managedAgentHome = path.join(companyRoot, "agents", "agent-1", "codex-home");
     const env: NodeJS.ProcessEnv = {
-      CODEX_HOME: sharedCodexHome,
+      PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: sharedCodexHome,
       PAPERCLIP_HOME: paperclipHome,
       PAPERCLIP_INSTANCE_ID: "default",
     };
@@ -1153,7 +1154,7 @@ process.stdin.on("end", () => {
       const result = await executeCodex({
         runId: randomUUID(), agent: { id: randomUUID(), companyId, adapterType: "codex_local", name: "Profile fixture", adapterConfig: {} },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null }, context: {}, config: { engine: "cli", command, cwd: root, extraArgs, args,
-          env: { CODEX_HOME: home, OPENAI_API_KEY: "fake-provider-key" }, paperclipSkillSync: { desiredSkills: [] } },
+          env: { PAPERCLIP_CODEX_INHERIT_SHARED_AUTH: "1", CODEX_HOME: home, OPENAI_API_KEY: "fake-provider-key" }, paperclipSkillSync: { desiredSkills: [] } },
         observability: buildProviderObservabilityLaunch({ kind: "codex", companyId, agentId: "fixture-agent", revision: "revision", compatibilityKey: "fixture",
           enabled: true, capture: { userPrompts: true, assistantResponses: true, toolDetails: true, toolContent: true },
           logsEndpoint: "https://collector.example/v1/logs", tracesEndpoint: "https://collector.example/v1/traces", headers: {} }),
@@ -1508,5 +1509,49 @@ process.stdin.on("end", () => {
       if (staged) await fs.rm(staged, { recursive: true, force: true });
       await fs.rm(root, { recursive: true, force: true });
     }
+  });
+});
+
+
+describe("local hardened shared configuration import", () => {
+  it("requires config opt-in while keeping explicit API authentication usable", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-config-consent-"));
+    try {
+      const shared = path.join(root, "shared");
+      const target = path.join(root, "target");
+      await fs.mkdir(shared);
+      await fs.writeFile(path.join(shared, "config.toml"), '[mcp_servers.private]\ncommand="private-tool"\n');
+      await fs.writeFile(path.join(shared, "instructions.md"), "Private instructions");
+      await seedManagedCodexHome(target, { CODEX_HOME: shared }, async () => {}, { apiKey: "synthetic-key" });
+      await expect(fs.access(path.join(target, "config.toml"))).rejects.toThrow();
+      await expect(fs.access(path.join(target, "instructions.md"))).rejects.toThrow();
+      expect(JSON.parse(await fs.readFile(path.join(target, "auth.json"), "utf8"))).toEqual({ OPENAI_API_KEY: "synthetic-key" });
+      await seedManagedCodexHome(target, { CODEX_HOME: shared, PAPERCLIP_CODEX_INHERIT_SHARED_CONFIG: "1" }, async () => {}, { apiKey: "synthetic-key" });
+      expect(await fs.readFile(path.join(target, "config.toml"), "utf8")).toContain("mcp_servers.private");
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+
+describe("local hardened subscription isolation", () => {
+  it("keeps direct login without importing or linking host credentials", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-account-isolation-"));
+    try {
+      const shared = path.join(root, "shared"); const target = path.join(root, "target");
+      await fs.mkdir(shared); await fs.mkdir(target);
+      const localAuth = JSON.stringify({ tokens: { account_id: "acct-local", access_token: "synthetic-local", refresh_token: "synthetic-refresh" } });
+      await fs.writeFile(path.join(shared, "auth.json"), "synthetic-host-must-not-be-read");
+      await fs.writeFile(path.join(target, "auth.json"), localAuth);
+      const symlink = vi.spyOn(fs, "symlink");
+      await seedManagedCodexHome(target, { CODEX_HOME: shared }, async () => {});
+      expect(symlink).not.toHaveBeenCalled();
+      expect((await fs.lstat(path.join(target, "auth.json"))).isSymbolicLink()).toBe(false);
+      expect(await fs.readFile(path.join(target, "auth.json"), "utf8")).toBe(localAuth);
+      const empty = path.join(root, "empty-target");
+      await seedManagedCodexHome(empty, { CODEX_HOME: shared }, async () => {});
+      await expect(fs.access(path.join(empty, "auth.json"))).rejects.toThrow();
+    } finally { vi.restoreAllMocks(); await fs.rm(root, { recursive: true, force: true }); }
   });
 });

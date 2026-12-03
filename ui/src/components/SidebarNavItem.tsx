@@ -1,5 +1,6 @@
+import { sectionOwnsPath } from "@/lib/page-navigation";
 import type { ReactNode } from "react";
-import { NavLink } from "@/lib/router";
+import { NavLink, useLocation } from "@/lib/router";
 import type { IssueNavigationPrefetchHandlers } from "@/hooks/useIssueNavigationPrefetch";
 import { SIDEBAR_SCROLL_RESET_STATE } from "../lib/navigation-scroll";
 import { cn } from "../lib/utils";
@@ -62,6 +63,8 @@ export function SidebarNavItem({
   linkHandlers,
 }: SidebarNavItemProps) {
   const { isMobile, setSidebarOpen } = useSidebar();
+  const { pathname } = useLocation();
+  const sectionActive = sectionOwnsPath(pathname, to);
   const hasBadge = badge != null && badge > 0;
   const hasLive = liveCount != null && liveCount > 0;
   const showIconSlot = Boolean(iconNode || Icon || alert);
@@ -69,6 +72,7 @@ export function SidebarNavItem({
   return (
     <NavLink
       to={to}
+      aria-label={label} title={label}
       state={SIDEBAR_SCROLL_RESET_STATE}
       end={end}
       {...linkHandlers}
@@ -80,7 +84,7 @@ export function SidebarNavItem({
           // the icon breathing room inside the pill. Rows with hover menus
           // (agents/projects) reserve extra right padding via className.
           "flex items-center gap-2.5 mx-2 rounded-lg px-2 py-1.5 pointer-coarse:py-1 text-left text-(length:--text-compact) font-medium transition-colors",
-          (active ?? isActive)
+          (active ?? (isActive || sectionActive))
             ? "bg-sidebar-accent text-sidebar-accent-foreground"
             : "text-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
           className,

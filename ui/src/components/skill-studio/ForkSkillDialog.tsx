@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GitFork, Loader2, Users } from "lucide-react";
@@ -123,7 +124,7 @@ export function ForkSkillDialog({
     onError: (error) => {
       toast?.pushToast({
         tone: "error",
-        title: "Couldn't create a copy",
+        title: __uiText("Couldn't create a copy"),
         body: error instanceof Error ? error.message : "The fork request failed.",
       });
     },
@@ -232,9 +233,7 @@ export function ForkSkillDialog({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={busy}
-          >
-            Cancel
-          </Button>
+          >{__uiText("Cancel")}{" "}</Button>
           <Button
             type="button"
             variant={reusableFork ? "outline" : "default"}

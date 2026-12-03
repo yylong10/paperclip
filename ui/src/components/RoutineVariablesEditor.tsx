@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, HelpCircle } from "lucide-react";
 import { isValidRoutineDateString, syncRoutineVariablesWithTemplate, type RoutineVariable } from "@paperclipai/shared";
@@ -116,7 +117,7 @@ export function RoutineVariablesEditor({
 
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">Label</Label>
+                <Label className="text-xs">{__uiText("Label")}</Label>
                 <Input
                   value={variable.label ?? ""}
                   onChange={(event) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
@@ -128,7 +129,7 @@ export function RoutineVariablesEditor({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Type</Label>
+                <Label className="text-xs">{__uiText("Type")}</Label>
                 <Select
                   value={variable.type}
                   onValueChange={(type) => onChange(updateVariableList(syncedVariables, variable.name, (current) => ({
@@ -160,9 +161,7 @@ export function RoutineVariablesEditor({
                         ...current,
                         required: event.target.checked,
                       })))}
-                    />
-                    Required
-                  </label>
+                    />{__uiText("Required")}{" "}</label>
                 </div>
 
                 {variable.type === "textarea" ? (
@@ -186,7 +185,7 @@ export function RoutineVariablesEditor({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__unset__">No default</SelectItem>
+                      <SelectItem value="__unset__">{__uiText("No default")}</SelectItem>
                       <SelectItem value="true">True</SelectItem>
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
@@ -221,10 +220,10 @@ export function RoutineVariablesEditor({
                         })))}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="No default" />
+                          <SelectValue placeholder={__uiText("No default")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="__unset__">No default</SelectItem>
+                          <SelectItem value="__unset__">{__uiText("No default")}</SelectItem>
                           {variable.options.map((option) => (
                             <SelectItem key={option} value={option}>{option}</SelectItem>
                           ))}
@@ -281,10 +280,10 @@ function CompactVariableRows({
     <div className="flex flex-col gap-2" role="group" aria-label="Variables">
       <Label>Variables</Label>
       <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex" aria-hidden="true">
-        <span className={compactColumns.name}>Name</span>
-        <span className={compactColumns.type}>Type</span>
-        <span className={compactColumns.defaultValue}>Default</span>
-        <span className={compactColumns.required}>Required</span>
+        <span className={compactColumns.name}>{__uiText("Name")}</span>
+        <span className={compactColumns.type}>{__uiText("Type")}</span>
+        <span className={compactColumns.defaultValue}>{__uiText("Default")}</span>
+        <span className={compactColumns.required}>{__uiText("Required")}</span>
       </div>
       {variables.map((variable) => {
         const patch = (change: Partial<RoutineVariable>) => onPatch(variable.name, (current) => ({ ...current, ...change }));
@@ -322,7 +321,7 @@ function CompactVariableRows({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__unset__">No default</SelectItem>
+                      <SelectItem value="__unset__">{__uiText("No default")}</SelectItem>
                       <SelectItem value="true">True</SelectItem>
                       <SelectItem value="false">False</SelectItem>
                     </SelectContent>
@@ -333,10 +332,10 @@ function CompactVariableRows({
                     onValueChange={(next) => patch({ defaultValue: next === "__unset__" ? null : next })}
                   >
                     <SelectTrigger className="w-full" aria-label={`Default for ${variable.name}`}>
-                      <SelectValue placeholder="No default" />
+                      <SelectValue placeholder={__uiText("No default")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__unset__">No default</SelectItem>
+                      <SelectItem value="__unset__">{__uiText("No default")}</SelectItem>
                       {variable.options.map((option) => (
                         <SelectItem key={option} value={option}>{option}</SelectItem>
                       ))}
@@ -347,7 +346,7 @@ function CompactVariableRows({
                     rows={1}
                     aria-label={`Default for ${variable.name}`}
                     value={variable.defaultValue == null ? "" : String(variable.defaultValue)}
-                    placeholder="No default"
+                    placeholder={__uiText("No default")}
                     onChange={(event) => patch({ defaultValue: event.target.value || null })}
                   />
                 ) : (
@@ -355,7 +354,7 @@ function CompactVariableRows({
                     type={variable.type === "number" ? "number" : variable.type === "date" ? "date" : "text"}
                     aria-label={`Default for ${variable.name}`}
                     value={variable.defaultValue == null ? "" : String(variable.defaultValue)}
-                    placeholder="No default"
+                    placeholder={__uiText("No default")}
                     onChange={(event) => patch({ defaultValue: event.target.value || null })}
                   />
                 )}
@@ -367,7 +366,7 @@ function CompactVariableRows({
                   aria-label={`${variable.name} is required`}
                   onChange={(event) => patch({ required: event.target.checked })}
                 />
-                <span className="sm:hidden">Required</span>
+                <span className="sm:hidden">{__uiText("Required")}</span>
               </label>
             </div>
             {variable.type === "select" ? (
@@ -452,8 +451,7 @@ export function RoutineVariablesHint() {
               <h3 className="text-xs font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
                 Custom variables
               </h3>
-              <p className="text-muted-foreground">
-                Type{" "}
+              <p className="text-muted-foreground">{__uiText("Type")}{" "}
                 <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
                   {"{{variable_name}}"}
                 </code>{" "}
@@ -483,7 +481,7 @@ export function RoutineVariablesHint() {
                     <tr>
                       <th className="px-3 py-2 font-medium">Placeholder</th>
                       <th className="px-3 py-2 font-medium">Example</th>
-                      <th className="px-3 py-2 font-medium">Description</th>
+                      <th className="px-3 py-2 font-medium">{__uiText("Description")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/70">

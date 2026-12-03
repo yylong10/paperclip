@@ -1,3 +1,6 @@
+import { CollapsibleRail } from "./CollapsibleRail";
+import { AvatarConversationRail } from "./CollapsedMessageRails";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { CoordinatorPresentation } from "./coordinator/CoordinatorPresentation";
 import { CoordinatorChatReferencesProvider } from "./coordinator/CoordinatorChatReferences";
 import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceEnabled";
@@ -132,7 +135,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     if (coordinatorWorkspaceEnabled) setPanelVisible(false);
   }, [coordinatorWorkspaceEnabled, location.pathname, setPanelVisible]);
   const { enabled: agentChatEnabled } = useAgentChatEnabled();
-  const isAgentChatRoute = agentChatEnabled && companyPathSegments[0]?.toLowerCase() === "chats";
+  const isAgentChatRoute = agentChatEnabled && ["chats", "boardroom"].includes(companyPathSegments[0]?.toLowerCase() ?? "");
   const desktopAgentChat = !isMobile && isAgentChatRoute;
   const measureChatSpace = desktopAgentChat && panelVisible && panelContent != null && panelShowsArtifact;
   const chatAreaRef = useRef<HTMLDivElement>(null);
@@ -242,7 +245,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
       <CompanySettingsNav />
     </div>
   ) : isAgentChatRoute ? (
-    <AgentConversationsSidebar mobileSwitcher />
+    null
   ) : shellRoute.builtInContextualSurface === "agent" && agentId ? (
     <AgentContextualMobileNav agentRef={agentId} />
   ) : appDetailApplicationId ? (
@@ -252,7 +255,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     <AppsMobileNav />
   ) : null;
   const mobileDrawerContextualLabel = isAgentChatRoute
-    ? "Chats"
+    ? "会话"
     : shellRoute.builtInContextualSurface === "agent"
       ? "Agent"
       : isCompanySettingsRoute
@@ -546,18 +549,12 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-(--z-200) focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        Skip to Main Content
-      </a>
+      >{__uiText("Skip to Main Content")}{" "}</a>
       <WorktreeBanner />
       <DevRestartBanner devServer={health?.devServer} />
       <div className={cn("app-main-row min-h-0 flex-1", isMobile ? "w-full" : "flex overflow-clip")}>
         {!isMobile ? (
-          <SidebarShell
-            open={sidebarOpen}
-            resizable
-            storageKey={designSandbox ? "paperclip.design-proposals.sandbox.sidebar-width" : coordinatorWorkspaceEnabled ? "paperclip.coordinator.sidebar-width" : undefined}
-          >
+          <CollapsibleRail name="功能栏" storageKey="paperclip.workspace-rail.v1" defaultWidth={208} singleContent>
             {designSandbox ? <DesignSandboxSidebar /> : <>
               <div className="flex flex-1 min-h-0">
                 {replacesPrimarySidebar ? (
@@ -573,7 +570,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
                 deploymentMode={health?.deploymentMode}
               />
             </>}
-          </SidebarShell>
+          </CollapsibleRail>
         ) : null}
 
         {!isMobile && !isAgentChatRoute && ((showsAdjacentSecondarySidebar && !keepsPrimarySidebar) || (designSandbox && replacesPrimarySidebar)) ? (
@@ -609,9 +606,9 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
               className={cn(desktopAgentChat ? "flex min-w-0 flex-1" : !isMobile && useStreamlinedTaskDetailShell ? "flex min-w-0 flex-1 flex-col" : "contents")}
             >
               {desktopAgentChat ? (
-                <SecondarySidebar className={cn("w-(--sz-280px) shrink-0 bg-background", chatListCollapsed && "hidden")}>
+                <CollapsibleRail name="会话栏" storageKey="paperclip.conversation-rail.v1" defaultWidth={280} minWidth={220} maxWidth={480} collapsedContent={<AvatarConversationRail />}>
                   {secondarySidebar}
-                </SecondarySidebar>
+                </CollapsibleRail>
               ) : null}
               {!isMobile && useInsetTaskDetailHeader ? (
                 <>
@@ -676,7 +673,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
           </div>
         </div>
       </div>
-      {isMobile && <MobileBottomNav visible={mobileNavVisible && !sidebarOpen} />}
+      {isMobile && <MobileBottomNav visible={mobileNavVisible && !sidebarOpen} onMore={() => { setMobileDrawerPane("workspace"); setSidebarOpen(true); }} />}
       {isMobile && sidebarOpen && (
         <button
           type="button"
@@ -714,7 +711,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
                 {mobileDrawerPane === "contextual" ? (
                   <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : null}
-                <span className="truncate">Workspace</span>
+                <span className="truncate">{__uiText("Workspace")}</span>
               </button>
               <button
                 type="button"

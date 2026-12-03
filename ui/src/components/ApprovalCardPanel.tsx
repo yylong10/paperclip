@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, UserRound } from "lucide-react";
@@ -61,7 +62,7 @@ export function ApprovalCardPanel({ item, companyId, artifactRow, onViewDetails 
   const recommended = payloadString(payload, "recommendedAction");
   const next = payloadString(payload, "nextActionOnApproval");
   return <NeedsYouPanel>
-    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} onOpen={onViewDetails} label="View details" />
+    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} onOpen={onViewDetails} label={__uiText("View details")} />
     {next ? <NeedsYouPanelNote>{`On approval: ${next}`}</NeedsYouPanelNote> : null}
   </NeedsYouPanel>;
 }

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { ArrowUpRight, Check, Plug, TriangleAlert } from "lucide-react";
 import type { ConnectionMethodDef } from "@paperclipai/shared";
@@ -48,7 +49,7 @@ function StatusMark({ state, name }: { state: Exclude<PluginTileState, "availabl
     <span
       role="img"
       aria-label={attention ? `${name} needs attention` : `${name} connected`}
-      title={attention ? "Needs attention" : "Connected"}
+      title={attention ? __uiText("Needs attention") : __uiText("Connected")}
       className={cn("grid size-7 shrink-0 place-items-center rounded-lg", attention ? "bg-(--status-task-todo)/15 text-(--status-task-icon-todo)" : "bg-(--status-task-done)/15 text-(--status-task-icon-done)")}
     >
       <Icon className="size-4" aria-hidden />
@@ -103,9 +104,7 @@ export function PluginPageHeader({
             </Button>
           ) : null}
           {state === "available" && connect ? (
-            <Button type="button" disabled={connect.disabled} title={connect.title} aria-label={`Connect ${name}`} onClick={connect.onSelect}>
-              Connect
-            </Button>
+            <Button type="button" disabled={connect.disabled} title={connect.title} aria-label={`Connect ${name}`} onClick={connect.onSelect}>{__uiText("Connect")}{" "}</Button>
           ) : null}
         </div>
       </div>
@@ -148,10 +147,10 @@ export function PluginInformation({ category, signIn, host, docsUrl }: { categor
   return (
     <PluginGroup id="plugin-information-title" label="Information">
       <dl className="flex flex-col divide-y divide-border">
-        <Fact label="Category">{category}</Fact>
+        <Fact label={__uiText("Category")}>{category}</Fact>
         {signIn ? <Fact label="Sign-in">{signIn}</Fact> : null}
         {host ? (
-          <Fact label="Server">
+          <Fact label={__uiText("Server")}>
             <span className="truncate font-mono text-xs">{host}</span>
           </Fact>
         ) : null}

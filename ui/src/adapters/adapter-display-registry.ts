@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 /**
  * Single source of truth for adapter display metadata.
  *
@@ -66,7 +67,7 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
   copilot_runtime: { label: "GitHub Copilot", description: "Copilot through Paperclip Runner", icon: Code, hideFromVisualSelection: true },
   kimi_runtime: { label: "Kimi Code (Runner)", description: "Kimi Code through Paperclip Runner", icon: Moon, hideFromVisualSelection: true },
   acpx_local: {
-    label: "ACPX (retired)",
+    label: __uiText("ACPX (retired)"),
     description: "Retired standalone ACPX adapter",
     icon: Bot,
     comingSoon: true,
@@ -136,13 +137,13 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
   grok_bot: { label: "Grok Bot", experimental: true, icon: Bot, description: "An existing external Bot in Grok" },
   openai_dot: {
     label: "OpenAI Dot",
-    description: "Your Dot in ChatGPT",
+    description: __uiText("Your Dot in ChatGPT"),
     icon: Bot,
     experimental: true,
   },
   muse: {
-    label: "Muse — Personal agent",
-    description: "Your personal Muse at muse.ai",
+    label: __uiText("Muse — Personal agent"),
+    description: __uiText("Your personal Muse at muse.ai"),
     icon: Bot,
     experimental: true,
   },
@@ -160,7 +161,7 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     hideFromVisualSelection: true,
   },
   process: {
-    label: "Process",
+    label: __uiText("Process"),
     description: "Internal process adapter",
     icon: Cpu,
     comingSoon: true,

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,13 +20,13 @@ import { SingleTile, StackTile } from "./Tile";
 type Filter = "tasks" | "all" | MediaKind;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "tasks", label: "Tasks" },
+  { id: "tasks", label: __uiText("Tasks") },
   { id: "all", label: "All files" },
-  { id: "image", label: "Images" },
+  { id: "image", label: __uiText("Images") },
   { id: "video", label: "Videos" },
-  { id: "document", label: "Documents" },
-  { id: "text", label: "Text" },
-  { id: "file", label: "Files" },
+  { id: "document", label: __uiText("Documents") },
+  { id: "text", label: __uiText("Text") },
+  { id: "file", label: __uiText("Files") },
 ];
 
 const newestFirst = (a: LabArtifact, b: LabArtifact) => b.updatedAt.localeCompare(a.updatedAt);

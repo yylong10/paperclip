@@ -1,3 +1,4 @@
+import { normalizePageBreadcrumbs } from "@/lib/page-navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
 
 export interface Breadcrumb {
@@ -47,6 +48,8 @@ export interface BreadcrumbPanelControl {
 interface BreadcrumbProviderProps {
   children: ReactNode;
   companyName?: string | null;
+  pathname?: string;
+  companyPrefix?: string;
 }
 
 const BreadcrumbContext = createContext<BreadcrumbContextValue | null>(null);
@@ -79,16 +82,18 @@ export function buildDocumentTitle(breadcrumbs: Breadcrumb[], companyName?: stri
   return parts.join(" • ");
 }
 
-export function BreadcrumbProvider({ children, companyName }: BreadcrumbProviderProps) {
-  const [breadcrumbs, setBreadcrumbsState] = useState<Breadcrumb[]>([]);
+export function BreadcrumbProvider({ children, companyName, pathname, companyPrefix }: BreadcrumbProviderProps) {
+  const [stored, setBreadcrumbsState] = useState<{ pathname?: string; crumbs: Breadcrumb[] }>({ pathname, crumbs: [] });
+  const rawBreadcrumbs = stored.pathname === pathname ? stored.crumbs : [];
+  const breadcrumbs = pathname ? normalizePageBreadcrumbs(pathname, companyPrefix, rawBreadcrumbs) : rawBreadcrumbs;
   const [breadcrumbToolbar, setBreadcrumbToolbarState] = useState<ReactNode | null>(null);
   const [breadcrumbPanelControl, setBreadcrumbPanelControlState] =
     useState<BreadcrumbPanelControl | null>(null);
   const [mobileToolbar, setMobileToolbarState] = useState<ReactNode | null>(null);
 
   const setBreadcrumbs = useCallback((crumbs: Breadcrumb[]) => {
-    setBreadcrumbsState((current) => (breadcrumbsEqual(current, crumbs) ? current : crumbs));
-  }, []);
+    setBreadcrumbsState((current) => (current.pathname === pathname && breadcrumbsEqual(current.crumbs, crumbs) ? current : { pathname, crumbs }));
+  }, [pathname]);
 
   const setMobileToolbar = useCallback((node: ReactNode | null) => {
     setMobileToolbarState(node);

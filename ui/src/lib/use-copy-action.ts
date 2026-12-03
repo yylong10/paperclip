@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { copyTextToClipboard } from "./clipboard";
@@ -89,7 +90,7 @@ export function useCopyToast() {
         return true;
       } catch {
         pushToast?.({
-          title: "Couldn’t copy to clipboard",
+          title: __uiText("Couldn’t copy to clipboard"),
           body: "Select and copy the value manually.",
           tone: "error",
           dedupeKey: "copy-failed",

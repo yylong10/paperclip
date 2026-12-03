@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { ResponsibleUserDenialNotice } from "@/components/ResponsibleUserDenialNotice";
 import { cn } from "@/lib/utils";
@@ -51,28 +52,27 @@ function RunLedgerRow({
   return (
     <article className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium text-foreground">Run</span>
+        <span className="font-medium text-foreground">{__uiText("Run")}</span>
         <span className="min-w-0 max-w-full truncate font-mono text-foreground">a1b2c3d4</span>
         <span>by CodexCoder</span>
         {onBehalfOf ? (
-          <span className="min-w-0 max-w-full truncate text-muted-foreground">
-            on behalf of <span className="text-foreground">{onBehalfOf}</span>
+          <span className="min-w-0 max-w-full truncate text-muted-foreground">{__uiText("on behalf of")}{" "}<span className="text-foreground">{onBehalfOf}</span>
           </span>
         ) : null}
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
-          {denial ? "Failed" : "Succeeded"}
+          {denial ? __uiText("Failed") : __uiText("Succeeded")}
         </span>
         <span className="ml-auto shrink-0">2m ago</span>
       </div>
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         <div className="min-w-0">
-          <span className="text-foreground">Elapsed</span> 1m 4s
+          <span className="text-foreground">{__uiText("Elapsed")}</span> 1m 4s
         </div>
         <div className="min-w-0">
           <span className="text-foreground">Last useful action</span> 2m ago
         </div>
         <div className="min-w-0">
-          <span className="text-foreground">Stop</span> {denial ? "Denied" : "Completed"}
+          <span className="text-foreground">{__uiText("Stop")}</span> {denial ? "Denied" : __uiText("Completed")}
         </div>
       </div>
       {denial}
@@ -87,7 +87,7 @@ function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; d
       <div className="flex items-center gap-2">
         <span className="text-lg font-semibold text-foreground">Run a1b2c3d4</span>
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
-          {denial ? "failed" : "succeeded"}
+          {denial ? __uiText("failed") : __uiText("succeeded")}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -203,7 +203,7 @@ export function ResponsibleUserDenialUxLab() {
           title="In-context — denial inside a failed run ledger row"
           description="How the notice reads within a run row on the issue timeline."
         >
-          <BeforeAfter label="Unauthorized">
+          <BeforeAfter label={__uiText("Unauthorized")}>
             <RunLedgerRow
               onBehalfOf="Ada Lovelace"
               denial={
@@ -214,7 +214,7 @@ export function ResponsibleUserDenialUxLab() {
               }
             />
           </BeforeAfter>
-          <BeforeAfter label="Unavailable">
+          <BeforeAfter label={__uiText("Unavailable")}>
             <RunLedgerRow
               onBehalfOf="Grace Hopper"
               denial={

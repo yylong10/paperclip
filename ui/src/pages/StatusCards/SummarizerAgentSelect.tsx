@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ export function SummarizerAgentSelect({
       placeholder="Summarizer (default)"
       noneLabel="Summarizer (default)"
       searchPlaceholder="Search agents..."
-      emptyMessage="No agents found."
+      emptyMessage={__uiText("No agents found.")}
       onChange={(next) => onChange(next.startsWith("agent:") ? next.slice("agent:".length) : "")}
       className="h-8 text-sm"
       renderTriggerValue={renderAgent}

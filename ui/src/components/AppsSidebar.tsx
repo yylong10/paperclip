@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useLocation } from "@/lib/router";
 import { ChatDetailMobileNav, ChatDetailSidebar } from "./chat/ChatDetailSidebar";
 import { ChatSetupSidebar } from "./chat/ChatSetupNavigation";
@@ -45,7 +46,7 @@ export function AppsSidebar() {
   return (
     <aside className="w-full h-full min-h-0 border-r border-border bg-background flex flex-col">
       <nav
-        aria-label="Plugins"
+        aria-label={__uiText("Plugins")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >

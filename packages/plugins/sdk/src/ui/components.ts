@@ -123,6 +123,8 @@ export interface TimeseriesChartProps {
 
 /** Props for `MarkdownBlock`. */
 export interface MarkdownBlockProps {
+  /** Opt into host conversation rendering; omitted for ordinary documents. */
+  messageAuthor?: "agent" | "human" | "system";
   /** Markdown content to render. */
   content: string;
   /** Optional CSS class name forwarded to the host renderer. */

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { isLockedIssueStub, LockedIssueChip } from "@/components/LockedIssueChip";
 import type { Issue, IssueStatus, IssueLockedStub } from "@paperclipai/shared";
 import { Plus } from "lucide-react";
@@ -132,10 +133,10 @@ export function TaskDetailSubtasksPanel({
   const allCompleted = items.length > 0 && completed === items.length;
 
   return (
-    <section className="flex flex-col gap-4" aria-label="Subtasks">
+    <section className="flex flex-col gap-4" aria-label={__uiText("Subtasks")}>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>Progress</span>
+          <span>{__uiText("Progress")}</span>
           <span className="font-mono">{completed} of {items.length} complete</span>
         </div>
         <div
@@ -189,7 +190,7 @@ export function TaskDetailSubtasksPanel({
       {remainingItems.length > 0 ? (
         <section className="flex flex-col gap-1.5" aria-labelledby="task-other-subtasks-heading">
           <h3 id="task-other-subtasks-heading" className="text-xs font-medium text-muted-foreground">
-            {nextAction ? "Other subtasks" : "Subtasks"}
+            {nextAction ? "Other subtasks" : __uiText("Subtasks")}
           </h3>
           <TaskDetailTaskList
             items={remainingItems}
@@ -201,9 +202,7 @@ export function TaskDetailSubtasksPanel({
 
       {onAddSubtask ? (
         <Button type="button" variant="outline" size="sm" className="self-start" onClick={onAddSubtask}>
-          <Plus className="h-3.5 w-3.5" />
-          Add subtask
-        </Button>
+          <Plus className="h-3.5 w-3.5" />{__uiText("Add subtask")}{" "}</Button>
       ) : null}
     </section>
   );

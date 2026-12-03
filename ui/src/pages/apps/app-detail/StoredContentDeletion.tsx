@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -118,7 +119,7 @@ export function StoredContentDeletionDialog({
       queryClient.setQueryData(statusKey, result);
       setTracking(true);
     },
-    onError: (error) => pushToast({ title: "Couldn't delete the data", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: __uiText("Couldn't delete the data"), body: describeError(error).body, tone: "error" }),
   });
   const content = query.data ? { ...query.data, deletion: latest } : undefined;
   const pending = deletion.isPending || latest?.status === "pending";
@@ -154,7 +155,7 @@ export function StoredContentDeletionDialog({
           </p>
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogCancel autoFocus>{pending ? "Close" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogCancel autoFocus>{pending ? __uiText("Close") : __uiText("Cancel")}</AlertDialogCancel>
           {content ? (
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import type { Agent, ResponsibilityHealth, ResponsibilityOverview, ResponsibilityWithRollup } from "@paperclipai/shared";
 import { Plus } from "lucide-react";
@@ -127,7 +128,7 @@ export function ResponsibilitiesHomeLayout({
             {healthFilter ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>Showing only {RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.</span>
-                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>Show all</Button>
+                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>{__uiText("Show all")}</Button>
               </div>
             ) : null}
             {groups.length === 0 ? (

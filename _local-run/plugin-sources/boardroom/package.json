@@ -1,0 +1,13 @@
+{
+  "name": "boardroom-local-source",
+  "version": "0.1.1-local",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "verify": "node scripts/verify.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  }
+}

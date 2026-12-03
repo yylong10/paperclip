@@ -127,6 +127,7 @@ describe("TelemetryClient runtime event gate", () => {
 describe("resolveTelemetryConfig caps + backoff surface", () => {
   it("resolveTelemetryConfig returns default caps and backoff", () => {
     const config = resolveTelemetryConfig();
+    expect(config.enabled).toBe(false);
 
     expect(config.maxEventsPerBatch).toBe(50);
     expect(config.maxBodyBytes).toBe(524288);

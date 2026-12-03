@@ -9,7 +9,7 @@ import {
 export interface DataDirOptionLike {
   dataDir?: string;
   config?: string;
-  context?: string | boolean;
+  context?: string;
   instance?: string;
 }
 
@@ -38,8 +38,7 @@ export function applyDataDirOverride(
   }
 
   if (support.hasContextOption) {
-    const contextStr = typeof options.context === "string" ? options.context.trim() : "";
-    const hasContextOverride = Boolean(contextStr) || Boolean(process.env.PAPERCLIP_CONTEXT?.trim());
+    const hasContextOverride = Boolean(options.context?.trim()) || Boolean(process.env.PAPERCLIP_CONTEXT?.trim());
     if (!hasContextOverride) {
       process.env.PAPERCLIP_CONTEXT = resolveDefaultContextPath();
     }

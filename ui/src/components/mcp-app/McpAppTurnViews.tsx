@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { McpAppViewSummary } from "@paperclipai/shared";
 import { Maximize2 } from "lucide-react";
@@ -105,8 +106,7 @@ function RunViews({ runId, ...freshness }: { runId: string } & McpAppViewsFreshn
     <div className="flex min-w-0 flex-col gap-6 py-4" data-testid="mcp-app-turn-views">
       {shown.map((view) => <McpAppRunView key={view.id} issueId={issueId} view={view} />)}
       {hidden > 0 ? (
-        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>
-          Show {hidden} more
+        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>{__uiText("Show")}{" "}{hidden} more
         </Button>
       ) : null}
     </div>

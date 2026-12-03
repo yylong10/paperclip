@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Network, Monitor } from "lucide-react";
@@ -16,7 +17,6 @@ import { describeError } from "@/api/errors";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ConnectionChoiceList } from "@/features/connections/ConnectionChoiceList";
 import { ConnectionAccessDefaults, connectionDefaultSummarySentence } from "@/features/connections/ConnectionSetupFlow";
-import { PluginTile } from "@/pages/apps/PluginMarketplace";
 import { AppLogo } from "@/pages/apps/AppLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +79,6 @@ export function AiProviderSetup({
   initialProtocol,
   providerLabel,
   advancedOnly = false,
-  providerGrid = false,
   hideCancel = false,
   hideProviderHeading = false,
   submitLabel,
@@ -94,7 +93,6 @@ export function AiProviderSetup({
   initialProtocol?: AiProviderRouting["protocol"];
   providerLabel?: string;
   advancedOnly?: boolean;
-  providerGrid?: boolean;
   hideCancel?: boolean;
   hideProviderHeading?: boolean;
   submitLabel?: string;
@@ -223,33 +221,34 @@ export function AiProviderSetup({
       setApiKey("");
     },
   });
-  function selectProvider(id: string) {
-    setProvider(id as ProviderChoice);
-    setStep("connect");
-    setApiKey("");
-    setAuth("bearer");
-    save.reset();
-  }
-  function choices(advancedFilter?: boolean) {
-    const options = providers
-      .filter(p => advancedFilter === undefined || ("advanced" in p) === advancedFilter)
-      .map(p => ({
-        ...p,
-        icon: p.id === "gateway" || p.id === "local" ? (
-          <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
-            {p.id === "gateway" ? <Network className="size-5" /> : <Monitor className="size-5" />}
-          </span>
-        ) : <AppLogo name={p.name} brandKey={aiConnectionCatalogSlug(p.id)} />,
-      }));
-    if (providerGrid) return (
-      <div role="list" aria-label="Model providers" className="grid gap-2 sm:grid-cols-2">
-        {options.map(p => <PluginTile key={p.id} slug={p.id} name={p.name}
-          description={p.description} brandKey={p.id} icon={p.icon}
-          state="available" statusLabel="" action={null} onOpen={() => selectProvider(p.id)} />)}
-      </div>
-    );
-    return <ConnectionChoiceList choices={options} onSelect={selectProvider} />;
-  }
+  const choices = (advancedOnly: boolean) => (
+    <ConnectionChoiceList
+      choices={providers
+        .filter((p) => Boolean("advanced" in p && p.advanced) === advancedOnly)
+        .map((p) => ({
+          ...p,
+          icon:
+            p.id === "gateway" || p.id === "local" ? (
+              <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                {p.id === "gateway" ? (
+                  <Network className="size-5" />
+                ) : (
+                  <Monitor className="size-5" />
+                )}
+              </span>
+            ) : (
+              <AppLogo name={p.name} brandKey={aiConnectionCatalogSlug(p.id)} />
+            ),
+        }))}
+      onSelect={(id) => {
+        setProvider(id as ProviderChoice);
+        setStep("connect");
+        setApiKey("");
+        setAuth("bearer");
+        save.reset();
+      }}
+    />
+  );
   const modelSettings = (
     <label className="block space-y-2 text-xs text-muted-foreground">
       Model IDs (comma separated)
@@ -301,7 +300,7 @@ export function AiProviderSetup({
       {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action="load agents" onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
       {step === "provider" ? (
         <>
-          {providerGrid ? choices(advancedOnly || undefined) : advancedOnly ? choices(true) : <>
+          {advancedOnly ? choices(true) : <>
           {choices(false)}
           <details>
             <summary className="cursor-pointer text-sm text-muted-foreground">
@@ -311,9 +310,7 @@ export function AiProviderSetup({
           </details>
           </>}
           {!hideCancel && (
-            <Button type="button" variant="ghost" onClick={onCancel}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={onCancel}>{__uiText("Cancel")}{" "}</Button>
           )}
         </>
       ) : !advanced ? (
@@ -399,14 +396,12 @@ export function AiProviderSetup({
             </label>
           )}
           {provider !== "openrouter" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              Authentication
-              <Select
+            <label className="block space-y-2 text-xs text-muted-foreground">{__uiText("Authentication")}{" "}<Select
                 value={auth}
                 onValueChange={(v) => setAuth(v as typeof auth)}
                 disabled={Boolean(reconnect)}
               >
-                <SelectTrigger aria-label="Authentication" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+                <SelectTrigger aria-label={__uiText("Authentication")} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className={ANALYTICS_MASK_CLASS}>
@@ -431,10 +426,8 @@ export function AiProviderSetup({
           )}
           {
             auth !== "none" && (
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                API key
-                <Input
-                  aria-label="API key"
+              <label className="block space-y-2 text-xs text-muted-foreground">{__uiText("API key")}{" "}<Input
+                  aria-label={__uiText("API key")}
                   type="password"
                   autoComplete="new-password"
                   value={apiKey}
@@ -462,9 +455,7 @@ export function AiProviderSetup({
               variant="ghost"
               onClick={cancel}
               disabled={save.isPending}
-            >
-              Back
-            </Button>
+            >{__uiText("Back")}{" "}</Button>
             <Button
               type="submit"
               disabled={
@@ -474,10 +465,10 @@ export function AiProviderSetup({
               }
             >
               {save.isPending
-                ? submitLabel ? "Saving…" : "Connecting…"
+                ? submitLabel ? __uiText("Saving…") : __uiText("Connecting…")
                 : reconnect
-                  ? "Reconnect"
-                  : submitLabel ?? "Connect"}
+                  ? __uiText("Reconnect")
+                  : submitLabel ?? __uiText("Connect")}
             </Button>
           </div>
         </form>

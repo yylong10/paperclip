@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabGroup } from "../../kit";
@@ -60,8 +61,7 @@ function Count({ group, className }: { group: LabGroup; className?: string }) {
       <span className="whitespace-nowrap">
         <span className="font-mono text-(length:--tac-mono-scale)">{group.count}</span> {countLabel(group.count)}
       </span>
-      <span className="whitespace-nowrap">
-        Updated <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
+      <span className="whitespace-nowrap">{__uiText("Updated")}{" "}<span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
       </span>
     </span>
   );
@@ -162,7 +162,7 @@ function StackLone({ group }: { group: LabGroup }) {
 }
 
 export function GalleryStacks({ groups }: { groups: LabGroup[] }) {
-  if (groups.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">No artifact stacks yet.</p>;
+  if (groups.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">{__uiText("No artifact stacks yet.")}</p>;
   return (
     // The shelf, measured: under 40rem it keeps two columns of compact folders (tokens-gallery.css).
     <div className="@container/shelf">

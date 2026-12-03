@@ -3191,4 +3191,16 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     expect(await admit(f)).toMatchObject({ previousRunId: f.sourceRunId });
     expect(await getExecutionBlocker(db, f.companyId, f.issueId)).toBeNull();
   });
+  it.each([true,false])("verified fault: cross-agent interrupted source is provenance only (hint=%s)", async hint => {
+    const f=await seed(),other=randomUUID();
+    await db.insert(agents).values({id:other,companyId:f.companyId,name:"New owner",adapterType:"codex_local",status:"idle"});
+    await db.update(issues).set({assigneeAgentId:other,status:"todo"}).where(eq(issues.id,f.issueId));
+    await db.update(heartbeatRuns).set({status:"interrupted",resultJson:{summary:"前任已完成的任务证据"}}).where(eq(heartbeatRuns.id,f.sourceRunId));
+    // Source attribution can come from the previous context, without granting session ownership.
+    const result=await buildExecutionContinuation({db,companyId:f.companyId,issueId:f.issueId,agentId:other,
+      context:hint?{interruptedRunId:f.sourceRunId}:{previousRunId:f.sourceRunId},summary:null,exposeLowTrustRaw:false});
+    expect(result.interruptedRunId).toBeUndefined();
+  });
+
 });
+

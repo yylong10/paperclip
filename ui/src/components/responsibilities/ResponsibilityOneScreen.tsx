@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AutomationCandidate } from "@paperclipai/shared";
@@ -333,7 +334,7 @@ export function ResponsibilityOneScreen({
             automateFor={automateFor}
           />
           {conversation.error ? (
-            <p role="alert" className="text-xs text-destructive">Couldn’t open the conversation. {describeError(conversation.error).body}</p>
+            <p role="alert" className="text-xs text-destructive">{__uiText("Couldn’t open the conversation.")}{" "}{describeError(conversation.error).body}</p>
           ) : null}
           <ArtifactCards artifacts={responsibility.artifacts} total={responsibility.artifactsTotal} />
         </div>

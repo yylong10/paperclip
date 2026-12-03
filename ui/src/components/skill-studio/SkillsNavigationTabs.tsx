@@ -1,17 +1,18 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { Link } from "@/lib/router";
 import { useStreamlinedUiEnabled } from "@/hooks/useStreamlinedUiEnabled";
 import { SKILLS_NAVIGATION_HREFS, type SkillsNavigationView } from "@/pages/skills/skills-navigation";
 
 const views = [
-  { value: "installed", label: "Installed" },
-  { value: "discover", label: "Discover" },
-  { value: "authored", label: "My Skills" },
+  { value: "installed", label: __uiText("Installed") },
+  { value: "discover", label: __uiText("Discover") },
+  { value: "authored", label: __uiText("My Skills") },
 ] as const;
 
 /** Route navigation with the canonical tab appearance. Sources stays in the actions menu. */
 export function SkillsNavigationTabs({ activeView }: { activeView: SkillsNavigationView }) {
-  return <nav aria-label="Skills views" data-canonical-tabs="standard" className="canonical-tab-list">
+  return <nav aria-label={__uiText("Skills views")} data-canonical-tabs="standard" className="canonical-tab-list">
     {views.map(view => <Link key={view.value} to={SKILLS_NAVIGATION_HREFS[view.value]}
       className="canonical-tab" data-state={activeView === view.value ? "active" : "inactive"}
       aria-current={activeView === view.value ? "page" : undefined}>{view.label}</Link>)}

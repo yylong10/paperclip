@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type { Agent, CompanyArtifact, ResponsibilitySkillSummary } from "@paperclipai/shared";
 import { RESPONSIBILITY_ARTIFACT_COUNT_LIMIT } from "@paperclipai/shared";
@@ -63,7 +64,7 @@ export function ResponsibilitySkills({
     <section aria-labelledby="responsibility-skills-heading" className="flex flex-col gap-2">
       <SectionHeading
         id="responsibility-skills-heading"
-        title="Skills"
+        title={__uiText("Skills")}
         count={skills.length}
         question="What does this need, and what can the agents working on it do?"
         action={addControl}
@@ -133,7 +134,7 @@ export function ResponsibilityArtifacts({
     <section aria-labelledby="responsibility-artifacts-heading" className="flex flex-col gap-3">
       <SectionHeading
         id="responsibility-artifacts-heading"
-        title="Artifacts"
+        title={__uiText("Artifacts")}
         count={total}
         question="What has the work produced? Newest first; each opens in the task that made it."
       />

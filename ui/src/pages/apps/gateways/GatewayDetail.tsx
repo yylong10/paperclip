@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -104,7 +105,7 @@ export function GatewayDetail() {
   useEffect(() => {
     if (!gateway) return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: __uiText("Plugins"), href: "/apps" },
       { label: "Gateways", href: "/apps/gateways" },
       { label: gateway.name },
     ]);
@@ -129,7 +130,7 @@ export function GatewayDetail() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: __uiText("Couldn't update the gateway"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -186,9 +187,7 @@ export function GatewayDetail() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil className="mr-1.5 h-4 w-4" />
-            Edit
-          </Button>
+            <Pencil className="mr-1.5 h-4 w-4" />{__uiText("Edit")}{" "}</Button>
           <Button onClick={() => setSnippetOpen(true)}>
             <Send className="mr-1.5 h-4 w-4" />
             Client snippets

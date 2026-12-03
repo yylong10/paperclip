@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import type { Agent, ResponsibilityArea, ResponsibilityWithRollup } from "@paperclipai/shared";
 import { ChevronDown, CircleAlert, CircleCheck, MoreHorizontal, Plus, SquarePen } from "lucide-react";
@@ -140,9 +141,7 @@ export function OtherAreas({ areas, actions }: { areas: readonly AreaRef[]; acti
 function NewTaskButton({ text, onClick }: { text: string; onClick: () => void }) {
   return (
     <Button size="xs" variant="outline" className="shrink-0" onClick={onClick} aria-label={`New task for an agent: ${text}`}>
-      <SquarePen aria-hidden="true" />
-      New task for an agent
-    </Button>
+      <SquarePen aria-hidden="true" />{__uiText("New task for an agent")}{" "}</Button>
   );
 }
 

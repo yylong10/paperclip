@@ -1,0 +1,5 @@
+{
+  "dataDir": "../paperclip-data",
+  "port": 3100,
+  "dbPort": 54339
+}

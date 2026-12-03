@@ -1,0 +1,16 @@
+{
+  "upstream": "https://github.com/Alterssss/dsh-bili-whale.git",
+  "revision": "0af65661cabb2f083c74df0c13279637be41166c",
+  "license": "MIT",
+  "localAdaptations": [
+    "tools/commands/bili-watch.mjs",
+    "tools/commands/comments.mjs",
+    "tools/commands/search.mjs",
+    "tools/commands/subtitles.mjs",
+    "tools/lib/bili-api.mjs",
+    "tools/lib/paths.mjs",
+    "tools/lib/traffic.mjs",
+    "tools/verify/session.mjs"
+  ],
+  "note": "Vendored source with existing read-only network and bounded video sampling changes; upstream Git metadata is an instance maintenance archive."
+}

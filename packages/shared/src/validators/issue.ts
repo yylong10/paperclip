@@ -49,15 +49,6 @@ import {
 } from "./trust-policy.js";
 import { objectWithoutDefaults } from "./partial.js";
 import { questionSetToAskUserQuestionsPayload } from "../question-set.js";
-import {
-  kvLabelValueSchema,
-  writableKvLabelKeySchema,
-} from "../headless/labels.js";
-import {
-  SCHEMA_REF_REGEX,
-  normalizeChannelPath,
-} from "../headless/pure.js";
-import { schemaBlockSchema } from "../headless/schemas.js";
 
 export const issueSummariesQuerySchema = z.object({
   navigation: z.literal("true").optional(),
@@ -67,62 +58,6 @@ export const issueSummariesQuerySchema = z.object({
 }).strict();
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export const MAX_ISSUE_KV_LABELS = 64;
-const MAX_ISSUE_SCHEMA_BLOCKS = 32;
-
-export const issueKvLabelsSchema = z
-  .record(writableKvLabelKeySchema, kvLabelValueSchema)
-  .refine((labels) => Object.keys(labels).length <= MAX_ISSUE_KV_LABELS, {
-    message: `kvLabels may contain at most ${MAX_ISSUE_KV_LABELS} entries`,
-  });
-
-export const issueKvLabelsPatchSchema = z
-  .record(writableKvLabelKeySchema, kvLabelValueSchema.nullable())
-  .refine(
-    (labels) =>
-      Object.keys(labels).length <= MAX_ISSUE_KV_LABELS * 2 &&
-      Object.values(labels).filter((value) => value !== null).length <=
-        MAX_ISSUE_KV_LABELS,
-    {
-      message: `kvLabels may contain at most ${MAX_ISSUE_KV_LABELS} non-null entries`,
-    },
-  );
-
-export const issueResultSchemaRefSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(
-    SCHEMA_REF_REGEX,
-    "resultSchemaRef must match <name>@<positive-integer> (e.g. finding@1)",
-  );
-
-function isValidIssueChannelInput(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed || trimmed.length > 140) return false;
-  if (UUID_RE.test(trimmed)) return true;
-  try {
-    normalizeChannelPath(trimmed, { allowSubtreePrefix: false });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const issueChannelInputSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(140)
-  .refine(isValidIssueChannelInput, {
-    message:
-      "channel must be a channel UUID or path like 'build/auth' or '#build/auth'",
-  });
-
-export const issueSchemaBlocksSchema = z
-  .array(schemaBlockSchema)
-  .max(MAX_ISSUE_SCHEMA_BLOCKS);
 
 /** A task reference as the UI routes use it: a UUID or an identifier such as `ABC-12`. */
 function normalizeIssueRef(value: string): string | null {
@@ -336,6 +271,7 @@ function isAllowedTaskEgressCidr(cidr: string): boolean {
 
 export const issueExecutionWorkspaceSettingsSchema = z
   .object({
+    fileAccess: z.object({ readOnly: z.boolean(), writePaths: z.array(z.string().trim().min(1).max(1024)).max(100) }).strict().refine(v => v.readOnly ? v.writePaths.length === 0 : v.writePaths.length > 0, "写入任务须明确文件范围，只读任务不能带写入路径").optional(),
     mode: z.enum(ISSUE_EXECUTION_WORKSPACE_PREFERENCES).optional(),
     sharedWorkspaceConcurrency: z
       .enum(["auto", "serialize", "allow"])
@@ -930,10 +866,6 @@ const createIssueBaseSchema = z.object({
     .optional()
     .nullable(),
   labelIds: z.array(z.string().guid()).optional(),
-  kvLabels: issueKvLabelsSchema.optional(),
-  resultSchemaRef: issueResultSchemaRefSchema.optional().nullable(),
-  channel: issueChannelInputSchema.optional().nullable(),
-  schemaBlocks: issueSchemaBlocksSchema.optional(),
   watchdogDiscovery: z
     .object({
       kind: z.enum(ISSUE_WATCHDOG_DISCOVERY_KINDS),
@@ -1085,16 +1017,14 @@ export const updateIssueSchema = objectWithoutDefaults(
 )
   .partial()
   .extend({
+    expectedDraftUpdatedAt: z.string().datetime().optional(),
     expectedStatusVersion: z.number().int().nonnegative().optional(),
     /** Reject a policy write if the policy changed after the caller read it. */
     expectedExecutionPolicy: z.record(z.string(), z.unknown()).optional().nullable(),
     requestDepth: issueRequestDepthInputSchema.optional(),
     assigneeAgentId: z.string().trim().min(1).optional().nullable(),
-    kvLabels: issueKvLabelsPatchSchema.optional(),
     comment: multilineTextSchema.pipe(z.string().min(1)).optional(),
     commentClientRequestId: z.string().uuid().optional(),
-    commentKvLabels: issueKvLabelsSchema.optional(),
-    commentSchemaBlocks: issueSchemaBlocksSchema.optional(),
     /** Only valid with a comment; the route binds these in the update transaction. */
     attachmentIds: issueCommentAttachmentIdsSchema.optional(),
     onBehalfOfUserId: z.string().trim().min(1).optional().nullable(),
@@ -1287,8 +1217,6 @@ export const addIssueCommentSchema = z.object({
   clientRequestId: z.string().uuid().optional(),
   body: multilineTextSchema.pipe(z.string().min(1)),
   attachmentIds: issueCommentAttachmentIdsSchema.optional(),
-  kvLabels: issueKvLabelsSchema.optional(),
-  schemaBlocks: issueSchemaBlocksSchema.optional(),
   onBehalfOfUserId: z.string().trim().min(1).optional().nullable(),
   authorType: issueCommentAuthorTypeSchema.optional(),
   presentation: issueCommentPresentationSchema.nullable().optional(),

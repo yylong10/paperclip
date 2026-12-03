@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Star } from "lucide-react";
@@ -122,7 +123,7 @@ export function GitHubStarPrompt() {
               Star on GitHub
             </a>
           </Button>
-          <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setOpen(false)}>Not now</Button>
+          <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setOpen(false)}>{__uiText("Not now")}</Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +33,7 @@ export function ApiKeyCredentialField({ options, connectionId, onConnectionChang
       type="password" autoComplete="off" value={value} disabled={disabled}
       onChange={event => { onConnectionChange(""); onChange(event.target.value); }} placeholder={`Paste your ${providerName} API key`} />}
     {loading && <p role="status" className="text-sm text-muted-foreground">Checking saved API keys…</p>}
-    {error && <p role="alert" className="text-sm text-destructive">Could not load saved API keys. {error}</p>}
+    {error && <p role="alert" className="text-sm text-destructive">Could not load saved API keys. {__uiText(error)}</p>}
     <a href={keysUrl} target="_blank" rel="noreferrer" className="text-sm underline">Get an {providerName} API key ↗</a>
   </div>;
 }

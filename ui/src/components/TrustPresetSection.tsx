@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AgentPermissions, TrustPreset } from "@paperclipai/shared";
 import { Check, Lock, ShieldAlert } from "lucide-react";
@@ -148,7 +149,7 @@ export function TrustPresetSection({
                         onChange={(event) => setTargetType(event.target.value as LowTrustBoundaryTargetType)}
                         disabled={disabled}
                       >
-                        <option value="project">Project</option>
+                        <option value="project">{__uiText("Project")}</option>
                         <option value="root_issue">Root issue</option>
                         {allowSingleIssue && <option value="issue">Issue</option>}
                       </select>
@@ -162,7 +163,7 @@ export function TrustPresetSection({
                       >
                         <option value="">
                           {candidatesLoading
-                            ? "Loading…"
+                            ? __uiText("Loading…")
                             : targetCandidates.length === 0
                               ? `No ${targetType === "project" ? "projects" : "issues"} available`
                               : "Select boundary"}
@@ -220,7 +221,7 @@ export function TrustPresetSection({
                 <div className="divide-y divide-border/60 text-foreground">
                   <PolicyRow label="Preset" value="Low-trust review v1" />
                   <PolicyRow label="Raw output" value="Quarantined from higher-trust agents" />
-                  <PolicyRow label="Projects" value={formatCount(boundary?.projectIds, "project", "projects")} />
+                  <PolicyRow label={__uiText("Projects")} value={formatCount(boundary?.projectIds, "project", "projects")} />
                   <PolicyRow label="Root issue" value={boundary?.rootIssueId ? boundary.rootIssueId.slice(0, 8) : "-"} />
                   <PolicyRow label="Explicit issues" value={formatCount(boundary?.issueIds, "issue", "issues")} />
                   <PolicyRow label="Allowed agents" value={formatCount(boundary?.allowedAgentIds, "agent", "agents")} />
@@ -261,10 +262,10 @@ export function TrustPresetSection({
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-foreground">{TRUST_PRESET_LABELS[value]}</span>
+                    <span className="text-sm font-semibold text-foreground">{__uiText(TRUST_PRESET_LABELS[value])}</span>
                     {selected ? <Check className="size-4 text-foreground" aria-hidden /> : null}
                   </span>
-                  <span className="text-sm leading-5 text-muted-foreground">{TRUST_PRESET_DESCRIPTIONS[value]}</span>
+                  <span className="text-sm leading-5 text-muted-foreground">{__uiText(TRUST_PRESET_DESCRIPTIONS[value])}</span>
                 </button>
               );
             })}
@@ -274,9 +275,7 @@ export function TrustPresetSection({
         {containment}
         {lowTrust ? projectAccessEditor : null}
         {managedPermissions.authorizationPolicy?.reviewPreset ? null : (
-          <p className="text-xs text-muted-foreground">
-            Advanced permissions remain editable through the EE permissions extension when installed.
-          </p>
+          <p className="text-xs text-muted-foreground">{__uiText("Advanced permissions remain editable through the EE permissions extension when installed.")}{" "}</p>
         )}
       </div>
     );
@@ -284,7 +283,7 @@ export function TrustPresetSection({
 
   return (
     <div>
-      <h3 className="mb-3 text-sm font-medium">Trust</h3>
+      <h3 className="mb-3 text-sm font-medium">{__uiText("Trust")}</h3>
       <div className="rounded-lg border border-border p-4 space-y-3">
         <Field label="Trust preset" hint="Choose how broadly this agent can read and act on Paperclip work objects.">
           <select
@@ -297,16 +296,14 @@ export function TrustPresetSection({
             <option value="low_trust_review">{TRUST_PRESET_LABELS.low_trust_review}</option>
           </select>
         </Field>
-        <p className="text-xs text-muted-foreground">{TRUST_PRESET_DESCRIPTIONS[preset]}</p>
+        <p className="text-xs text-muted-foreground">{__uiText(TRUST_PRESET_DESCRIPTIONS[preset])}</p>
 
         {containment}
 
         {lowTrust && projectAccessEditor}
 
         {managedPermissions.authorizationPolicy?.reviewPreset ? null : (
-          <p className="text-xs text-muted-foreground">
-            Advanced permissions remain editable through the EE permissions extension when installed.
-          </p>
+          <p className="text-xs text-muted-foreground">{__uiText("Advanced permissions remain editable through the EE permissions extension when installed.")}{" "}</p>
         )}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   useCallback,
   useEffect,
@@ -136,7 +137,7 @@ export function useBrowserViewport({
                 desiredMode = stateRef.current.preset;
                 pending = null;
                 setError(
-                  "Browser size could not be changed. Choose a size in Browser options to try again.",
+                  __uiText("Browser size could not be changed. Choose a size in Browser options to try again."),
                 );
               }
             } finally {

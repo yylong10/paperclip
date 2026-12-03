@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId } from "react";
 import { AGENT_ROLES, AGENT_ROLE_LABELS } from "@paperclipai/shared";
 import type { MuseInvitationDraft } from "@/lib/muse-invitation-draft";
@@ -17,11 +18,11 @@ export type DotConnectionState = {
 };
 
 const presets = [
-  { id: "dot", name: "Dot", adapter: "openai_dot", description: "Your Dot in ChatGPT" },
-  { id: "grok_bot", name: "Grok Bot", adapter: "grok_bot", description: "An existing Bot in Grok" },
-  { id: "muse", name: "Muse — Personal agent", adapter: "muse", description: "Your personal Muse at muse.ai" },
-  { id: "hermes", name: "Hermes", adapter: "hermes_gateway", description: "An existing Hermes agent" },
-  { id: "other", name: "Other", adapter: "http", description: "Any agent that can connect to Paperclip" },
+  { id: "dot", name: "Dot", adapter: "openai_dot", description: __uiText("Your Dot in ChatGPT") },
+  { id: "grok_bot", name: "Grok Bot", adapter: "grok_bot", description: __uiText("An existing Bot in Grok") },
+  { id: "muse", name: "Muse — Personal agent", adapter: "muse", description: __uiText("Your personal Muse at muse.ai") },
+  { id: "hermes", name: "Hermes", adapter: "hermes_gateway", description: __uiText("An existing Hermes agent") },
+  { id: "other", name: "Other", adapter: "http", description: __uiText("Any agent that can connect to Paperclip") },
 ] as const;
 
 export function ExternalAgentPresetPicker({ onSelect, dotDisabledReason, grokDisabledReason, museEnabled = false }: { onSelect: (preset: ExternalAgentPreset) => void; dotDisabledReason?: string; grokDisabledReason?: string; museEnabled?: boolean }) {
@@ -42,9 +43,9 @@ export function ExternalAgentPresetPicker({ onSelect, dotDisabledReason, grokDis
 }
 
 const checks = [
-  { title: "Connected to Paperclip", description: "Your Dot has connected to this agent." },
-  { title: "Task updates enabled", description: "Your Dot is subscribed to new assignments and messages." },
-  { title: "Test event confirmed", description: "Your Dot received our test and replied to Paperclip." },
+  { title: __uiText("Connected to Paperclip"), description: "Your Dot has connected to this agent." },
+  { title: __uiText("Task updates enabled"), description: "Your Dot is subscribed to new assignments and messages." },
+  { title: __uiText("Test event confirmed"), description: "Your Dot received our test and replied to Paperclip." },
 ];
 
 /** Controlled by server evidence in the invite controller, never by copying a prompt. */
@@ -59,7 +60,7 @@ export function DotConnectionChecks({ state }: { state: DotConnectionState }) {
     : state.phase === "waiting" ? "Watching for your Dot. Updates will appear here automatically."
     : state.phase === "connected" ? "Your Dot connected. Waiting for it to enable task updates."
     : "Waiting for your Dot to confirm a test event. No task will be created.";
-  return <section aria-label="Dot connection checks" className="space-y-4">
+  return <section aria-label={__uiText("Dot connection checks")} className="space-y-4">
     <ol className="space-y-4">
       {checks.map((check, index) => {
         const done = index < completed;
@@ -96,9 +97,9 @@ export type MuseConnectionState = {
 /** Receiver contact is separate from an authenticated, independent worker reply. */
 export function MuseConnectionChecks({ state }: { state: MuseConnectionState }) {
   const milestones = [
-    { title: "Paired with Paperclip", done: state.paired, description: "Paperclip authorized the scoped Muse agent connection." },
-    { title: "Receiver detected", done: state.receiverDetected, description: "Paperclip observed a public receiver check. Only an authenticated reply confirms Muse can work." },
-    { title: "Background reply verified", done: state.backgroundReplyVerified, description: "Muse replied to an independent background test." },
+    { title: __uiText("Paired with Paperclip"), done: state.paired, description: "Paperclip authorized the scoped Muse agent connection." },
+    { title: __uiText("Receiver detected"), done: state.receiverDetected, description: "Paperclip observed a public receiver check. Only an authenticated reply confirms Muse can work." },
+    { title: __uiText("Background reply verified"), done: state.backgroundReplyVerified, description: "Muse replied to an independent background test." },
   ];
   const checksPassed = milestones.every(item => item.done);
   const message = state.problem === "offline" ? "Connection updates paused. Refresh to check the latest evidence."
@@ -114,7 +115,7 @@ export function MuseConnectionChecks({ state }: { state: MuseConnectionState }) 
     : !state.paired ? "Watching for Muse to pair. Copy the setup prompt into your current Muse conversation."
     : !state.receiverDetected ? "Muse is paired. Waiting for the first persisted receiver contact."
     : "Receiver detected. Waiting for Muse to reply to the background test.";
-  return <section aria-label="Muse connection checks" className="space-y-4">
+  return <section aria-label={__uiText("Muse connection checks")} className="space-y-4">
     <ol className="space-y-4">
       {milestones.map(item => <li key={item.title} className="flex items-start gap-3">
         <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", item.done ? "bg-accent text-foreground" : "text-muted-foreground")}>
@@ -175,11 +176,11 @@ export function ExternalAgentInviteContent({
   return <>
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">
-        {muse && <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="size-4" />Back</Button>}
+        {muse && <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="size-4" />{__uiText("Back")}</Button>}
         {provider && <AdapterMark type={provider.adapter} className="size-10" />}
         <div className="space-y-2">
           <DialogTitle className="text-xl font-semibold tracking-tight">
-            {!provider ? "Invite an external agent" : muse ? ready ? "Muse is connected" : museDetails || museAwaitingInvitation ? "Invite your Muse" : "Connect your Muse" : dot ? ready ? "Your Dot is connected" : "Connect your Dot" : preset === "hermes" ? "Invite your Hermes agent" : "Invite your agent"}
+            {!provider ? __uiText("Invite an external agent") : muse ? ready ? __uiText("Muse is connected") : museDetails || museAwaitingInvitation ? __uiText("Invite your Muse") : __uiText("Connect your Muse") : dot ? ready ? __uiText("Your Dot is connected") : __uiText("Connect your Dot") : preset === "hermes" ? __uiText("Invite your Hermes agent") : __uiText("Invite your agent")}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
             {!provider ? `Bring an agent you already use into ${companyName}.`
@@ -197,19 +198,19 @@ export function ExternalAgentInviteContent({
           </DialogDescription>
         </div>
       </div>
-      {error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{error}</p>{!museAwaitingInvitation && <Button variant="outline" disabled={busy} onClick={onRetry}>Try again</Button>}</div>}
+      {error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{__uiText(error)}</p>{!museAwaitingInvitation && <Button variant="outline" disabled={busy} onClick={onRetry}>{__uiText("Try again")}</Button>}</div>}
       {!provider ? <><ExternalAgentPresetPicker onSelect={onSelect} dotDisabledReason={dotDisabledReason} grokDisabledReason={grokDisabledReason} museEnabled={museEnabled} />
         {dotDisabledReason && <p className="text-sm text-muted-foreground">{dotDisabledReason}</p>}{grokDisabledReason && grokDisabledReason !== dotDisabledReason && <p className="text-sm text-muted-foreground">{grokDisabledReason}</p>}</>
         : approvalHref ? <p className="text-sm text-muted-foreground">An organization admin needs to approve this agent before {muse ? "Muse" : "Dot"} can connect. This page will update after approval.</p>
-        : museAwaitingInvitation ? busy ? <p role="status" className="text-sm text-muted-foreground">Loading Muse invitation…</p> : null
-        : muse && busy && !museDetails && !prompt && !museConnection?.paired ? <p role="status" className="text-sm text-muted-foreground">Loading Muse setup…</p>
+        : museAwaitingInvitation ? busy ? <p role="status" className="text-sm text-muted-foreground">{__uiText("Loading Muse invitation…")}</p> : null
+        : muse && busy && !museDetails && !prompt && !museConnection?.paired ? <p role="status" className="text-sm text-muted-foreground">{__uiText("Loading Muse setup…")}</p>
         : museDetails ? <form id={detailsId} className="space-y-4" onSubmit={event => { event.preventDefault(); if (museDraft.name.trim() && !busy) onMuseContinue?.(); }}>
           <div className="space-y-2">
-            <label htmlFor={`${detailsId}-name`} className="text-sm font-medium">Agent name</label>
+            <label htmlFor={`${detailsId}-name`} className="text-sm font-medium">{__uiText("Agent name")}</label>
             <Input id={`${detailsId}-name`} disabled={busy} autoFocus maxLength={100} value={museDraft.name} placeholder="Muse" onChange={event => onMuseDraftChange?.({ ...museDraft, name: event.target.value })} />
           </div>
           <div className="space-y-2">
-            <label htmlFor={`${detailsId}-role`} className="text-sm font-medium">Role</label>
+            <label htmlFor={`${detailsId}-role`} className="text-sm font-medium">{__uiText("Role")}</label>
             <select id={`${detailsId}-role`} disabled={busy} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={museDraft.role} onChange={event => {
               const role = AGENT_ROLES.find(value => value === event.target.value);
               if (role) onMuseDraftChange?.({ ...museDraft, role });
@@ -219,45 +220,45 @@ export function ExternalAgentInviteContent({
         </form>
         : muse && museConnection ? <>
           <MuseConnectionChecks state={museConnection} />
-          {museConnection.problem === "no_recent_response" && <Button variant="outline" disabled={busy} onClick={onRetry}>Test background reply</Button>}
-          {museConnection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>Refresh connection</Button>}
-          {!museConnection.paired && <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" className="inline-flex text-sm text-foreground underline underline-offset-4">Open Muse</a>}
+          {museConnection.problem === "no_recent_response" && <Button variant="outline" disabled={busy} onClick={onRetry}>{__uiText("Test background reply")}</Button>}
+          {museConnection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>{__uiText("Refresh connection")}</Button>}
+          {!museConnection.paired && <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" className="inline-flex text-sm text-foreground underline underline-offset-4">{__uiText("Open Muse")}</a>}
           <p className="text-xs text-muted-foreground">Receiver contact is persisted in batches and may lag. Setup never creates a task. Provider usage and cost are unavailable.</p>
         </>
-        : busy && !prompt && connection.phase === "waiting" ? <p role="status" className="text-sm text-muted-foreground">Preparing your invitation…</p> : dot ? <>
+        : busy && !prompt && connection.phase === "waiting" ? <p role="status" className="text-sm text-muted-foreground">{__uiText("Preparing your invitation…")}</p> : dot ? <>
         <div className="border-t pt-6"><DotConnectionChecks state={connection} />
           {connection.phase === "waiting" && <p className="mt-4 text-xs text-muted-foreground">Dot uses your OpenAI account. Provider usage and cost aren’t reported to Paperclip.</p>}</div>
-        {connection.problem === "event_timeout" && <Button variant="outline" disabled={busy} onClick={onRetry}>Retry test event</Button>}
-        {connection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>Reconnect updates</Button>}
+        {connection.problem === "event_timeout" && <Button variant="outline" disabled={busy} onClick={onRetry}>{__uiText("Retry test event")}</Button>}
+        {connection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>{__uiText("Reconnect updates")}</Button>}
       </> : <p className="text-sm leading-relaxed text-muted-foreground">The invitation includes everything your agent needs to join {companyName}. You can review its request before granting access.</p>}
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={muse ? onClose : provider ? onBack : onClose}>
-          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? "Close" : "Save & exit" : provider ? "Back" : "Cancel"}
+          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? __uiText("Close") : __uiText("Save & exit") : provider ? __uiText("Back") : __uiText("Cancel")}
         </Button>
       </div>
-      {provider && (approvalHref ? <Button asChild><Link to={approvalHref} onClick={onClose}>Review approval</Link></Button>
-        : museDetails ? <Button type="submit" form={detailsId} disabled={busy || !museDraft.name.trim()}>{busy ? "Preparing…" : "Continue"}</Button>
-        : ready ? <Button onClick={onClose}>Done</Button>
-        : museAwaitingInvitation ? <Button disabled={busy} onClick={onRetry}>{busy ? "Loading setup…" : "Refresh setup"}</Button>
-        : muse ? museConnection?.problem === "disconnected" || museConnection?.problem === "connection_expired" ? <Button disabled={busy} onClick={onNewPrompt}>Reconnect Muse</Button>
-          : museConnection?.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>Create a new prompt</Button>
-          : !museConnection?.paired && prompt ? <AgentSetupPrompt key={prompt} prompt={prompt} label="Copy setup prompt" title="Connect your Muse" agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description="Send this whole prompt to your current Muse conversation." align="end" className="min-w-0 shrink" onCopied={onCopied} />
-          : busy ? <Button disabled>Preparing…</Button>
-          : <Button asChild><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">Open Muse</a></Button>
+      {provider && (approvalHref ? <Button asChild><Link to={approvalHref} onClick={onClose}>{__uiText("Review approval")}</Link></Button>
+        : museDetails ? <Button type="submit" form={detailsId} disabled={busy || !museDraft.name.trim()}>{busy ? __uiText("Preparing…") : __uiText("Continue")}</Button>
+        : ready ? <Button onClick={onClose}>{__uiText("Done")}</Button>
+        : museAwaitingInvitation ? <Button disabled={busy} onClick={onRetry}>{busy ? __uiText("Loading setup…") : __uiText("Refresh setup")}</Button>
+        : muse ? museConnection?.problem === "disconnected" || museConnection?.problem === "connection_expired" ? <Button disabled={busy} onClick={onNewPrompt}>{__uiText("Reconnect Muse")}</Button>
+          : museConnection?.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>{__uiText("Create a new prompt")}</Button>
+          : !museConnection?.paired && prompt ? <AgentSetupPrompt key={prompt} prompt={prompt} label={__uiText("Copy setup prompt")} title={__uiText("Connect your Muse")} agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description="Send this whole prompt to your current Muse conversation." align="end" className="min-w-0 shrink" onCopied={onCopied} />
+          : busy ? <Button disabled>{__uiText("Preparing…")}</Button>
+          : <Button asChild><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">{__uiText("Open Muse")}</a></Button>
         : connecting ? <Button disabled aria-live="polite">
           {!connection.problem && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
           {progressLabel}
         </Button>
-        : dot && connection.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>Create a new prompt</Button>
-        : !prompt || busy ? <Button disabled>{busy ? "Preparing…" : "Waiting for Dot…"}</Button>
+        : dot && connection.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>{__uiText("Create a new prompt")}</Button>
+        : !prompt || busy ? <Button disabled>{busy ? __uiText("Preparing…") : __uiText("Waiting for Dot…")}</Button>
         : <AgentSetupPrompt
           key={preset}
           prompt={prompt}
-          label={dot ? "Copy setup prompt" : "Copy invitation prompt"}
-          title={dot ? "Connect your Dot" : "Invite your agent"}
-          description={dot ? "Send this whole prompt to your Dot in ChatGPT." : "Send this whole prompt to your agent."}
+          label={dot ? __uiText("Copy setup prompt") : __uiText("Copy invitation prompt")}
+          title={dot ? __uiText("Connect your Dot") : __uiText("Invite your agent")}
+          description={dot ? "Send this whole prompt to your Dot in ChatGPT." : __uiText("Send this whole prompt to your agent.")}
           agent={dot ? { name: "Dot", src: "/brands/adapters/openai-dot.svg" } : undefined}
           align="end"
           className="min-w-0 shrink"

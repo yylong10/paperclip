@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
@@ -6,9 +7,6 @@ import { authApi } from "@/api/auth";
 import { describeError } from "@/api/errors";
 import { TaskChatComposer } from "@/components/task-chat/TaskChatComposer";
 import type { ComposerRunSettings } from "@/components/task-chat/composer-run-settings";
-import { CloudTrialBlockedBanner } from "@/components/CloudTrialBlockedBanner";
-import { useCloudTrialStatus } from "@/hooks/useCloudTrialStatus";
-import { requestCloudTrialConnectModal } from "@/lib/cloud-trial-gate";
 import { useStartAgentChat } from "@/hooks/useAgentChatNavigation";
 import { agentIdFromChatValue, chatAgentOptions, defaultChatAgent } from "@/lib/dashboard-chat";
 import { queryKeys } from "@/lib/queryKeys";
@@ -53,7 +51,6 @@ export function DashboardChatComposer({
   loaded: boolean;
 }) {
   const session = useQuery({ queryKey: queryKeys.auth.session, queryFn: () => authApi.getSession() });
-  const cloudTrial = useCloudTrialStatus(companyId);
   const userId = session.data?.user?.id ?? session.data?.session?.userId ?? null;
   const startChat = useStartAgentChat(companyId, userId);
   const mobile = useNarrowViewport();
@@ -108,21 +105,10 @@ export function DashboardChatComposer({
 
   return (
     <div className="mx-auto w-full max-w-(--tc-shell-max-w)" data-dashboard-chat="">
-      {cloudTrial.llmBlocked ? (
-        <CloudTrialBlockedBanner
-          gateReason={cloudTrial.gateReason}
-          heldIssues={cloudTrial.heldIssues}
-          canMigrate={cloudTrial.status?.canMigrate !== false}
-          onConnect={requestCloudTrialConnectModal}
-          className="mb-2"
-        />
-      ) : null}
       <TaskChatComposer
         workMode="standard"
         mobile={mobile}
         companyId={companyId}
-        disabled={cloudTrial.llmBlocked}
-        disabledReason={cloudTrial.llmBlocked ? "Connect a model provider to start a chat." : undefined}
         enableReassign
         reassignOptions={options}
         modelAgents={modelAgents}
@@ -150,7 +136,7 @@ export function DashboardChatComposer({
           runSettings,
           onRunSettingsChange: setRunSettings,
           header: error ? (
-            <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>
+            <p role="alert" className="mb-2 text-sm text-destructive">{__uiText(error)}</p>
           ) : null,
           details: others.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-2">

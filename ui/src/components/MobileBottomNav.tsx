@@ -1,14 +1,17 @@
+import { sectionOwnsPath } from "@/lib/page-navigation";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceEnabled";
 import { useMemo } from "react";
 import { useCoordinatorAttentionCount } from "@/hooks/useCoordinatorAttentionCount";
 import { NavLink, useLocation } from "@/lib/router";
 import {
   House,
-  CircleCheck,
+  ListTodo,
   SquarePen,
-  Users,
-  MessageCircle,
-  Inbox,
+  MoreHorizontal,
+  Bot,
+  MessagesSquare,
+  ClipboardClock,
 } from "lucide-react";
 import { useCompany } from "../context/CompanyContext";
 import { useDialogActions } from "../context/DialogContext";
@@ -23,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 
 interface MobileBottomNavProps {
   visible: boolean;
+  onMore?: () => void;
 }
 
 interface MobileNavLinkItem {
@@ -42,9 +46,9 @@ interface MobileNavActionItem {
 
 type MobileNavItem = MobileNavLinkItem | MobileNavActionItem;
 
-export function MobileBottomNav({ visible }: MobileBottomNavProps) {
-  const location = useLocation();
+export function MobileBottomNav({ visible, onMore }: MobileBottomNavProps) {
   const { selectedCompanyId } = useCompany();
+  const { pathname } = useLocation();
   const { openNewIssue } = useDialogActions();
   const { enabled: agentChatEnabled } = useAgentChatEnabled();
   const { enabled: coordinatorWorkspaceEnabled } = useCoordinatorWorkspaceEnabled();
@@ -64,40 +68,40 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
   const items = useMemo<MobileNavItem[]>(
     () => coordinatorWorkspaceEnabled ? [
       ...(responsibilitiesHome
-        ? [{ type: "link", to: homePath, label: "Home", icon: House } as MobileNavItem]
+        ? [{ type: "link", to: homePath, label: __uiText("Home"), icon: House } as MobileNavItem]
         : []),
-      { type: "link", to: "/chats", label: "Chat", icon: MessageCircle },
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "link", to: "/decisions", label: "Inbox", icon: Inbox, badge: attentionCount },
-      { type: "action", label: "New task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/chats", label: "消息", icon: MessagesSquare },
+      { type: "link", to: "/issues", label: __uiText("Tasks"), icon: ListTodo },
+      { type: "link", to: "/decisions", label: __uiText("Inbox"), icon: ClipboardClock, badge: attentionCount },
+      { type: "action", label: __uiText("New task"), icon: SquarePen, onClick: () => openNewIssue() },
     ] : !agentChatEnabled && !combinedInboxTasksEnabled ? [
-      { type: "link", to: homePath, label: "Home", icon: House },
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: homePath, label: __uiText("Home"), icon: House },
+      { type: "link", to: "/issues", label: __uiText("Tasks"), icon: ListTodo },
+      { type: "action", label: __uiText("New Task"), icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/agents/all", label: __uiText("Agents"), icon: Bot },
       {
         type: "link",
         to: "/inbox",
-        label: "Inbox",
-        icon: Inbox,
+        label: __uiText("Inbox"),
+        icon: ClipboardClock,
         badge: inboxBadge.inbox,
       },
     ] : [
-      { type: "link", to: homePath, label: "Home", icon: House },
+      { type: "link", to: homePath, label: __uiText("Home"), icon: House },
       ...(agentChatEnabled
-        ? [{ type: "link", to: "/chats", label: "Chat", icon: MessageCircle } as MobileNavItem]
+        ? [{ type: "link", to: "/chats", label: "消息", icon: MessagesSquare } as MobileNavItem]
         : []),
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "action", label: __uiText("New Task"), icon: SquarePen, onClick: () => openNewIssue() },
       {
         type: "link",
         to: "/issues",
-        label: "Tasks",
-        icon: CircleCheck,
+        label: __uiText("Tasks"),
+        icon: ListTodo,
         badge: combinedInboxTasksEnabled ? inboxBadge.inbox : undefined,
       },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: "/agents/all", label: __uiText("Agents"), icon: Bot },
       ...(!combinedInboxTasksEnabled
-        ? [{ type: "link", to: "/inbox", label: "Inbox", icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
+        ? [{ type: "link", to: "/inbox", label: __uiText("Inbox"), icon: ClipboardClock, badge: inboxBadge.inbox } as MobileNavItem]
         : []),
     ],
     [openNewIssue, inboxBadge.inbox, agentChatEnabled, combinedInboxTasksEnabled, coordinatorWorkspaceEnabled, attentionCount, homePath, responsibilitiesHome],
@@ -106,34 +110,31 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
   return (
     <nav
       className={cn(
-        "mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-muted md:hidden pb-(--sz-safe-bottom)",
+        "mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background md:hidden pb-(--sz-safe-bottom)",
       )}
       data-visible={visible}
       inert={!visible}
       aria-label="Mobile navigation"
     >
       <div
-        className="grid h-16 px-1"
+        className="grid h-16 px-2 gap-2"
         style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
       >
-        {items.map((item) => {
+        {[...items.filter(item => item.type === "link"), ...items.filter(item => item.type === "action")].map((item) => {
           if (item.type === "action") {
-            const Icon = item.icon;
-            const active = /\/issues\/new(?:\/|$)/.test(location.pathname);
             return (
               <button
                 key={item.label}
                 type="button"
-                onClick={item.onClick}
+                onClick={onMore ?? item.onClick}
+                aria-label={onMore ? "更多" : item.label}
+                title={onMore ? "更多" : item.label}
                 className={cn(
-                  "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-md text-(length:--text-nano) font-medium transition-colors",
-                  active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                  "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors",
                 )}
               >
-                <Icon className="h-(--sz-18px) w-(--sz-18px)" />
-                <span className="truncate">{item.label}</span>
+                <MoreHorizontal className="size-5" aria-hidden />
+                <span>{onMore ? "更多" : item.label}</span>
               </button>
             );
           }
@@ -146,8 +147,8 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
               state={SIDEBAR_SCROLL_RESET_STATE}
               className={({ isActive }) =>
                 cn(
-                  "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-md text-(length:--text-nano) font-medium transition-colors",
-                  isActive
+                  "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors",
+                  (isActive || sectionOwnsPath(pathname, item.to))
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )
@@ -156,7 +157,7 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
               {({ isActive }) => (
                 <>
                   <span className="relative inline-flex items-center justify-center">
-                    <Icon className={cn("h-(--sz-18px) w-(--sz-18px)", isActive && "stroke-(length:--sw-2_3)")} />
+                    <Icon className={cn("size-5", (isActive || sectionOwnsPath(pathname, item.to)) && "stroke-(length:--sw-2_3)")} />
                     {item.badge != null && item.badge > 0 && (
                       <Badge
                         variant="ghost"

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CompanySecret, EnvBinding, SecretVersionSelector, UserSecretDefinition } from "@paperclipai/shared";
 import { ENV_VAR_NAME_RE, looksLikeCredentialToken } from "@paperclipai/shared";
 
@@ -188,7 +189,7 @@ export function validateName(
     };
   }
   if (!ENV_NAME_RE.test(trimmed)) {
-    return { level: "error", message: "Invalid name — use letters, digits and _" };
+    return { level: "error", message: __uiText("Invalid name — use letters, digits and _") };
   }
   if (duplicateNames.has(trimmed)) {
     return { level: "error", message: "Duplicate name" };

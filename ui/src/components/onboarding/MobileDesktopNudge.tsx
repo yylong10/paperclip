@@ -1,8 +1,8 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { captureOnboardingMobileHandoffAction } from "@/lib/analytics/onboarding-analytics";
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 const DESKTOP_WIDTH = "(min-width: 40rem)";
@@ -21,15 +21,7 @@ export function useMobileOnboardingViewport() {
   );
 }
 
-export function MobileDesktopNudge({
-  destination,
-  companyId,
-  onDismiss,
-}: {
-  destination: string;
-  companyId?: string | null;
-  onDismiss: () => void;
-}) {
+export function MobileDesktopNudge({ destination, onDismiss }: { destination: string; onDismiss: () => void }) {
   const headingId = useId();
   const handoffId = useId();
   const linkId = useId();
@@ -39,10 +31,6 @@ export function MobileDesktopNudge({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
 
   useEffect(() => {
-    captureOnboardingMobileHandoffAction({ action: "shown", companyId });
-  }, [companyId]);
-
-  useEffect(() => {
     if (expanded) handoffRef.current?.scrollIntoView({ block: "nearest" });
   }, [expanded]);
 
@@ -50,10 +38,8 @@ export function MobileDesktopNudge({
     try {
       await copyTextToClipboard(destination);
       setCopyState("copied");
-      captureOnboardingMobileHandoffAction({ action: "copy_link", companyId });
     } catch {
       setCopyState("manual");
-      captureOnboardingMobileHandoffAction({ action: "copy_link_manual", companyId });
       linkRef.current?.focus();
       linkRef.current?.select();
     }
@@ -69,31 +55,10 @@ export function MobileDesktopNudge({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-(--sz-44px) px-2"
-          aria-controls={handoffId}
-          aria-expanded={expanded}
-          onClick={() => {
-            const next = !expanded;
-            setExpanded(next);
-            if (next) captureOnboardingMobileHandoffAction({ action: "expanded", companyId });
-          }}
-        >
+        <Button type="button" variant="outline" className="h-(--sz-44px) px-2" aria-controls={handoffId} aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}>
           Continue on desktop
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-(--sz-44px) px-2"
-          onClick={() => {
-            captureOnboardingMobileHandoffAction({ action: "dismissed", companyId });
-            onDismiss();
-          }}
-        >
-          Keep going here
-        </Button>
+        <Button type="button" variant="ghost" className="h-(--sz-44px) px-2" onClick={onDismiss}>Keep going here</Button>
       </div>
       <div id={handoffId} ref={handoffRef} hidden={!expanded}>
         {expanded && (
@@ -102,7 +67,7 @@ export function MobileDesktopNudge({
             <Input id={linkId} ref={linkRef} readOnly value={destination} aria-label="Desktop setup link" className="text-base" onFocus={(event) => event.currentTarget.select()} />
             <Button type="button" variant="outline" className="h-(--sz-44px) self-start" onClick={() => void copyLink()}>
               {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copyState === "copied" ? "Link copied" : "Copy setup link"}
+              {copyState === "copied" ? __uiText("Link copied") : "Copy setup link"}
             </Button>
             <span role="status" className="sr-only">{copyState === "copied" ? "Desktop setup link copied." : ""}</span>
             {copyState === "manual" && <p role="status" className="text-sm text-muted-foreground">Automatic copy is unavailable. Copy the selected link manually.</p>}

@@ -27,7 +27,6 @@ import {
   ANALYTICS_MASK_TEXT_SELECTOR,
   ANALYTICS_NO_CAPTURE_CLASS,
   maskReplayAttribute,
-  maskReplayText,
   redactAnalyticsUrl,
 } from "./privacy";
 
@@ -74,7 +73,6 @@ export type PostHogInitOptions = {
   session_recording: {
     maskAllInputs: boolean;
     maskTextSelector: string;
-    maskTextFn: (text: string, element?: HTMLElement | null) => string;
     maskAttributeFn: (name: string, value: string, element?: Element | null) => string;
     blockClass: string;
   };
@@ -184,8 +182,6 @@ export function buildPostHogInitOptions(
       // Text shows; only marked customer content and secrets mask (privacy.ts).
       maskAllInputs: true,
       maskTextSelector: ANALYTICS_MASK_TEXT_SELECTOR,
-      // Shows work content only when the company holds no Google or Slack data.
-      maskTextFn: maskReplayText,
       // Attributes too (title, aria-label, alt, src, ...): deny by default.
       maskAttributeFn: maskReplayAttribute,
       blockClass: ANALYTICS_NO_CAPTURE_CLASS,
@@ -205,17 +201,7 @@ export function buildPostHogInitOptions(
   };
 }
 
-type BrowserAnalyticsConfigCompat = BrowserAnalyticsConfig & {
-  onboardingVariant?: string;
-};
-
-function resolvedOnboardingVariant(config: BrowserAnalyticsConfigCompat): string | undefined {
-  const raw = config.onboardingVariant?.trim();
-  return raw || undefined;
-}
-
-function superProperties(config: BrowserAnalyticsConfigCompat) {
-  const onboardingVariant = resolvedOnboardingVariant(config);
+function superProperties(config: BrowserAnalyticsConfig) {
   return {
     deployment_source: "cloud",
     environment: config.environment,
@@ -223,12 +209,6 @@ function superProperties(config: BrowserAnalyticsConfigCompat) {
       ? {
           cloud_trial_inference_enabled: config.cloudTrialInferenceEnabled,
           "$feature/cloud-trial-inference": config.cloudTrialInferenceEnabled ? "treatment" : "control",
-        }
-      : {}),
-    ...(onboardingVariant
-      ? {
-          onboarding_variant: onboardingVariant,
-          "$feature/onboarding-flow": onboardingVariant,
         }
       : {}),
   };
@@ -253,7 +233,6 @@ const MAX_QUEUED_PRODUCT_EVENTS = 50;
 let state: State | null = null;
 let wantedUser: ProductAnalyticsUser | null = null;
 let identifiedUserId: string | null = null;
-let preStartQueued: QueuedProductEvent[] = [];
 
 function createAnalyticsState(config: BrowserAnalyticsConfig): State {
   return {
@@ -265,23 +244,17 @@ function createAnalyticsState(config: BrowserAnalyticsConfig): State {
   };
 }
 
-function applyIdentity(client: ProductAnalyticsClient, config: BrowserAnalyticsConfigCompat) {
+function applyIdentity(client: ProductAnalyticsClient, config: BrowserAnalyticsConfig) {
   const user = wantedUser;
   if (user) {
     if (identifiedUserId === user.id) return;
     const personProperties: Record<string, string> = {};
     if (user.email) personProperties.email = user.email;
     if (user.name) personProperties.name = user.name;
-    const personPropertiesSetOnce: Record<string, string> = {};
     if (typeof config.cloudTrialInferenceEnabled === "boolean") {
-      personPropertiesSetOnce.cloud_trial_inference_cohort = config.cloudTrialInferenceEnabled ? "treatment" : "control";
-    }
-    const onboardingVariant = resolvedOnboardingVariant(config);
-    if (onboardingVariant) {
-      personPropertiesSetOnce.initial_onboarding_variant = onboardingVariant;
-    }
-    if (Object.keys(personPropertiesSetOnce).length > 0) {
-      client.identify(user.id, personProperties, personPropertiesSetOnce);
+      client.identify(user.id, personProperties, {
+        cloud_trial_inference_cohort: config.cloudTrialInferenceEnabled ? "treatment" : "control",
+      });
     } else {
       client.identify(user.id, personProperties);
     }
@@ -302,12 +275,9 @@ function sendProductEvent(client: ProductAnalyticsClient, queued: QueuedProductE
 }
 
 export function captureProductAnalyticsEvent(event: string, properties: Record<string, string> = {}): void {
-  const queued = { event, properties: { ...properties }, timestamp: new Date() };
   const current = state;
-  if (!current) {
-    if (preStartQueued.length < MAX_QUEUED_PRODUCT_EVENTS) preStartQueued.push(queued);
-    return;
-  }
+  if (!current) return;
+  const queued = { event, properties: { ...properties }, timestamp: new Date() };
   if (current.client) {
     sendProductEvent(current.client, queued);
     return;
@@ -347,10 +317,6 @@ export function startProductAnalytics(
 ): void {
   if (state) return;
   const current = createAnalyticsState(config);
-  if (preStartQueued.length > 0) {
-    current.queued.push(...preStartQueued.slice(0, MAX_QUEUED_PRODUCT_EVENTS));
-    preStartQueued = [];
-  }
   state = current;
   const load = options.load ?? loadPostHog;
   current.cancelSchedule = options.schedule(() => {
@@ -373,25 +339,9 @@ export function startProductAnalytics(
   });
 }
 
-/**
- * Record the page again from a fresh snapshot. rrweb decides masking when it
- * records a node, so text recorded masked stays masked until it re-renders.
- * `ReplayWorkContentVisibility` calls this when work content becomes visible.
- * It does nothing when replay is off or not loaded yet.
- */
-export function refreshSessionReplay(): void {
-  const current = state;
-  if (!current?.client || !current.config.replayEnabled) return;
-  current.client.stopSessionRecording?.();
-  current.client.startSessionRecording?.();
-}
-
 /** Set (or clear, on sign-out) the signed-in user. Safe to call before posthog-js loads. */
 export function setProductAnalyticsUser(user: ProductAnalyticsUser | null): void {
-  if (wantedUser && wantedUser.id !== user?.id) {
-    preStartQueued = [];
-    if (state) state.queued = [];
-  }
+  if (wantedUser && wantedUser.id !== user?.id && state) state.queued = [];
   wantedUser = user;
   if (state?.client) applyIdentity(state.client, state.config);
 }
@@ -421,5 +371,4 @@ export function resetProductAnalyticsForTest(): void {
   state = null;
   wantedUser = null;
   identifiedUserId = null;
-  preStartQueued = [];
 }

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SecretStatus, UserSecretDefinition } from "@paperclipai/shared";
@@ -247,7 +248,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Name</label>
+              <label className="text-xs font-medium text-foreground">{__uiText("Name")}</label>
               <Input
                 value={form.name}
                 onChange={(event) => {
@@ -263,7 +264,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Key</label>
+              <label className="text-xs font-medium text-foreground">{__uiText("Key")}</label>
               <Input
                 value={form.key}
                 onChange={(event) => {
@@ -275,11 +276,11 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 disabled={Boolean(editing)}
               />
               <p className="text-(length:--text-micro) text-muted-foreground">
-                Stable identifier referenced by env bindings. {editing ? "Cannot be changed." : ""}
+                Stable identifier referenced by env bindings. {editing ? __uiText("Cannot be changed.") : ""}
               </p>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Description</label>
+              <label className="text-xs font-medium text-foreground">{__uiText("Description")}</label>
               <Input
                 value={form.description}
                 onChange={(event) =>
@@ -290,7 +291,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">
-                Usage guidance <span className="text-muted-foreground">(optional)</span>
+                Usage guidance <span className="text-muted-foreground">{__uiText("(optional)")}</span>
               </label>
               <Textarea
                 value={form.usageGuidance}
@@ -303,7 +304,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
             </div>
             {editing ? (
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Status</label>
+                <label className="text-xs font-medium text-foreground">{__uiText("Status")}</label>
                 <Select
                   value={form.status}
                   onValueChange={(status) =>
@@ -314,22 +315,20 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="disabled">Disabled</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                    <SelectItem value="active">{__uiText("Active")}</SelectItem>
+                    <SelectItem value="disabled">{__uiText("Disabled")}</SelectItem>
+                    <SelectItem value="archived">{__uiText("Archived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             ) : null}
-            {error ? <p className="text-xs text-destructive">{error}</p> : null}
+            {error ? <p className="text-xs text-destructive">{__uiText(error)}</p> : null}
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>{__uiText("Cancel")}{" "}</Button>
             <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-              {save.isPending ? "Saving…" : editing ? "Save changes" : "Create"}
+              {save.isPending ? __uiText("Saving…") : editing ? __uiText("Save changes") : __uiText("Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -346,15 +345,13 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>{__uiText("Cancel")}{" "}</Button>
             <Button
               variant="destructive"
               onClick={() => deleteTarget && remove.mutate(deleteTarget)}
               disabled={remove.isPending}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? __uiText("Removing…") : __uiText("Remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -5,8 +5,7 @@ import { beginRunPhase } from "./execution-preparation-timing.js";
 import type { ActivityPublication } from "../types/activity-publication.js";
 export type { ActivityPublication } from "../types/activity-publication.js";
 import { randomUUID } from "node:crypto";
-import { and, eq, is } from "drizzle-orm";
-import { PgTransaction } from "drizzle-orm/pg-core";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@paperclipai/db";
 import { activityLog, agentApiKeys, companies, heartbeatRuns, issues } from "@paperclipai/db";
 import { isUuidLike, PLUGIN_EVENT_TYPES, type PluginEventType } from "@paperclipai/shared";
@@ -75,15 +74,7 @@ export interface LogActivityInput {
 }
 
 
-export type ActivityDetailsRedactor = (
-  details: Record<string, unknown> | null,
-) => Record<string, unknown> | null;
-
-export interface PersistActivityOptions {
-  redactor?: ActivityDetailsRedactor;
-}
-
-export async function createActivityDetailsRedactor(db: Db): Promise<ActivityDetailsRedactor> {
+export async function createActivityDetailsRedactor(db: Db) {
   const currentUserRedactionOptions = {
     enabled: (await instanceSettingsService(db).getGeneral()).censorUsernameInLogs,
   };
@@ -180,22 +171,8 @@ export function publishActivity(publication: ActivityPublication) {
   } finally { finish(); }
 }
 
-export async function persistActivity(
-  db: Db,
-  input: LogActivityInput,
-  receipt?: { id: string },
-  options?: PersistActivityOptions,
-) {
-  const rawDetails = input.authorization
-    ? {
-        ...input.details,
-        permissionDecision: input.authorization,
-        ...(input.agentApiKeyId ? { agentApiKeyId: input.agentApiKeyId } : {}),
-      }
-    : (input.details ?? null);
-  const redactedDetails = options?.redactor
-    ? options.redactor(rawDetails)
-    : await redactActivityDetails(db, rawDetails);
+export async function persistActivity(db: Db, input: LogActivityInput, receipt?: { id: string }) {
+  const redactedDetails = await redactActivityDetails(db, input.authorization ? { ...input.details, permissionDecision: input.authorization, ...(input.agentApiKeyId ? { agentApiKeyId: input.agentApiKeyId } : {}) } : input.details ?? null);
   const responsibleUserId = await resolveResponsibleUserIdForActivity(db, input);
   const insert = (runner: Db) => runner.insert(activityLog).values({
     ...(receipt ? { id: receipt.id } : {}),
@@ -210,16 +187,13 @@ export async function persistActivity(
     responsibleUserId,
     details: redactedDetails,
   }).returning({ id: activityLog.id });
-  const insertIssueActivity = async (runner: Db) => {
-    await notifyDeliveryWork(runner, DELIVERY_QUEUES.mcpEvents, `task:${input.entityId}`);
-    if (input.runId && input.action === "issue.updated" && ["done", "cancelled"].includes(String(input.details?.status)))
-      await notifyActiveRunSilence(runner, { companyId: input.companyId, runId: input.runId });
-    return insert(runner);
-  };
   const [activity] = input.entityType === "issue"
-    ? (is(db, PgTransaction)
-      ? await insertIssueActivity(db)
-      : await db.transaction(async tx => insertIssueActivity(tx as unknown as Db)))
+    ? await db.transaction(async tx => {
+      await notifyDeliveryWork(tx, DELIVERY_QUEUES.mcpEvents, `task:${input.entityId}`);
+      if (input.runId && input.action === "issue.updated" && ["done", "cancelled"].includes(String(input.details?.status)))
+        await notifyActiveRunSilence(tx, { companyId: input.companyId, runId: input.runId });
+      return insert(tx as unknown as Db);
+    })
     : await insert(db);
 
   const payload = {
@@ -268,9 +242,8 @@ export async function logActivity(
   db: Db,
   input: LogActivityInput,
   postCommitPublications?: ActivityPublication[],
-  options?: PersistActivityOptions,
 ) {
-  const { activity, publication } = await persistActivity(db, input, undefined, options);
+  const { activity, publication } = await persistActivity(db, input);
   if (postCommitPublications) {
     postCommitPublications.push(publication);
   } else {

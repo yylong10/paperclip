@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -98,22 +99,15 @@ export function FastResponseSettingsView({
     draft.model !== settings.model ||
     draft.allowSponsored !== settings.allowSponsored;
   return (
-    <section className="max-w-2xl space-y-4" aria-label="Fast response">
+    <section className="max-w-2xl space-y-4" aria-label={__uiText("Fast response")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          Fast response
-        </h2>
+        <h2 className="text-lg font-semibold">{__uiText("Fast response")}</h2>
         <Link
           to="/activity/costs?tab=fast-responses"
           className="text-sm underline underline-offset-4"
-        >
-          View usage
-        </Link>
+        >{__uiText("View usage")}{" "}</Link>
       </div>
-      <p className="text-sm text-muted-foreground">
-        Send a short acknowledgement while your agent starts work. Usage is
-        charged to the selected shared API connection.
-      </p>
+      <p className="text-sm text-muted-foreground">{__uiText("Send a short acknowledgement while your agent starts work. Usage is charged to the selected shared API connection.")}</p>
       <ConnectionChoiceList
         selectedId={draft.grantId ?? undefined}
         disabled={saving || testing}
@@ -140,40 +134,29 @@ export function FastResponseSettingsView({
         }}
       />
       {!choices.length && (
-        <p className="text-sm text-muted-foreground">
-          Add a shared API connection in Apps to get started.
-        </p>
+        <p className="text-sm text-muted-foreground">{__uiText("Add a shared API connection in Apps to get started.")}</p>
       )}
       <div className="flex items-center gap-3">
         {onAdd && (
-          <Button variant="outline" size="sm" onClick={onAdd}>
-            Add connection
-          </Button>
+          <Button variant="outline" size="sm" onClick={onAdd}>{__uiText("Add connection")}{" "}</Button>
         )}
-        <Link to="/apps" className="text-sm underline underline-offset-4">
-          Manage connections
-        </Link>
+        <Link to="/apps" className="text-sm underline underline-offset-4">{__uiText("Manage connections")}{" "}</Link>
       </div>
       {draft.connectionId && (
         <fieldset disabled={saving || testing} className="space-y-4">
           {!selected && (
-            <p role="status" className="text-sm text-muted-foreground">
-              The saved connection is unavailable. Disable fast responses or
-              choose another connection.
-            </p>
+            <p role="status" className="text-sm text-muted-foreground">{__uiText("The saved connection is unavailable. Disable fast responses or choose another connection.")}</p>
           )}
           <div className="space-y-2">
             <label
               htmlFor={`${modelListId}-input`}
               className="text-sm font-medium"
-            >
-              Model
-            </label>
+            >{__uiText("Model")}{" "}</label>
             <Input
               id={`${modelListId}-input`}
               list={modelListId}
               value={draft.model ?? ""}
-              placeholder="Choose or enter a model ID"
+              placeholder={__uiText("Choose or enter a model ID")}
               onChange={(e) =>
                 setDraft((d) => ({ ...d, model: e.target.value || null }))
               }
@@ -187,28 +170,25 @@ export function FastResponseSettingsView({
             </datalist>
           </div>
           <ToggleField
-            label="Enable fast responses"
+            label={__uiText("Enable fast responses")}
             checked={draft.enabled}
             onChange={(enabled) => setDraft((d) => ({ ...d, enabled }))}
           />
           <div className="space-y-2">
             <ToggleField
-              label="Allow company-sponsored fast responses"
+              label={__uiText("Allow company-sponsored fast responses")}
               checked={draft.allowSponsored}
               onChange={(allowSponsored) =>
                 setDraft((d) => ({ ...d, allowSponsored }))
               }
             />
-            <p className="text-xs text-muted-foreground">
-              Covers accepted external messages from people without a linked
-              Paperclip account.
-            </p>
+            <p className="text-xs text-muted-foreground">{__uiText("Covers accepted external messages from people without a linked Paperclip account.")}</p>
           </div>
         </fieldset>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
       {!dirty &&
@@ -226,8 +206,8 @@ export function FastResponseSettingsView({
         ) : (
           <p role="alert" className="text-sm text-destructive">
             {result.reason === "timeout"
-              ? "The model did not respond within three seconds. Try a faster model."
-              : "Could not generate a response. Check the connection and model, then try again."}
+              ? __uiText("The model did not respond within three seconds. Try a faster model.")
+              : __uiText("Could not generate a response. Check the connection and model, then try again.")}
           </p>
         ))}
       <div className="flex items-center justify-between gap-3">
@@ -238,12 +218,12 @@ export function FastResponseSettingsView({
             onClick={onTest}
             disabled={dirty || !settings.enabled || saving || testing}
           >
-            {testing ? "Testing…" : "Test response"}
+            {testing ? __uiText("Testing…") : __uiText("Test response")}
           </Button>
           <p className="text-xs text-muted-foreground">
             {dirty
-              ? "Save changes before testing."
-              : "Runs a small sample with an API charge."}
+              ? __uiText("Save changes before testing.")
+              : __uiText("Runs a small sample with an API charge.")}
           </p>
         </div>
         {dirty && (
@@ -256,7 +236,7 @@ export function FastResponseSettingsView({
             }
             onClick={() => onSave(draft)}
           >
-            {saving ? "Saving…" : "Save fast response"}
+            {saving ? __uiText("Saving…") : __uiText("Save fast response")}
           </Button>
         )}
       </div>
@@ -311,17 +291,13 @@ export function FastResponseSettingsSection({
   });
   if (query.isPending)
     return (
-      <p className="text-sm text-muted-foreground">Loading fast response…</p>
+      <p className="text-sm text-muted-foreground">{__uiText("Loading fast response…")}</p>
     );
   if (query.error)
     return (
       <div role="alert">
-        <p className="text-sm text-destructive">
-          Could not load fast response settings.
-        </p>
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          Try again
-        </Button>
+        <p className="text-sm text-destructive">{__uiText("Could not load fast response settings.")}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>{__uiText("Try again")}{" "}</Button>
       </div>
     );
   if (!query.data?.canManage || !query.data.settings) return null;
@@ -354,10 +330,8 @@ export function FastResponseSettingsSection({
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="sm:max-w-2xl max-h-(--sz-85vh) overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add a fast response connection</DialogTitle>
-            <DialogDescription>
-              Use a shared API connection for short acknowledgements.
-            </DialogDescription>
+            <DialogTitle>{__uiText("Add a fast response connection")}</DialogTitle>
+            <DialogDescription>{__uiText("Use a shared API connection for short acknowledgements.")}</DialogDescription>
           </DialogHeader>
           {provider ? (
             <ConnectionSetupFlow

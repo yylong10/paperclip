@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type { ResponsibilityMetricDirection, ResponsibilityMetricKind } from "@paperclipai/shared";
 import { Input } from "@/components/ui/input";
@@ -28,11 +29,11 @@ function Field({
     <label className="flex min-w-0 flex-col gap-1.5 text-sm">
       <span className="font-medium text-foreground">
         {label}
-        {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
+        {optional ? <span className="font-normal text-muted-foreground">{" "}{__uiText("(optional)")}</span> : null}
       </span>
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       {children}
-      {error ? <span className="text-xs text-destructive">{error}</span> : null}
+      {error ? <span className="text-xs text-destructive">{__uiText(error)}</span> : null}
     </label>
   );
 }
@@ -151,8 +152,8 @@ export function ResponsibilityBarFields({
         </div>
       ) : kind === "range" ? (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Low" error={errorFor("metricLow", "Set the low bound")}>{numberInput("metricLow", "e.g. 12")}</Field>
-          <Field label="High" error={errorFor("metricHigh", "Set the high bound")}>{numberInput("metricHigh", "e.g. 24")}</Field>
+          <Field label={__uiText("Low")} error={errorFor("metricLow", "Set the low bound")}>{numberInput("metricLow", "e.g. 12")}</Field>
+          <Field label={__uiText("High")} error={errorFor("metricHigh", "Set the high bound")}>{numberInput("metricHigh", "e.g. 24")}</Field>
           {unitField}
         </div>
       ) : null}
@@ -166,8 +167,8 @@ export function ResponsibilityBarFields({
               onChange={(event) => set({ metricCurrent: event.target.value })}
             >
               <option value="">Not known yet</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              <option value="yes">{__uiText("Yes")}</option>
+              <option value="no">{__uiText("No")}</option>
             </NativeSelect>
           </Field>
         ) : (

@@ -1164,18 +1164,18 @@ export interface PluginLoginPtyInputParams {
   data: string;
 }
 
-/** Read the fixed result of a bound login allocation; never an arbitrary path. */
+/** Read the fixed Codex result of a bound login allocation; never an arbitrary path. */
 export interface PluginLoginPtyReadCredentialParams {
   driverKey: string;
   companyId: string;
   environmentId: string;
   providerLeaseId: string;
-  loginCommandKey: PluginLoginCommandKey;
+  loginCommandKey: "codex";
 }
 
 export interface PluginLoginPtyReadCredentialResult {
-  kind: "auth-file";
-  content: string;
+  kind: "codex-auth-json";
+  authJson: string;
 }
 
 /** The stop request. It carries the worker session identifier. */
@@ -2000,6 +2000,7 @@ export interface WorkerToHostMethods {
   ];
   "issues.create": [
     params: {
+      idempotencyKey?: string;
       companyId: string;
       projectId?: string;
       goalId?: string;
@@ -2142,6 +2143,7 @@ export interface WorkerToHostMethods {
       authorAgentId?: string;
       /** Active human company member the comment is attributed to. Requires `issue.comments.create_human_attributed`. */
       actorUserId?: string;
+      clientRequestId?: string;
     },
     result: IssueComment,
   ];
@@ -2290,6 +2292,10 @@ export interface WorkerToHostMethods {
   "agents.sessions.sendMessage": [
     params: { sessionId: string; companyId: string; prompt: string; reason?: string },
     result: { runId: string },
+  ];
+  "agents.sessions.cancelRun": [
+    params: {sessionId:string;companyId:string;reason?:string},
+    result: {cancelledRunIds:string[]},
   ];
   "agents.sessions.close": [
     params: { sessionId: string; companyId: string },

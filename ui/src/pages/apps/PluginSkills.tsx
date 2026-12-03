@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Package } from "lucide-react";
@@ -93,8 +94,7 @@ export function PluginSkills({
 
   return (
     <section aria-labelledby="plugin-skills-title" className="flex flex-col gap-2">
-      <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-        Skills {count > 0 ? <span className="tabular-nums">{count}</span> : null}
+      <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">{__uiText("Skills")}{" "}{count > 0 ? <span className="tabular-nums">{count}</span> : null}
       </h2>
       {failed.length > 0 ? (
         <QueryErrorState
@@ -114,12 +114,10 @@ export function PluginSkills({
           <SkillRow key={skill.id} name={skill.name} detail={skill.description}>
             {skill.status === "approved" ? (
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                <Check className="size-3.5" aria-hidden />
-                Approved
-              </span>
+                <Check className="size-3.5" aria-hidden />{__uiText("Approved")}{" "}</span>
             ) : (
               <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
-                {skill.status === "pending_review" ? "Review" : "Open in Skills"}
+                {skill.status === "pending_review" ? __uiText("Review") : "Open in Skills"}
               </Button>
             )}
           </SkillRow>
@@ -136,9 +134,7 @@ export function PluginSkills({
                 </Button>
               ) : (
                 <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={`Add ${skill.name}`} onClick={() => install.mutate(skill.id)}>
-                  {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                  Add skill
-                </Button>
+                  {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}{__uiText("Add skill")}{" "}</Button>
               )}
             </SkillRow>
           );

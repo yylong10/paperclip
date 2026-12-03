@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ToolProfileWithDetails } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,7 @@ export function AppsToolsPanel({
               <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-4 py-2.5">App</th>
                 <th className="px-4 py-2.5">Tools</th>
-                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">{__uiText("Status")}</th>
                 <th className="px-4 py-2.5 text-right" />
               </tr>
             </thead>
@@ -65,7 +66,7 @@ export function AppsToolsPanel({
                             : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
                         )}
                       >
-                        {app.needsAttention ? "Needs attention" : "Healthy"}
+                        {app.needsAttention ? __uiText("Needs attention") : __uiText("Healthy")}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">

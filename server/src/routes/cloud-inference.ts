@@ -10,6 +10,7 @@ import {
   getDefaultCloudTrialInferenceController,
   type CloudTrialInferenceController,
 } from "../services/cloud-trial-inference.js";
+import { instanceSettingsService } from "../services/instance-settings.js";
 import { trackCloudPostHogEvent, trackCloudTrialExposure } from "../telemetry.js";
 import { assertBoard, assertCompanyAccess, getActorInfo } from "./authz.js";
 
@@ -106,23 +107,19 @@ export function cloudInferenceRoutes(
       const actor = getActorInfo(req);
       const body = req.body as
         | { event: "onboarding_exposure"; surface: "onboarding_wizard" | "onboarding_seed" }
-        | { event: "modal_shown"; trialAgentCount: number; gateReason?: "exhausted" | "work_requires_model" };
+        | { event: "modal_shown"; trialAgentCount: number };
       if (body.event === "onboarding_exposure") {
-        const effective = await controller.resolveOnboardingConfig(db);
+        const experimental = await instanceSettingsService(db).getExperimental();
         trackCloudTrialExposure({
           surface: body.surface,
           userId: actor.actorId,
           companyId,
-          enabledOverride: effective.trialInferenceEnabled,
-          onboardingVariantOverride: effective.onboardingVariant,
+          enabledOverride: experimental.enableCloudTrialInference === true,
         });
       } else if (body.event === "modal_shown") {
         trackCloudPostHogEvent(
           "cloud_trial.modal_shown",
-          {
-            trial_agent_count: body.trialAgentCount,
-            ...(body.gateReason ? { gate_reason: body.gateReason } : {}),
-          },
+          { trial_agent_count: body.trialAgentCount },
           { userId: actor.actorId, companyId },
         );
       }

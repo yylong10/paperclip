@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ProjectWorkspace } from "@paperclipai/shared";
@@ -30,11 +31,11 @@ export function LegacyProjectRepository({ workspace, projectRef }: { workspace: 
     {draft === null ? <div className="flex min-w-0 items-center gap-3 rounded-md border border-border px-3 py-2">
       <Link className="size-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 break-all text-sm">{workspace.repoUrl}</span>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(workspace.repoUrl ?? "")}>Edit</Button>
+      <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(workspace.repoUrl ?? "")}>{__uiText("Edit")}</Button>
     </div> : <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
       <Input aria-label="Existing repo URL" type="url" value={draft} disabled={save.isPending} onChange={(event) => setDraft(event.target.value)} />
       {save.status === "error" && <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p>}
-      <div className="flex justify-end gap-2"><Button type="button" variant="ghost" disabled={save.isPending} onClick={() => setDraft(null)}>Cancel</Button><Button type="submit" disabled={save.isPending}>Save URL</Button></div>
+      <div className="flex justify-end gap-2"><Button type="button" variant="ghost" disabled={save.isPending} onClick={() => setDraft(null)}>{__uiText("Cancel")}</Button><Button type="submit" disabled={save.isPending}>Save URL</Button></div>
     </form>}
   </div>;
 }

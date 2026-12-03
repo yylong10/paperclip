@@ -6,10 +6,7 @@ import { DELIVERY_QUEUES, notifyDeliveryWork } from "./delivery-work-notificatio
 
 type WriteDb = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-export function insertIssueComment(
-  db: WriteDb,
-  input: PgInsertValue<typeof issueComments> & { companyId: string },
-): Promise<Array<typeof issueComments.$inferSelect>> {
+export function insertIssueComment(db: WriteDb, input: PgInsertValue<typeof issueComments> & { companyId: string }) {
   return db.transaction(async tx => {
     await notifyStatusCardIssueChange(tx, input.companyId);
     await notifyIssueRecovery(tx, { companyId: input.companyId,

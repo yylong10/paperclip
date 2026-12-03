@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { ArrowUp, AtSign, Check, ChevronDown, ChevronRight, Copy, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -64,7 +65,7 @@ export function MessageFooter({ timestamp }: { timestamp: string }) {
     <div className="flex w-full items-center justify-between gap-2 px-1">
       <span className="text-(length:--text-micro) text-muted-foreground">{timestamp}</span>
       <div className="flex items-center gap-0.5">
-        <button type="button" className={ACTION} aria-label="Copy message">
+        <button type="button" className={ACTION} aria-label={__uiText("Copy message")}>
           <Copy className="h-3.5 w-3.5" />
         </button>
         <button type="button" className={ACTION} aria-label="Good response">
@@ -83,7 +84,7 @@ export function WorkedRow() {
   return (
     <button type="button" aria-expanded={false} className="group flex w-full items-center gap-2 px-1 text-muted-foreground transition-colors hover:text-foreground py-0.5 text-xs min-w-0">
       <Check className="h-3.5 w-3.5 shrink-0" />
-      <span>Worked</span>
+      <span>{__uiText("Worked")}</span>
       <ChevronRight className="h-3 w-3 shrink-0 transition-transform" aria-hidden />
     </button>
   );
@@ -94,8 +95,7 @@ export function ComposerShell() {
   return (
     <div className="mx-auto mt-6 flex w-full max-w-(--tc-shell-max-w) flex-col gap-2 px-1 pb-1 md:px-0 md:pb-0">
       <div className="paperclip-task-chat-composer rounded-(--radius-task-composer) border border-border bg-card p-(--sz-18px) shadow-(--shadow-task-composer) dark:border-0 dark:bg-muted dark:shadow-none">
-        <div className="min-h-(--sz-48px) px-1 py-1 text-sm text-muted-foreground">
-          Message {DESIGNER} — describe what you want done…
+        <div className="min-h-(--sz-48px) px-1 py-1 text-sm text-muted-foreground">{__uiText("Message")}{" "}{DESIGNER} — describe what you want done…
         </div>
         <div className="mt-2 flex items-center gap-x-2 gap-y-3 flex-wrap">
           <span className="flex size-8 items-center justify-center rounded-md text-muted-foreground">

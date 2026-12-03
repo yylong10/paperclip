@@ -1,3 +1,4 @@
+import { currentUiLanguage, uiText as __uiText } from "@/i18n/ui-text";
 /**
  * Shared error classification and user-facing copy.
  *
@@ -70,45 +71,45 @@ const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again
 
 const CODE_COPY: Record<string, { title: string; body: string }> = {
   tenant_app_unavailable: {
-    title: "Reconnecting to Paperclip",
+    title: __uiText("Reconnecting to Paperclip"),
     body: "Paperclip is restarting or updating. Please try again in a moment.",
   },
   tenant_app_starting: {
-    title: "Paperclip is starting",
+    title: __uiText("Paperclip is starting"),
     body: "Paperclip is starting up. Please try again in a few seconds.",
   },
   WORKER_UNAVAILABLE: {
-    title: "Plugin unavailable",
+    title: __uiText("Plugin unavailable"),
     body: "This plugin is restarting. Please try again in a moment.",
   },
   TIMEOUT: {
-    title: "Request timed out",
+    title: __uiText("Request timed out"),
     body: "This took too long to respond. Please try again in a moment.",
   },
   // Queued message edits. The editor keeps the person's text in every case.
   queued_comment_revision_conflict: {
-    title: "Queue changed",
+    title: __uiText("Queue changed"),
     body: "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue.",
   },
   queued_comment_stale_queue: {
-    title: "Queue changed",
+    title: __uiText("Queue changed"),
     body: "The queue changed in another session. Your edit is still here; save again to apply it to the latest queue.",
   },
   queued_comment_stale_target: {
-    title: "Queued message changed",
+    title: __uiText("Queued message changed"),
     body: "This queued message was already sent or removed. Your text is still here; you can queue it as a new message.",
   },
   queued_comment_not_pending: {
-    title: "Queued message changed",
+    title: __uiText("Queued message changed"),
     body: "This queued message was already sent or removed. Your text is still here; you can queue it as a new message.",
   },
   // Issue-thread interaction resolution (moved from lib/interaction-resolution-error.ts).
   interaction_audience_denied: {
-    title: "You can’t respond to this card",
+    title: __uiText("You can’t respond to this card"),
     body: "You are not in this card's resolver audience.",
   },
   interaction_forbidden: {
-    title: "You can’t respond to this card",
+    title: __uiText("You can’t respond to this card"),
     body: "You do not have permission to respond to this card.",
   },
   interaction_settled: {
@@ -116,26 +117,27 @@ const CODE_COPY: Record<string, { title: string; body: string }> = {
     body: "This request is no longer waiting for a decision.",
   },
   interaction_submit_failed: {
-    title: "Couldn't submit",
+    title: __uiText("Couldn't submit"),
     body: "Couldn't submit. Try again.",
   },
 };
 
 const KIND_COPY: Record<ErrorKind, { title: string; body: string }> = {
   // Moved from `ApiUnavailableError` (api/response.ts).
-  transient: { title: "Connection interrupted", body: UNAVAILABLE_BODY },
-  auth: { title: "Signed out", body: "Your session has ended. Sign in again to continue." },
-  forbidden: { title: "Not allowed", body: "You don’t have permission to do that." },
-  not_found: { title: "Not found", body: "This item doesn’t exist or was moved." },
-  conflict: { title: "Out of date", body: "This changed since you loaded it. Refresh and try again." },
-  invalid: { title: "Check your input", body: "Some details aren’t valid. Review them and try again." },
-  aborted: { title: "Cancelled", body: "The request was cancelled." },
-  unknown: { title: "Something went wrong", body: "An unexpected error occurred. Please try again." },
+  transient: { title: __uiText("Connection interrupted"), body: UNAVAILABLE_BODY },
+  auth: { title: __uiText("Signed out"), body: "Your session has ended. Sign in again to continue." },
+  forbidden: { title: __uiText("Not allowed"), body: "You don’t have permission to do that." },
+  not_found: { title: __uiText("Not found"), body: "This item doesn’t exist or was moved." },
+  conflict: { title: __uiText("Out of date"), body: "This changed since you loaded it. Refresh and try again." },
+  invalid: { title: __uiText("Check your input"), body: "Some details aren’t valid. Review them and try again." },
+  aborted: { title: __uiText("Cancelled"), body: "The request was cancelled." },
+  unknown: { title: __uiText("Something went wrong"), body: "An unexpected error occurred. Please try again." },
 };
 
 /** Copy for a specific code or kind, for callers that build their own messages. */
 export function errorCopy(key: string): { title: string; body: string } {
-  return CODE_COPY[key] ?? KIND_COPY[key as ErrorKind] ?? KIND_COPY.unknown;
+  const copy = CODE_COPY[key] ?? KIND_COPY[key as ErrorKind] ?? KIND_COPY.unknown;
+  return { title: __uiText(copy.title), body: __uiText(copy.body) };
 }
 
 // --- Field extraction -------------------------------------------------------------
@@ -339,7 +341,8 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
   const title = options.action && kind !== "transient"
     ? `Couldn't ${options.action}`
     : (coded?.title ?? fallback.title);
-  return { title, body, retryable };
+  return { title: currentUiLanguage === "zh-CN" && __uiText(title) === title && options.action && kind !== "transient"
+    ? __uiText("Operation could not be completed") : __uiText(title), body: __uiText(body), retryable };
 }
 
 /**
@@ -349,6 +352,6 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
  */
 export function apiErrorMessage(status: number, body: unknown): string {
   const raw = stringField(record(body)?.error);
-  if (raw && !isRawErrorCode(raw)) return raw;
+  if (raw && !isRawErrorCode(raw)) return __uiText(raw);
   return describeError({ status, body, code: raw }).body;
 }

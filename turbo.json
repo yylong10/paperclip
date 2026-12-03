@@ -204,7 +204,6 @@
         "packages/**",
         "ui/**",
         "tests/e2e/**",
-        "tests/release-smoke/**",
         "tests/runner-e2e/**"
       ],
       "outputs": [],
@@ -263,8 +262,7 @@
         "cli/**",
         "packages/**",
         "ui/**",
-        "tests/e2e/**",
-        "tests/release-smoke/**"
+        "tests/e2e/**"
       ],
       "outputs": [],
       "cache": false

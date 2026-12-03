@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import type { AutomationStartKind } from "@paperclipai/shared";
 import { CalendarClock, Check, Copy, Hand, Radar, Webhook, type LucideIcon } from "lucide-react";
@@ -45,7 +46,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
         <Input aria-label={label} value={value} readOnly className="h-8 min-w-0 flex-1 font-mono text-xs" onFocus={(event) => event.currentTarget.select()} />
         <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? __uiText("Copied") : __uiText("Copy")}
         </Button>
       </div>
       {failed ? <span role="alert" className="text-xs text-destructive">Couldn’t copy; select the text and copy it.</span> : null}
@@ -94,7 +95,7 @@ export function WebhookDetails({
       <CopyField label="Address to call" value={url} />
       {secret ? (
         <>
-          <CopyField label="Secret" value={secret} />
+          <CopyField label={__uiText("Secret")} value={secret} />
           <p className="text-xs text-muted-foreground">
             Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
           </p>

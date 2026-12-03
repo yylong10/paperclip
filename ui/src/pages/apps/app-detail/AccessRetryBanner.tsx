@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
@@ -28,7 +29,7 @@ export function AccessRetryBanner({ message, error, pending, onRetry }: {
   const recoveryUrl = githubAccessRecoveryUrl(error);
   return (
     <div role="status">
-      <p>{message || "GitHub access could not be checked. Try again."}</p>
+      <p>{message || __uiText("GitHub access could not be checked. Try again.")}</p>
       {recoveryUrl ? (
         <Button asChild variant="outline">
           <a href={recoveryUrl} target="_blank" rel="noreferrer">Open installation settings on GitHub</a>

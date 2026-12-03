@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { RoutineDetail, RoutineTrigger } from "@paperclipai/shared";
 import { describeSchedule } from "@/components/ScheduleEditor";
 
@@ -143,7 +144,7 @@ export const WEBHOOK_STATUS_COPY: Record<WebhookStatusKey, { title: string; deta
     title: "Testing",
     detail: "Send an event from your app. It won’t start the routine. Real events are ignored until you finish testing.",
   },
-  waiting: { title: "Ready", detail: "The next event starts this routine." },
+  waiting: { title: __uiText("Ready"), detail: "The next event starts this routine." },
   receiving: { title: "Receiving events", detail: "Each event starts this routine." },
   rejected: {
     title: "The last event was rejected",
@@ -158,7 +159,7 @@ export const WEBHOOK_STATUS_COPY: Record<WebhookStatusKey, { title: string; deta
     title: "Ignoring events while the routine is paused",
     detail: "Turn the routine on to start it from this webhook. Until then the sending app gets an error.",
   },
-  paused: { title: "Paused", detail: "Events are ignored until you resume this webhook." },
+  paused: { title: __uiText("Paused"), detail: "Events are ignored until you resume this webhook." },
 };
 
 /** Plain-language lines for saved run rules that differ from the defaults. Empty for most routines. */

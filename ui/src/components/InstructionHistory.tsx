@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import type { AgentInstructionsFileDetail } from "@paperclipai/shared";
@@ -70,9 +71,7 @@ export function InstructionHistory({
         variant="outline"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-      >
-        History
-      </Button>
+      >{__uiText("History")}{" "}</Button>
       {open && (
         <div className="space-y-3">
           {historyView.kind === "error" && (
@@ -94,10 +93,10 @@ export function InstructionHistory({
             />
           )}
 {restore.isError && ( // query-error-ok: mutation result
-            <p role="alert" className="text-sm text-destructive">{describeError(restore.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{__uiText(describeError(restore.error).body)}</p>
           )}
           {(historyView.kind === "loading" || historyView.kind === "reconnecting") && (
-            <p role="status" className="text-sm text-muted-foreground">Loading revisions…</p>
+            <p role="status" className="text-sm text-muted-foreground">{__uiText("Loading revisions…")}</p>
           )}
           {history.data?.pages
             .flatMap((page) => page.revisions)
@@ -112,9 +111,9 @@ export function InstructionHistory({
                   <span className="font-mono">{revision.id.slice(0, 8)}</span>
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  {revision.source} ·{" "}
+                  {__uiText(({seed:"Observed local version",board:"Saved from webpage",restore:"Restored version"} as Record<string,string>)[revision.source] ?? revision.source)} ·{" "}
                   {new Date(revision.createdAt).toLocaleString()}
-                  {revision.id === currentRevisionId ? " · Current" : ""}
+                  {revision.id === currentRevisionId ? " · " + __uiText("Current revision") : ""}
                 </span>
               </div>
             ))}
@@ -125,24 +124,24 @@ export function InstructionHistory({
               disabled={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
             >
-              Older revisions
+              {__uiText("Older revisions")}
             </Button>
           )}
           {diff.data && (
             <>
-              <p className="text-sm text-muted-foreground">Selected revision</p>
+              <p className="text-sm text-muted-foreground">{__uiText("Selected revision")}</p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.from.content}
               </pre>
               <p className="text-sm text-muted-foreground">
-                Changes from selected revision to current
+                {__uiText("Changes from selected revision to current")}
               </p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
-                {diff.data.removed && `Removed:\n${diff.data.removed}\n`}
-                {diff.data.added && `Added:\n${diff.data.added}`}
+                {diff.data.removed && `${__uiText("Removed:")}\n${diff.data.removed}\n`}
+                {diff.data.added && `${__uiText("Added:")}\n${diff.data.added}`}
                 {!diff.data.removed &&
                   !diff.data.added &&
-                  "No content changes."}
+                  __uiText("No content changes.")}
               </pre>
               <Button
                 type="button"
@@ -153,11 +152,11 @@ export function InstructionHistory({
                 }
                 onClick={() => restore.mutate()}
               >
-                Restore as new revision
+                {__uiText("Restore as new revision")}
               </Button>
               {disabled && (
                 <p className="text-sm text-muted-foreground">
-                  Save or cancel your edits before restoring.
+                  {__uiText("Save or cancel your edits before restoring.")}
                 </p>
               )}
             </>
@@ -167,3 +166,4 @@ export function InstructionHistory({
     </div>
   );
 }
+

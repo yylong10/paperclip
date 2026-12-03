@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Shield, ShieldAlert, ShieldCheck, ShieldX, Webhook } from "lucide-react";
 import type { TaskChatProviderActivityItem } from "./task-chat-model";
 import type { ToolIcon } from "./tool-taxonomy";
@@ -108,10 +109,10 @@ function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePrese
     return { icon: ShieldCheck, label: "Auto-review approved", detail: joined(action, risk), tone: "neutral" };
   }
   if (decision === "denied") {
-    return { icon: ShieldX, label: "Auto-review denied", detail: joined(action, risk), tone: "blocked", note: rationale };
+    return { icon: ShieldX, label: __uiText("Auto-review denied"), detail: joined(action, risk), tone: "blocked", note: rationale };
   }
   if (decision === "timed_out") {
-    return { icon: ShieldAlert, label: "Auto-review timed out", detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
+    return { icon: ShieldAlert, label: __uiText("Auto-review timed out"), detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
   }
   if (decision === "aborted") {
     return { icon: ShieldAlert, label: "Auto-review stopped", detail: action, tone: "neutral" };

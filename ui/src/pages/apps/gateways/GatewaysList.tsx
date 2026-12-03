@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
@@ -41,7 +42,7 @@ export function GatewaysList() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: __uiText("Plugins"), href: "/apps" },
       { label: "Gateways" },
     ]);
     return () => setBreadcrumbs([]);
@@ -109,7 +110,7 @@ export function GatewaysList() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: __uiText("Couldn't update the gateway"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -135,7 +136,7 @@ export function GatewaysList() {
   return (
     <div className="max-w-5xl space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Apps</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{__uiText("Apps")}</h1>
         <p className="text-sm text-muted-foreground">
           A gateway is one safe MCP endpoint that exposes only the apps you assign. Hand it to a client
           like Cursor or Claude Desktop.
@@ -218,11 +219,11 @@ export function GatewaysList() {
                     <thead>
                       <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
                         <th className="whitespace-nowrap px-4 py-2.5">Gateway</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Scope</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Apps</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Tokens</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Last used</th>
-                        <th className="whitespace-nowrap px-4 py-2.5 text-right">On</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{__uiText("Scope")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{__uiText("Apps")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{__uiText("Tokens")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{__uiText("Last used")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5 text-right">{__uiText("On")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -239,7 +240,7 @@ export function GatewaysList() {
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{scope}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{appsLabel}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-                            {active} active{expiring > 0 ? ` · ${expiring} expiring` : ""}
+                            {active}{" "}{__uiText("active")}{expiring > 0 ? ` · ${expiring} expiring` : ""}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                             {lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
@@ -274,14 +275,14 @@ export function GatewaysList() {
                         <div className="shrink-0">{toggle(gateway)}</div>
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <MobileField label="Scope" value={scope} />
-                        <MobileField label="Apps" value={appsLabel} />
+                        <MobileField label={__uiText("Scope")} value={scope} />
+                        <MobileField label={__uiText("Apps")} value={appsLabel} />
                         <MobileField
-                          label="Tokens"
+                          label={__uiText("Tokens")}
                           value={`${active} active${expiring > 0 ? ` · ${expiring} expiring` : ""}`}
                         />
                         <MobileField
-                          label="Last used"
+                          label={__uiText("Last used")}
                           value={lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
                         />
                       </dl>

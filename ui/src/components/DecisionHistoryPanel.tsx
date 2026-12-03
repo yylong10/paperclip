@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useState, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -71,13 +72,13 @@ export function DecisionHistoryPanel({
         <InboxFilter label="Filter decision outcomes" heading="Outcome" value={outcome} onChange={setOutcome}
           options={[{ value: "", label: "All outcomes" }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: "Handled for me" }]} />
         <InboxFilter<typeof sort> label="Sort decision history" heading="Sort by" value={sort} onChange={setSort}
-          options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }]} />
+          options={[{ value: "newest", label: __uiText("Newest first") }, { value: "oldest", label: __uiText("Oldest first") }]} />
         <InboxFilter label="Filter decision history by agent" heading="Agents" value={agentId} onChange={setAgentId}
-          options={[{ value: "", label: "All agents" }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
+          options={[{ value: "", label: __uiText("All agents") }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
         <InboxFilter label="Filter decision history by project" heading="Projects" value={projectId} onChange={setProjectId}
-          options={[{ value: "", label: "All projects" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
+          options={[{ value: "", label: __uiText("All projects") }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
         <InboxFilter<Group> label="Group decision history" heading="Group by" value={groupBy} onChange={setGroupBy}
-          options={[{ value: "none", label: "No grouping" }, { value: "task", label: "By task" }, { value: "agent", label: "By agent" }, { value: "project", label: "By project" }]} />
+          options={[{ value: "none", label: __uiText("No grouping") }, { value: "task", label: "By task" }, { value: "agent", label: __uiText("By agent") }, { value: "project", label: __uiText("By project") }]} />
       </div>
     </div>
     {afterControls}
@@ -93,6 +94,6 @@ export function DecisionHistoryPanel({
       {label && <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>}
       {entries.map(item => <Receipt key={item.id} item={item} onOpen={navigate} userLabelMap={userLabelMap} showTimestamp />)}
     </section>)}</div>
-    {history.hasNextPage ? <Button variant="outline" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? "Loading…" : "Load more decisions"}</Button> : null}
+    {history.hasNextPage ? <Button variant="outline" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>{history.isFetchingNextPage ? __uiText("Loading…") : "Load more decisions"}</Button> : null}
   </div>;
 }

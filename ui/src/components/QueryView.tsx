@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 /**
  * One way to render a read.
  *
@@ -149,7 +150,7 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       disabled={retrying}
     >
       <RefreshCcw aria-hidden="true" className={cn(retrying && "animate-spin")} />
-      {retrying ? "Retrying…" : "Retry"}
+      {retrying ? __uiText("Retrying…") : __uiText("Retry")}
     </Button>
   ) : null;
 

@@ -311,6 +311,20 @@ async function openrouter(credential: string, request: typeof fetch): Promise<Ob
     unit: "requests", windowDurationSeconds: 86400,
     limitReached: number(free.remaining) == null ? null : number(free.remaining) === 0,
   }));
+  // Account funds are distinct from the key cap. Some keys cannot read credits;
+  // keep their valid key observation without inventing an account balance.
+  try {
+    const credits = object((await readUsage("https://openrouter.ai/api/v1/credits", {
+      Authorization: `Bearer ${requireToken(credential)}`,
+    }, request)).data);
+    const purchased = number(credits.total_credits);
+    const consumed = number(credits.total_usage);
+    if (purchased !== null && consumed !== null) limits.push(limit({
+      id: "account_balance", label: "账户余额", scope: "account_balance",
+      remaining: purchased - consumed, unit: "USD",
+      limitReached: purchased - consumed <= 0,
+    }));
+  } catch { /* Optional account permission/network failure is not a zero balance. */ }
   // An unlimited per-key cap says nothing about the account's funded balance.
   return { source: "openrouter_key", planType: null, limits, overage: null };
 }

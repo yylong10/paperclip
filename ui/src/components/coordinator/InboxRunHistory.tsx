@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -22,7 +23,7 @@ export function InboxRunHistory({ companyId, userId }: { companyId: string; user
   const view = useQueryView(query);
   return <section className="min-w-0 space-y-3"><h2 className="text-2xl font-medium" id="recent-run-history">Recent run history</h2>
     {view.kind === "error" && <QueryErrorState error={view.error} onRetry={view.retry} />}
-    {query.isLoading && <p role="status">Loading runs…</p>}
+    {query.isLoading && <p role="status">{__uiText("Loading runs…")}</p>}
     {view.kind !== "error" && runs?.length === 0 && <EmptyState placement="upper" message="No failed runs on visible tasks." />}
     {runs && runs.length > 0 && <HorizontalScrollViewport label="Run history columns">
       <table className="inbox-run-table" aria-labelledby="recent-run-history">

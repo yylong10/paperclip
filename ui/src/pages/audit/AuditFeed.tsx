@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -35,31 +36,31 @@ const ALL = "__all";
 
 /** Action-domain prefixes offered in the filter (server does a prefix match). */
 const ACTION_DOMAINS: { value: string; label: string }[] = [
-  { value: ALL, label: "All actions" },
-  { value: "issue.", label: "Tasks" },
-  { value: "case.", label: "Cases" },
-  { value: "agent.", label: "Agents" },
-  { value: "heartbeat.", label: "Runs" },
-  { value: "approval.", label: "Approvals" },
-  { value: "project.", label: "Projects" },
-  { value: "goal.", label: "Goals" },
+  { value: ALL, label: __uiText("All actions") },
+  { value: "issue.", label: __uiText("Tasks") },
+  { value: "case.", label: __uiText("Cases") },
+  { value: "agent.", label: __uiText("Agents") },
+  { value: "heartbeat.", label: __uiText("Runs") },
+  { value: "approval.", label: __uiText("Approvals") },
+  { value: "project.", label: __uiText("Projects") },
+  { value: "goal.", label: __uiText("Goals") },
   { value: "tool_", label: "Apps & tools" },
-  { value: "cost.", label: "Costs" },
-  { value: "company.", label: "Organization" },
+  { value: "cost.", label: __uiText("Costs") },
+  { value: "company.", label: __uiText("Organization") },
 ];
 
 /** Entity types offered in the filter (server does an exact match). */
 const ENTITY_TYPES: { value: string; label: string }[] = [
-  { value: ALL, label: "All entities" },
-  { value: "issue", label: "Task" },
+  { value: ALL, label: __uiText("All entities") },
+  { value: "issue", label: __uiText("Task") },
   { value: "case", label: "Case" },
-  { value: "agent", label: "Agent" },
-  { value: "heartbeat_run", label: "Run" },
-  { value: "routine", label: "Routine" },
-  { value: "project", label: "Project" },
-  { value: "goal", label: "Goal" },
-  { value: "company", label: "Organization" },
-  { value: "tool_connection", label: "Connection" },
+  { value: "agent", label: __uiText("Agent") },
+  { value: "heartbeat_run", label: __uiText("Run") },
+  { value: "routine", label: __uiText("Routine") },
+  { value: "project", label: __uiText("Project") },
+  { value: "goal", label: __uiText("Goal") },
+  { value: "company", label: __uiText("Organization") },
+  { value: "tool_connection", label: __uiText("Connection") },
 ];
 
 /**
@@ -150,7 +151,7 @@ function AuditActor({
       />
     );
   }
-  // Fall back to the actor *type*, never a blanket "System". This still covers
+  // Fall back to the actor *type*, never a blanket __uiText("System"). This still covers
   // deleted or authorization-filtered agents that are absent from the directory.
   const label =
     record.actorType === "plugin"
@@ -159,7 +160,7 @@ function AuditActor({
         ? "Agent"
         : record.actorType === "user"
           ? "User"
-          : "System";
+          : __uiText("System");
   return <Identity name={label} size="sm" className="font-medium text-foreground" />;
 }
 
@@ -205,8 +206,10 @@ function AuditEntityNode({ record }: { record: AuditActionRecord }) {
       </Link>
     );
   }
+  const objectName = typeof record.details?.name === "string" ? record.details.name : typeof record.details?.title === "string" ? record.details.title : null;
+  if (objectName) return <span className="font-medium break-words">{objectName}</span>;
   // Non-linkable entities (company, agent, goal, …) — show a plain descriptor.
-  return <span className="text-muted-foreground">{formatActivityEntityLabel(record.entityType, record.details)}</span>;
+  return <span className="text-muted-foreground">{__uiText(formatActivityEntityLabel(record.entityType, record.details))}</span>;
 }
 
 function auditOutcome(record: AuditActionRecord): string | null {
@@ -251,7 +254,7 @@ function AuditRow({
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-foreground">
             <AuditActor record={record} agentMap={agentMap} userProfileMap={userProfileMap} />
-            <span className="text-muted-foreground">{verb}</span>
+            <span className="text-muted-foreground">{__uiText(verb)}</span>
             <AuditEntityNode record={record} />
           </div>
           {outcome ? <p className="text-muted-foreground">{outcome}</p> : null}
@@ -265,25 +268,21 @@ function AuditRow({
             {" → "}{workflowTransition.to.name ?? "Case instructions"} · {workflowTransition.to.phase}
           </p> : null}
           {documentKey ? (
-            <p className="text-xs text-muted-foreground">
-              Document <span className="font-mono text-(length:--text-micro)">{documentKey}</span>
+            <p className="text-xs text-muted-foreground">{__uiText("Document")}{" "}<span className="font-mono text-(length:--text-micro)">{documentKey}</span>
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {showOnBehalf && responsibleLabel ? (
-              <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5">
-                on behalf of {responsibleLabel}
+              <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5">{__uiText("on behalf of")}{" "}{responsibleLabel}
               </span>
             ) : null}
             {record.runId && record.agentId ? (
               <Link
                 to={`/agents/${record.agentId}/runs/${record.runId}`}
                 className="text-primary hover:underline"
-              >
-                View run
-              </Link>
+              >{__uiText("View run")}{" "}</Link>
             ) : null}
-            <span className="font-mono text-(length:--text-micro) opacity-70">{record.action}</span>
+            <details className="text-xs"><summary className="cursor-pointer">事件代码</summary><code className="font-mono">{record.action}</code></details>
           </div>
         </div>
         <time
@@ -558,7 +557,7 @@ export function AuditFeed({
       pushToast({ title: "Audit exported", body: "Your CSV download has started.", tone: "success" });
     } catch (error) {
       pushToast({
-        title: "Export failed",
+        title: __uiText("Export failed"),
         body: describeError(error, { action: "export the audit log" }).body,
         tone: "error",
       });
@@ -576,7 +575,7 @@ export function AuditFeed({
       {!hideHeader ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">Activity</h2>
+            <h2 className="text-lg font-semibold text-foreground">{__uiText("Activity")}</h2>
             <p className="mt-1 grid max-w-2xl text-sm text-muted-foreground">
               <span className="col-start-1 row-start-1" style={{ visibility: resolvedMode === "agents" ? "hidden" : "visible" }}>
                 Everything happening in your organization, newest first — people, agents, and the system. Each line is one recorded action.
@@ -593,13 +592,13 @@ export function AuditFeed({
         <Tabs data-canonical-toolbar="audit-scope" value={resolvedMode} onValueChange={(value) => onModeChange?.(value as AuditFeedMode)}>
           <div className="design-view-toggle">
             <TabsList aria-label="Activity scope">
-              <TabsTrigger value="all">Activity</TabsTrigger>
+              <TabsTrigger value="all">{__uiText("Activity")}</TabsTrigger>
               <TabsTrigger
                 value="agents"
                 disabled={accessTier === "basic"}
                 title={accessTier === "basic" ? "Agent Actions requires audit access" : undefined}
               >
-                Agent Actions
+                {__uiText("Agent Actions")}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -621,13 +620,13 @@ export function AuditFeed({
       <div data-canonical-toolbar="audit-activity" role="toolbar" aria-label="Audit filters" className="flex flex-wrap items-end gap-3 border-y border-border py-3">
         {canUseAdvancedControls && !lockedAgentId && !lockedRunId ? (
           <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-            <span>Agent</span>
+            <span>{__uiText("Agent")}</span>
             <Select value={agent} onValueChange={setAgent}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Agent" />
+                <SelectValue placeholder={__uiText("Agent")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>All agents</SelectItem>
+                <SelectItem value={ALL}>{__uiText("All agents")}</SelectItem>
                 {(agents.data ?? []).map((a) => (
                   <SelectItem key={a.id} value={a.id}>
                     {a.name}
@@ -639,14 +638,14 @@ export function AuditFeed({
         ) : null}
         {canUseAdvancedControls ? (
           <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-            <span>Responsible user</span>
+            <span>{__uiText("Responsible user")}</span>
             <Select value={responsibleUser} onValueChange={setResponsibleUser}>
-              {/* Wide enough for "All responsible users" — w-44 truncated it. */}
+              {/* Wide enough for __uiText("All responsible users") — w-44 truncated it. */}
               <SelectTrigger className="w-52">
-                <SelectValue placeholder="Responsible user" />
+                <SelectValue placeholder={__uiText("Responsible user")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>All responsible users</SelectItem>
+                <SelectItem value={ALL}>{__uiText("All responsible users")}</SelectItem>
                 {(userDirectory.data?.users ?? []).map((u) => (
                   <SelectItem key={u.principalId} value={u.principalId}>
                     {u.user?.name ?? u.user?.email ?? u.principalId.slice(0, 8)}
@@ -657,10 +656,10 @@ export function AuditFeed({
           </label>
         ) : null}
         <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-          <span>Action</span>
+          <span>{__uiText("Action")}</span>
           <Select value={actionDomain} onValueChange={setActionDomain}>
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="Action" />
+              <SelectValue placeholder={__uiText("Action")} />
             </SelectTrigger>
             <SelectContent>
               {ACTION_DOMAINS.map((d) => (
@@ -673,10 +672,10 @@ export function AuditFeed({
         </label>
         {!lockedEntity ? (
           <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-            <span>Entity</span>
+            <span>{__uiText("Entity")}</span>
             <Select value={entityType} onValueChange={setEntityType}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Entity" />
+                <SelectValue placeholder={__uiText("Entity")} />
               </SelectTrigger>
               <SelectContent>
                 {ENTITY_TYPES.map((e) => (
@@ -712,7 +711,7 @@ export function AuditFeed({
           </label>
         ) : null}
         <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-          <span>From</span>
+          <span>{__uiText("Start date")}</span>
           <Input
             type="date"
             aria-label="From date"
@@ -723,7 +722,7 @@ export function AuditFeed({
           />
         </label>
         <label className="grid gap-1 text-(length:--text-micro) font-medium text-muted-foreground">
-          <span>To</span>
+          <span>{__uiText("End date")}</span>
           <Input
             type="date"
             aria-label="To date"
@@ -734,9 +733,7 @@ export function AuditFeed({
           />
         </label>
         {hasActiveFilters ? (
-          <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
-          </Button>
+          <Button variant="ghost" size="sm" onClick={clearFilters}>{__uiText("Clear filters")}{" "}</Button>
         ) : null}
         {canUseAdvancedControls ? (
           <Button
@@ -747,7 +744,7 @@ export function AuditFeed({
             disabled={exporting || feed.isLoading || items.length === 0}
           >
             <Download className="mr-1.5 h-4 w-4" />
-            {exporting ? "Exporting…" : "Export CSV"}
+            {exporting ? "Exporting…" : __uiText("Export CSV")}
           </Button>
         ) : null}
       </div>
@@ -760,7 +757,7 @@ export function AuditFeed({
         </Card>
       ) : feedView.kind === "loading" || feedView.kind === "reconnecting" ? (
         <Card>
-          <CardContent className="py-14 text-center text-sm text-muted-foreground">Loading…</CardContent>
+          <CardContent className="py-14 text-center text-sm text-muted-foreground">{__uiText("Loading…")}</CardContent>
         </Card>
       ) : feedView.kind === "error" ? (
         <QueryErrorState
@@ -786,9 +783,7 @@ export function AuditFeed({
               </p>
             </div>
             {hasActiveFilters ? (
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                Clear filters
-              </Button>
+              <Button variant="outline" size="sm" onClick={clearFilters}>{__uiText("Clear filters")}{" "}</Button>
             ) : null}
           </CardContent>
         </Card>
@@ -816,13 +811,13 @@ export function AuditFeed({
             onClick={() => feed.fetchNextPage()}
             disabled={feed.isFetchingNextPage}
           >
-            {feed.isFetchingNextPage ? "Loading…" : "Load more"}
+            {feed.isFetchingNextPage ? __uiText("Loading…") : __uiText("Load more")}
           </Button>
         </div>
       ) : null}
 
       <p className="text-xs text-muted-foreground">
-        Recorded by Paperclip — entries can't be edited. Sensitive values are never stored.
+        由 Paperclip 记录，审计条目不可编辑。
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ExternalLink, Loader2, Play, ScrollText, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -127,7 +128,7 @@ export function WorkspaceAccessCard({
         </div>
         {errorMessage ? (
           <p data-testid="workspace-access-error" className="text-sm text-destructive">
-            {errorMessage}
+            {__uiText(errorMessage)}
           </p>
         ) : null}
         {access.secondaryNotice && SecondaryNoticeIcon ? (

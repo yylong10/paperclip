@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
 
@@ -23,8 +24,8 @@ import type { LabArtifact } from "../../kit";
  */
 
 const STATES = {
-  needs_review: { label: "Review", marker: "border-2 border-(--status-task-icon-in_review)" },
-  changes_requested: { label: "Changes requested", marker: "bg-(--status-task-icon-blocked)" },
+  needs_review: { label: __uiText("Review"), marker: "border-2 border-(--status-task-icon-in_review)" },
+  changes_requested: { label: __uiText("Changes requested"), marker: "bg-(--status-task-icon-blocked)" },
 } as const;
 
 // Line-height after the size: tailwind-merge drops a leading that precedes a font size.

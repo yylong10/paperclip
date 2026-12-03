@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Issue } from "@paperclipai/shared";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,7 +58,7 @@ export function TaskCancellationProvider({ children }: { children: ReactNode }) 
       <Dialog open={subtasks !== null} onOpenChange={open => { if (!open) finish("dismiss"); }}>
         <DialogContent aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Cancel {subtasks?.length ?? 0} active {(subtasks?.length ?? 0) === 1 ? "subtask" : "subtasks"}?</DialogTitle>
+            <DialogTitle>{__uiText("Cancel")}{" "}{subtasks?.length ?? 0}{" "}{__uiText("active")}{" "}{(subtasks?.length ?? 0) === 1 ? "subtask" : "subtasks"}?</DialogTitle>
           </DialogHeader>
           <ul aria-label="Active subtasks" className="flex flex-col gap-2 text-sm">
             {subtaskList}

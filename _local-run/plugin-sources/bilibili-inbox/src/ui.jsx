@@ -1,0 +1,19 @@
+import React,{useEffect,useState} from 'react';
+import {useHostNavigation} from '@paperclipai/plugin-sdk/ui';
+const base='/api/plugins/local.bilibili-inbox/api';
+export function InboxPage({context}){
+ const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);const nav=useHostNavigation();
+ async function load(signal){const r=await fetch(base+'/status?companyId='+encodeURIComponent(context.companyId),{credentials:'same-origin',signal});const j=await r.json();if(!r.ok)throw Error(j.error??'无法读取收件状态');setData(j);}
+ useEffect(()=>{const controller=new AbortController();setData(null);setError('');load(controller.signal).catch(e=>{if(e.name!=='AbortError')setError(e.message);});return()=>controller.abort();},[context.companyId]);
+ async function action(name,extra={}){setBusy(true);setError('');try{const r=await fetch(base+'/'+name,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({companyId:context.companyId,...extra})});if(!r.ok)throw Error('操作失败，请刷新核查');await load();}catch(e){setError(e.message);}finally{setBusy(false);}}
+ const date=v=>v?new Date(v).toLocaleString('zh-CN',{hour12:false}):'尚无记录';
+ return <section className="p-6 space-y-6"><header className="flex items-center justify-between gap-4"><div><h1 className="text-xl font-semibold">B站收件</h1><p className="text-sm text-muted-foreground">只接收绑定主账号的消息；双向模式下回复发送到 B站原来源。</p></div><button className="border rounded-md px-3 py-2 text-sm" onClick={()=>load().catch(e=>setError(e.message))}>刷新状态</button></header>
+ {error&&<p role="alert" className="text-destructive">{error}</p>}
+ {data&&!data.enabled&&<p>当前组织未启用 B 站收件。</p>}
+ {data?.enabled&&<><div className="flex items-center gap-4"><strong>{data.paused?'已暂停':data.lastError?'等待重试':data.initialized?'已启用':'等待首次检查'}</strong><button disabled={busy} className="border rounded-md px-3 py-2 text-sm" onClick={()=>action(data.paused?'resume':'pause')}>{data.paused?'恢复收件':'暂停收件'}</button><a {...nav.linkProps('/issues/'+data.issueId)} className="underline text-sm">查看与大肥鱼的对话</a></div>
+ <p className="text-sm">回复方式：{data.replyEnabled?'B站原路回复':'仅Paperclip'} · 已回复 {data.sent??0} 条 · 等待答复 {data.replyWaiting??0} 条</p>{data.replyErrors?.map((e,i)=><p key={i} role="alert" className="text-destructive">{e}</p>)}<dl className="grid grid-cols-2 gap-4 text-sm"><dt className="text-muted-foreground">主账号 UID</dt><dd className="font-mono">{data.ownerUid}</dd><dt className="text-muted-foreground">接收账号 UID</dt><dd className="font-mono">{data.receiverUid}</dd><dt className="text-muted-foreground">检查频率</dt><dd>私信 {data.dmMinutes} 分钟 · 回复和 @ {data.feedMinutes} 分钟</dd><dt className="text-muted-foreground">上次检查</dt><dd>{date(data.lastCheckedAt)}</dd><dt className="text-muted-foreground">下次私信检查</dt><dd>{data.paused?'已暂停':date(data.next?.dm)}</dd><dt className="text-muted-foreground">下次提醒检查</dt><dd>{data.paused?'已暂停':date(data.next?.reply)}</dd><dt className="text-muted-foreground">已投递 / 等待投递</dt><dd>{data.delivered} / {data.pending}</dd><dt className="text-muted-foreground">最近投递</dt><dd>{date(data.lastDeliveredAt)}</dd></dl>
+ {data.oversized?.length>0&&<p role="alert" className="text-destructive">已隔离 {data.oversized.length} 条超长来信，请到B站查看原文，其他收件继续处理。</p>}{data.expiredPlans?.map(p=><div key={p.id} className="flex gap-3 items-center text-sm"><a {...nav.linkProps('/issues/'+p.issueId)} className="underline">查看过期答复任务</a><button disabled={busy} className="border rounded-md px-3 py-2" onClick={()=>action('retry-reply',{planId:p.id})}>已修正，恢复检查</button></div>)}{data.lastError&&<p role="alert" className="text-destructive">{data.lastError.message}</p>}
+ <p className="text-sm text-muted-foreground">关闭网页不影响收件。暂停、退出 Paperclip 或电脑休眠期间不检查，恢复后补查。首次启用不处理历史消息。状态按需刷新。</p></>}
+ </section>;
+}
+export function InboxSidebar(){const nav=useHostNavigation();return <a {...nav.linkProps('/bilibili-inbox')}>B站收件</a>;}

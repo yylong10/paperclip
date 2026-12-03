@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ACCOUNT_BOUND_MODEL_DISCOVERY_QUERY_OPTIONS, antigravityModelGroup } from "@/lib/native-model-catalog";
 import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@paperclipai/adapter-utils";
 import { ExternalAgentInviteDialog } from "./ExternalAgentInviteDialog";
@@ -30,10 +31,10 @@ import type {
   Agent,
   EnvBinding,
 } from "@paperclipai/shared";
-import { ADAPTER_AUTH_MISSING_CHECK_CODE, preferredLoginEnvironmentId, environmentLoginRequiresAgent, environmentSupportsLoginPty, isAgentStatusInvokable, paperclipRunnerCreationLifecycle, paperclipRunnerProfileForHarness } from "@paperclipai/shared";
+import { ADAPTER_AUTH_MISSING_CHECK_CODE, environmentLoginRequiresAgent, environmentSupportsLoginPty, isAgentStatusInvokable, paperclipRunnerCreationLifecycle, paperclipRunnerProfileForHarness } from "@paperclipai/shared";
 import { useNavigate, useSearchParams } from "@/lib/router";
 import { agentsApi } from "@/api/agents";
-import { agentComputerHostsLogin, useAgentComputerLogin } from "@/lib/agent-computer-login";
+import { useAgentComputerLogin } from "@/lib/agent-computer-login";
 import { ApiError } from "@/api/client";
 import { adaptersApi } from "@/api/adapters";
 import { environmentsApi } from "@/api/environments";
@@ -214,7 +215,7 @@ function Setup({
       const agent = query.state.data;
       if (!agent || agent.lifecycleError) return false;
       return (agent.pauseReason === "setup" && ["preparing", "pausing"].includes(agent.lifecycleState ?? ""))
-        || (screen === "saved" && !isDot && ["preparing", "verifying", "resuming", "pausing"].includes(agent.lifecycleState ?? "")) ? 500 : false;
+        || (screen === "saved" && !isDot && ["preparing", "verifying", "resuming", "pausing"].includes(agent.lifecycleState ?? "")) ? 1000 : false;
     },
   });
   const created =
@@ -371,23 +372,13 @@ function Setup({
       && transition.environmentId === environmentId && transition.runner === defaultRunner) return;
     resetTest();
   }, [companyId, environmentId, runner === "auto" ? defaultRunner : undefined]);
-  const ownLoginComputerReady = created && !environmentSaving &&
-    agentComputerHostsLogin(created, environmentId, settings.data?.defaultEnvironmentId ?? null);
-  const loginHostId = preferredLoginEnvironmentId(environment, connectionAdapter ?? adapterType, caps.data?.pluginLoginTargets,
-    { ownEnvironmentId: ownLoginComputerReady ? environmentId : null });
-  const loginHost = envs.data?.find(env => env.id === loginHostId);
-  const loginOnComputer = environmentLoginRequiresAgent(loginHost, caps.data);
-  const loginPluginKey = (loginHost?.pluginDriver ?? loginHost?.config)?.pluginKey;
-  const availableLoginComputer = loginOnComputer && typeof loginPluginKey === "string" &&
-    caps.data?.pluginLoginTargets?.[loginPluginKey]?.some(target => target.environmentId === loginHostId && target.automaticComputerAvailable);
-  const canLogin = environmentSupportsLoginPty(loginHost, caps.data, connectionAdapter ?? adapterType);
+  const loginOnComputer = environmentLoginRequiresAgent(environment);
+  const canLogin = environmentSupportsLoginPty(environment, caps.data, connectionAdapter ?? adapterType);
   const loginComputer = useAgentComputerLogin({
-    required: loginOnComputer && loginHostId === environmentId,
+    required: loginOnComputer,
     agent: created,
-    environmentId: loginHostId,
+    environmentId,
     instanceDefaultEnvironmentId: settings.data?.defaultEnvironmentId ?? null,
-    settled: !environmentSaving,
-    holdKey: connectionAdapter ?? adapterType,
   });
   const envKey =
     isKimi ? "KIMI_API_KEY" : SETUP_CREDENTIAL_KEYS[adapterType] ?? providerKeys[provider] ?? "API_KEY";
@@ -462,14 +453,13 @@ function Setup({
   const environmentSelectionSaved = nativeCursorCloud
     || (!environmentOverride && created?.defaultEnvironmentId == null)
       || (created?.defaultEnvironmentId ?? null) === (environmentOverride || (forced.forced || managedOnly ? environmentId : null));
-  const connectionReady = (pendingAntigravity || Boolean(created) && environmentSelectionSaved) && !environmentSaving && connectionSettingsReady && (!needsCurrentSetup || (
+  const ready = (pendingAntigravity || Boolean(created) && environmentSelectionSaved) && !environmentSaving && !preparingComputer && connectionSettingsReady && (!needsCurrentSetup || (
     envs.isSuccess && !envs.isFetching
     && settings.isSuccess && !settings.isFetching
     && experimental.isSuccess && !experimental.isFetching
     && general.isSuccess && !general.isFetching
     && (runner !== "auto" || (adapters.isSuccess && !adapters.isFetching))
   ));
-  const ready = connectionReady && !preparingComputer;
   const busy = testState === "running" || saving || environmentSaving;
 
   function buildConfig(
@@ -910,12 +900,12 @@ function Setup({
   if (cloud && !(adapterType === "paperclip_runner"
     ? harnessPolicy.isCloudRunnerProviderAllowed(runnerProvider)
     : harnessPolicy.isCloudHarnessAllowed(adapterType))) return <div className="space-y-4">
-    <p role="alert">This adapter is unavailable. Choose an enabled adapter.</p>
-    <Button onClick={() => setChoosingAdapter(true)}>Change adapter</Button>
+    <p role="alert">{__uiText("This adapter is unavailable. Choose an enabled adapter.")}</p>
+    <Button onClick={() => setChoosingAdapter(true)}>{__uiText("Change adapter")}</Button>
   </div>;
   if (!created && connectionSettingsReady && !pendingAntigravity) return <div className="space-y-4">
     <p role={error ? "alert" : "status"}>{error ?? "Creating your agent…"}</p>
-    {error && <Button onClick={() => setCreationAttempt(value => value + 1)}>Retry</Button>}
+    {error && <Button onClick={() => setCreationAttempt(value => value + 1)}>{__uiText("Retry")}</Button>}
   </div>;
   const steps = [
     ...(connectionAdapter ? ["connect" as const] : []),
@@ -988,7 +978,7 @@ function Setup({
         </header>
         {environmentError && !envs.isPending && (
           <p role="alert" className="text-sm text-destructive">
-            {environmentError}
+            {__uiText(environmentError)}
           </p>
         )}
         {preparingComputer && <p role="status" className="text-sm text-muted-foreground">Preparing your agent's computer…</p>}
@@ -1002,7 +992,7 @@ function Setup({
               cache.setQueryData(queryKeys.agents.detail(agent.id), agent);
             }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not retry computer preparation."))
               .finally(() => setEnvironmentSaving(false));
-          }}>Retry preparation</Button>
+          }}>{__uiText("Retry preparation")}</Button>
         </div>}
         {setupError && (
           <QueryErrorState
@@ -1017,14 +1007,12 @@ function Setup({
             <p role="status" className="text-sm text-muted-foreground">
               Google Antigravity is not available yet. You can connect your Google account and review settings. This agent cannot finish setup or run tasks yet. Model and connection settings are not saved to this agent yet.
             </p>
-            {created && <Button variant="link" className="px-0" onClick={() => setChoosingAdapter(true)}>Change adapter</Button>}
+            {created && <Button variant="link" className="px-0" onClick={() => setChoosingAdapter(true)}>{__uiText("Change adapter")}</Button>}
           </div>
         )}
         {antigravityCandidate && <p role="status" className="text-sm text-muted-foreground">Google Antigravity candidate is enabled for testing on this instance.</p>}
         {adapterInventory.data && !configurationAvailable && (
-          <p role="alert" className="text-sm text-destructive">
-            This adapter is unavailable. Choose an enabled adapter.
-          </p>
+          <p role="alert" className="text-sm text-destructive">{__uiText("This adapter is unavailable. Choose an enabled adapter.")}{" "}</p>
         )}
         {!nativeCursorCloud && (managedOnly || forced.forced) &&
           !envs.isPending &&
@@ -1076,20 +1064,19 @@ function Setup({
                   <OnboardingCard className="mx-auto">
                     <div className="mb-8">
                       <OnboardingHeading
-                        title="Connect a model"
+                        title={__uiText("Connect a model")}
                         center
                       />
                     </div>
-                    {connectionSettingsReady ? <fieldset disabled={!connectionReady} className="contents"><AgentProviderConnection
-                      key={JSON.stringify([companyId, connectionAdapter, environmentId])}
+                    {connectionSettingsReady ? <fieldset disabled={!ready} className="contents"><AgentProviderConnection
+                      key={environmentId ?? "local"}
                       companyId={companyId}
                       adapterType={connectionAdapter}
-                      environmentId={loginHostId}
+                      environmentId={environmentId}
                       canLogin={canLogin}
                       requiresAgent={loginOnComputer}
                       agentId={loginOnComputer && loginComputer.ownComputer ? created?.id : undefined}
-                      loginHostPending={!loginComputer.ready && !availableLoginComputer}
-                      testConnectionPending={preparingComputer}
+                      loginHostPending={!loginComputer.ready}
                       localEnvironment={environment?.driver === "local"}
                       advancedConnection={{
                         value: aiBinding,
@@ -1145,7 +1132,7 @@ function Setup({
                           setScreen("runtime");
                         }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not save agent setup."));
                       }}
-                    /></fieldset> : <p role="status" className="text-sm text-muted-foreground">Loading connection settings…</p>}
+                    /></fieldset> : <p role="status" className="text-sm text-muted-foreground">{__uiText("Loading connection settings…")}</p>}
                   </OnboardingCard>
                 ) : screen === "saved" && created ? (
                   <div className="space-y-6">
@@ -1158,22 +1145,22 @@ function Setup({
                             : finishingSetup ? "Finishing agent setup" : runtimeReady ? "Your agent is ready" : "Your agent is paused"}
                       </h2>
                       <dl className="grid grid-cols-2 gap-4 text-sm">
-                        <dt className="text-muted-foreground">Adapter</dt>
+                        <dt className="text-muted-foreground">{__uiText("Adapter")}</dt>
                         <dd>{getAdapterDisplay(isDot ? "openai_dot" : adapterType).label}</dd>
                         {showModel && (
                           <>
-                            <dt className="text-muted-foreground">Model</dt>
+                            <dt className="text-muted-foreground">{__uiText("Model")}</dt>
                             <dd className="break-all">
                               {String(confirmationModel)}
                             </dd>
                           </>
                         )}
-                        <dt className="text-muted-foreground">Environment</dt>
+                        <dt className="text-muted-foreground">{__uiText("Environment")}</dt>
                         <dd>{environmentLabel}</dd>
                       </dl>
                       <p className="text-sm text-muted-foreground">
                         {created.status === "pending_approval"
-                          ? "An organization administrator must approve this agent before it can work."
+                          ? __uiText("An organization administrator must approve this agent before it can work.")
                           : isDot ? "Pair your Dot and test event delivery in configuration before assigning work."
                             : finishingSetup ? "Paperclip is preparing and verifying your agent. You can assign a task when it is ready."
                               : runtimeReady ? "Assign a task when you’re ready for this agent to work." : "Review the agent’s status in configuration before assigning work."}
@@ -1194,7 +1181,7 @@ function Setup({
                           : void assignFirstTask()
                         }
                       >
-                        {isDot ? "Pair Dot" : `Assign ${created.name} a Task`}
+                        {isDot ? __uiText("Pair Dot") : `Assign ${created.name} a Task`}
                         <ArrowRight className="size-4" />
                       </Button>
                     </div>
@@ -1214,7 +1201,7 @@ function Setup({
                       <section className="space-y-5">
                         {isDot && <>
                           <p className="text-sm text-muted-foreground">Create this agent, then copy its pairing prompt to your Dot.</p>
-                          <ToggleField label="Allow externally billed provider" hint="Dot does not report token usage or cost. Paperclip cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
+                          <ToggleField label={__uiText("Allow externally billed provider")} hint="Dot does not report token usage or cost. Paperclip cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
                             checked={allowUnmeteredProvider} onChange={value => { setAllowUnmeteredProvider(value); resetTest(); }} />
                         </>}
                         {!connectionAdapter && aiProviderForAdapter(brandType) && (
@@ -1268,18 +1255,18 @@ function Setup({
                               />
                             )}
                             {efforts.length > 0 && (
-                              <Field label="Thinking effort">
-                                {brandType === "codex_local" ? <SelectPopover aria-label="Thinking effort" value={effort}
+                              <Field label={__uiText("Thinking effort")}>
+                                {brandType === "codex_local" ? <SelectPopover aria-label={__uiText("Thinking effort")} value={effort}
                                   onValueChange={value => { setEffort(value); resetTest(); }}
-                                  options={[{ value: "", label: "Auto" }, ...efforts.map(value => ({ value, label: value }))]} /> : <NativeSelect
-                                  aria-label="Thinking effort"
+                                  options={[{ value: "", label: __uiText("Auto") }, ...efforts.map(value => ({ value, label: value }))]} /> : <NativeSelect
+                                  aria-label={__uiText("Thinking effort")}
                                   value={effort}
                                   onChange={(event) => {
                                     setEffort(event.target.value);
                                     resetTest();
                                   }}
                                 >
-                                  <option value="">Auto</option>
+                                  <option value="">{__uiText("Auto")}</option>
                                   {efforts.map((value) => (
                                     <option key={value} value={value}>
                                       {value}
@@ -1298,9 +1285,9 @@ function Setup({
                         {hasCredentialField && !aiBinding && (
                           <div className="grid gap-5 sm:grid-cols-2">
                             {chooseProvider && (
-                              <Field label="API key provider">
+                              <Field label={__uiText("API key provider")}>
                                 <select
-                                  aria-label="API key provider"
+                                  aria-label={__uiText("API key provider")}
                                   className={controlClass}
                                   value={provider}
                                   onChange={(event) => {
@@ -1356,7 +1343,7 @@ function Setup({
                                               "cursor_cloud",
                                               "hermes_gateway",
                                             ].includes(adapterType))
-                                          ? "Required"
+                                          ? __uiText("Required")
                                           : "Optional if already configured"
                                     }
                                   />
@@ -1412,9 +1399,9 @@ function Setup({
                           </div>
                         )}
                         {adapterType === "hermes_gateway" && (
-                          <Field label="Hermes API base URL">
+                          <Field label={__uiText("Hermes API base URL")}>
                             <Input
-                              aria-label="Hermes API base URL"
+                              aria-label={__uiText("Hermes API base URL")}
                               value={gatewayUrl}
                               onChange={(event) => {
                                 setGatewayUrl(event.target.value);
@@ -1426,9 +1413,9 @@ function Setup({
                         )}
                         {usingKimiApi && (
                           <div className="grid gap-5 sm:grid-cols-2">
-                            <Field label="Kimi API model name">
+                            <Field label={__uiText("Kimi API model name")}>
                               <Input
-                                aria-label="Kimi API model name"
+                                aria-label={__uiText("Kimi API model name")}
                                 value={kimiModel}
                                 onChange={(event) => {
                                   setKimiModel(event.target.value);
@@ -1437,9 +1424,9 @@ function Setup({
                                 placeholder="kimi-for-coding"
                               />
                             </Field>
-                            <Field label="Kimi API protocol">
+                            <Field label={__uiText("Kimi API protocol")}>
                               <select
-                                aria-label="Kimi API protocol"
+                                aria-label={__uiText("Kimi API protocol")}
                                 className={controlClass}
                                 value={kimiProtocol}
                                 onChange={(event) => {
@@ -1455,11 +1442,11 @@ function Setup({
                               </select>
                             </Field>
                             <Field
-                              label="Kimi API base URL"
+                              label={__uiText("Kimi API base URL")}
                               hint="Optional override for your provider endpoint."
                             >
                               <Input
-                                aria-label="Kimi API base URL"
+                                aria-label={__uiText("Kimi API base URL")}
                                 value={kimiBaseUrl}
                                 onChange={(event) => {
                                   setKimiBaseUrl(event.target.value);
@@ -1474,9 +1461,9 @@ function Setup({
                           <>
                           {nativeCursorCloud && <p className="text-sm text-muted-foreground">Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages cloud command permissions; the effective model is not acknowledged.</p>}
                           <div className="grid gap-5 sm:grid-cols-2">
-                            <Field label="GitHub repository">
+                            <Field label={__uiText("GitHub repository")}>
                               <Input
-                                aria-label="GitHub repository"
+                                aria-label={__uiText("GitHub repository")}
                                 value={repository}
                                 onChange={(event) => {
                                   setRepository(event.target.value);
@@ -1485,10 +1472,10 @@ function Setup({
                                 placeholder="https://github.com/your-org/repo"
                               />
                             </Field>
-                            <Field label="Branch">
+                            <Field label={__uiText("Branch")}>
                               <Input
-                                aria-label="Branch"
-                                placeholder="Repository default"
+                                aria-label={__uiText("Branch")}
+                                placeholder={__uiText("Repository default")}
                                 value={branch}
                                 onChange={(event) => {
                                   setBranch(event.target.value);
@@ -1502,9 +1489,9 @@ function Setup({
                       </section>
                       {adapterType !== "hermes_gateway" && adapterType !== "cursor_cloud" && (
                         <section className="space-y-5">
-                          <h3 className="text-sm font-semibold">Environment</h3>
+                          <h3 className="text-sm font-semibold">{__uiText("Environment")}</h3>
                           <select
-                            aria-label="Environment"
+                            aria-label={__uiText("Environment")}
                             className={controlClass}
                             value={environmentOverride}
                             disabled={forced.forced}
@@ -1512,8 +1499,7 @@ function Setup({
                               void changeEnvironment(event.target.value);
                             }}
                           >
-                            <option value="">
-                              Default: {environmentLabel}
+                            <option value="">{__uiText("Default:")}{" "}{environmentLabel}
                             </option>
                             {(envs.data ?? [])
                               .filter((env) => env.status === "active" && (!managedOnly || env.driver !== "local"))
@@ -1537,14 +1523,14 @@ function Setup({
                     />
                     {error && testState !== "fail" && (
                       <p role="alert" className="text-sm text-destructive">
-                        {error}
+                        {__uiText(error)}
                       </p>
                     )}
-                    {environmentSaveError && <p role="alert" className="text-sm text-destructive">{environmentSaveError}</p>}
+                    {environmentSaveError && <p role="alert" className="text-sm text-destructive">{__uiText(environmentSaveError)}</p>}
                     {environmentSaveError && !environmentSelectionSaved && <Button disabled={busy} onClick={() => void changeEnvironment()}>Retry saving environment</Button>}
                     <div className="flex justify-between border-t border-border py-5">
                       <div className="flex items-center gap-3">
-                        <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAndExit()}>{pendingAntigravity ? "Back to agents" : "Save & exit"}</Button>
+                        <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAndExit()}>{pendingAntigravity ? "Back to agents" : __uiText("Save & exit")}</Button>
                       {connectionAdapter ? (
                         <Button
                           type="button"
@@ -1552,16 +1538,14 @@ function Setup({
                           disabled={busy}
                           onClick={editConnection}
                         >
-                          <ArrowLeft className="size-4" />
-                          Connection
-                        </Button>
+                          <ArrowLeft className="size-4" />{__uiText("Connection")}{" "}</Button>
                       ) : (
                         null
                       )}
                       </div>
                       {connectionAdapter && !connection ? <Button
                         type="button"
-                        disabled={!connectionReady || busy}
+                        disabled={!ready || busy}
                         onClick={() => setScreen("connect")}
                       >
                         Connect model
@@ -1576,7 +1560,7 @@ function Setup({
                           Boolean(connectionAdapter && !connection)
                         }
                       >
-                        {saving ? "Saving…" : "Finish setup"}
+                        {saving ? __uiText("Saving…") : __uiText("Finish setup")}
                         <Check className="size-4" />
                       </Button>}
                     </div>

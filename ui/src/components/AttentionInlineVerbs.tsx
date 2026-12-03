@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, ExternalLink, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
@@ -113,7 +114,7 @@ export function FailedRunActions({
       <DecisionCardFooter leading={leading}>
         {item.subject.href && (
           <Button asChild variant={issueId ? "outline" : "default"} size="sm">
-            <Link to={item.subject.href}>View run</Link>
+            <Link to={item.subject.href}>{__uiText("View run")}</Link>
           </Button>
         )}
         {issueId && (
@@ -140,9 +141,7 @@ export function FailedRunActions({
       )}
       {issueId && (
         <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
-          {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-          Retry
-        </Button>
+          {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}{__uiText("Retry")}{" "}</Button>
       )}
     </ActionsFooter>
     </>
@@ -234,7 +233,7 @@ export function BudgetAlertActions({
           <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`${formatCents(observed)} spent of ${formatCents(limit)}`}</span>
           <span className="shrink-0 text-xs text-muted-foreground">{`${percent}% used`}</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
+        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={__uiText("Budget used")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
           <div className={cn("h-full rounded-full", !isWarning || percent >= 100 ? "bg-destructive" : "bg-amber-500")} style={{ width: `${Math.min(percent, 100)}%` }} />
         </div>
         <NeedsYouPanelNote>
@@ -249,7 +248,7 @@ export function BudgetAlertActions({
           {isWarning ? "Dismiss warning" : "Keep paused"}
         </Button>
         {raising ? <>
-          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>{__uiText("Cancel")}</Button>
           <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
             {resolve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {isWarning ? "Raise limit" : "Raise limit & resume"}

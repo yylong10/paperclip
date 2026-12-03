@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { SpekoPhoneLineForm } from "@/components/voice/SpekoPhoneLine";
 import { SpekoIncomingCallCard } from "@/components/voice/SpekoIncomingCalls";
 import { SpekoCallHistoryView, SpekoCallActivityItem, SpekoUnapprovedCallActivityItem } from "@/components/voice/SpekoCallHistory";
@@ -469,7 +470,7 @@ function TaskPendingInputExample() {
       workMode="standard"
       takeover={pending && open ? {
         id: "design-question",
-        label: "Question",
+        label: __uiText("Question"),
         pendingCount: 1,
         content: <div className="space-y-3 text-sm">
           <p>Should the agent use the existing draft?</p>
@@ -481,7 +482,7 @@ function TaskPendingInputExample() {
         onDismiss: () => setOpen(false),
         onSkip: () => setPending(false),
       } : null}
-      pendingTakeover={pending ? { count: 1, label: "Question", onOpen: () => setOpen(true) } : null}
+      pendingTakeover={pending ? { count: 1, label: __uiText("Question"), onOpen: () => setOpen(true) } : null}
     />
   </div>;
 }
@@ -520,10 +521,10 @@ export function DesignGuide() {
     "This is an editable description. Click to edit it — the textarea auto-sizes to fit the content without layout shift."
   );
   const [filters, setFilters] = useState<FilterValue[]>([
-    { key: "status", label: "Status", value: "Active" },
+    { key: "status", label: __uiText("Status"), value: "Active" },
     // PAP-411: priority filter demo row suppressed while SHOW_TASK_PRIORITY_UI is off.
     ...(SHOW_TASK_PRIORITY_UI
-      ? [{ key: "priority", label: "Priority", value: "High" } as FilterValue]
+      ? [{ key: "priority", label: __uiText("Priority"), value: "High" } as FilterValue]
       : []),
   ]);
   const [allowExternal, setAllowExternal] = useState(false);
@@ -602,10 +603,10 @@ export function DesignGuide() {
           title emphasis, metadata remains stable, and the task identifier trails.
         </p>
         <CollectionToolbar
-          context={<span className="text-sm font-medium">Recent tasks</span>}
-          search={<Input aria-label="Search task collection example" placeholder="Search tasks..." />}
-          controls={<Button variant="outline" size="sm">Filter</Button>}
-          actions={<Button size="sm">New task</Button>}
+          context={<span className="text-sm font-medium">{__uiText("Recent tasks")}</span>}
+          search={<Input aria-label="Search task collection example" placeholder={__uiText("Search tasks...")} />}
+          controls={<Button variant="outline" size="sm">{__uiText("Filter")}</Button>}
+          actions={<Button size="sm">{__uiText("New task")}</Button>}
           feedback={<span className="text-xs text-muted-foreground">1 task · Updated newest first</span>}
         />
         <div className="overflow-hidden rounded-lg border border-border">
@@ -614,7 +615,7 @@ export function DesignGuide() {
             presentation="task"
             unreadState="visible"
             metadata={<span className="text-xs text-muted-foreground">Updated 12m ago</span>}
-            actions={<Button variant="ghost" size="xs">More</Button>}
+            actions={<Button variant="ghost" size="xs">{__uiText("More")}</Button>}
           />
         </div>
       </Section>
@@ -735,11 +736,11 @@ export function DesignGuide() {
       <Section title="Buttons">
         <SubSection title="Variants">
           <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="default">Default</Button>
+            <Button variant="default">{__uiText("Default")}</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="outline">Outline</Button>
             <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
+            <Button variant="destructive">{__uiText("Destructive")}</Button>
             <Button variant="link">Link</Button>
           </div>
         </SubSection>
@@ -748,7 +749,7 @@ export function DesignGuide() {
           <div className="flex items-center gap-2 flex-wrap">
             <Button size="xs">Extra Small</Button>
             <Button size="sm">Small</Button>
-            <Button size="default">Default</Button>
+            <Button size="default">{__uiText("Default")}</Button>
             <Button size="lg">Large</Button>
           </div>
         </SubSection>
@@ -765,15 +766,15 @@ export function DesignGuide() {
         <SubSection title="With icons">
           <div className="flex items-center gap-2 flex-wrap">
             <Button><Plus /> New Issue</Button>
-            <Button variant="outline"><Upload /> Upload</Button>
-            <Button variant="destructive"><Trash2 /> Delete</Button>
-            <Button size="sm"><Plus /> Add</Button>
+            <Button variant="outline"><Upload />{" "}{__uiText("Upload")}</Button>
+            <Button variant="destructive"><Trash2 />{" "}{__uiText("Delete")}</Button>
+            <Button size="sm"><Plus />{" "}{__uiText("Add")}</Button>
           </div>
         </SubSection>
 
         <SubSection title="States">
           <div className="flex items-center gap-2 flex-wrap">
-            <Button disabled>Disabled</Button>
+            <Button disabled>{__uiText("Disabled")}</Button>
             <Button variant="outline" disabled>Disabled Outline</Button>
           </div>
         </SubSection>
@@ -785,10 +786,10 @@ export function DesignGuide() {
       <Section title="Badges">
         <SubSection title="Variants">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="default">Default</Badge>
+            <Badge variant="default">{__uiText("Default")}</Badge>
             <Badge variant="secondary">Secondary</Badge>
             <Badge variant="outline">Outline</Badge>
-            <Badge variant="destructive">Destructive</Badge>
+            <Badge variant="destructive">{__uiText("Destructive")}</Badge>
             <Badge variant="ghost">Ghost</Badge>
           </div>
         </SubSection>
@@ -993,7 +994,7 @@ export function DesignGuide() {
       {/* ============================================================ */}
       <Section title="Form Elements">
         <div className="grid gap-6 md:grid-cols-2">
-          <SubSection title="Input">
+          <SubSection title={__uiText("Input")}>
             <Input placeholder="Default input" />
             <Input placeholder="Disabled input" disabled className="mt-2" />
           </SubSection>
@@ -1046,7 +1047,7 @@ export function DesignGuide() {
                   onSave={setInlineDesc}
                   as="p"
                   className="text-sm text-muted-foreground"
-                  placeholder="Add a description..."
+                  placeholder={__uiText("Add a description...")}
                   multiline
                 />
               </div>
@@ -1058,20 +1059,20 @@ export function DesignGuide() {
       {/* ============================================================ */}
       {/*  SELECT                                                       */}
       {/* ============================================================ */}
-      <Section title="Select">
+      <Section title={__uiText("Select")}>
         <p className="mb-4 text-sm text-muted-foreground">Native single-value dropdowns share an inset, theme-aware caret and reserve room for it in the base stylesheet. Multiple-selection lists and controls with a custom icon keep their own appearance.</p>
         <div className="grid gap-6 md:grid-cols-2">
           <SubSection title="Default size">
             <Select value={selectValue} onValueChange={setSelectValue}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={__uiText("Select status")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="backlog">Backlog</SelectItem>
-                <SelectItem value="todo">Todo</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="in_review">In Review</SelectItem>
-                <SelectItem value="done">Done</SelectItem>
+                <SelectItem value="backlog">{__uiText("Backlog")}</SelectItem>
+                <SelectItem value="todo">{__uiText("Todo")}</SelectItem>
+                <SelectItem value="in_progress">{__uiText("In Progress")}</SelectItem>
+                <SelectItem value="in_review">{__uiText("In Review")}</SelectItem>
+                <SelectItem value="done">{__uiText("Done")}</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">Current value: {selectValue}</p>
@@ -1082,10 +1083,10 @@ export function DesignGuide() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="critical">Critical</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="critical">{__uiText("Critical")}</SelectItem>
+                <SelectItem value="high">{__uiText("High")}</SelectItem>
+                <SelectItem value="medium">{__uiText("Medium")}</SelectItem>
+                <SelectItem value="low">{__uiText("Low")}</SelectItem>
               </SelectContent>
             </Select>
           </SubSection>
@@ -1105,9 +1106,7 @@ export function DesignGuide() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             <DropdownMenuItem>
-              <Check className="h-4 w-4" />
-              Mark as done
-              <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+              <Check className="h-4 w-4" />{__uiText("Mark as done")}{" "}<DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem>
               <BookOpen className="h-4 w-4" />
@@ -1153,12 +1152,12 @@ export function DesignGuide() {
         <Collapsible open={collapsibleOpen} onOpenChange={setCollapsibleOpen} className="space-y-2">
           <CollapsibleTrigger asChild>
             <Button variant="outline" size="sm">
-              {collapsibleOpen ? "Hide" : "Show"} advanced filters
+              {collapsibleOpen ? __uiText("Hide") : __uiText("Show")} advanced filters
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="rounded-md border border-border p-3">
             <div className="space-y-2">
-              <Label htmlFor="owner-filter">Owner</Label>
+              <Label htmlFor="owner-filter">{__uiText("Owner")}</Label>
               <Input id="owner-filter" placeholder="Filter by agent name" />
             </div>
           </CollapsibleContent>
@@ -1180,17 +1179,17 @@ export function DesignGuide() {
             </SheetHeader>
             <div className="space-y-4 px-4">
               <div className="space-y-1">
-                <Label htmlFor="sheet-title">Title</Label>
+                <Label htmlFor="sheet-title">{__uiText("Title")}</Label>
                 <Input id="sheet-title" defaultValue="Improve onboarding docs" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="sheet-description">Description</Label>
+                <Label htmlFor="sheet-description">{__uiText("Description")}</Label>
                 <Textarea id="sheet-description" defaultValue="Capture setup pitfalls and screenshots." />
               </div>
             </div>
             <SheetFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{__uiText("Cancel")}</Button>
+              <Button>{__uiText("Save")}</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -1219,12 +1218,10 @@ export function DesignGuide() {
           <Command>
             <CommandInput placeholder="Type a command or search..." />
             <CommandList>
-              <CommandEmpty>No results found.</CommandEmpty>
+              <CommandEmpty>{__uiText("No results found.")}</CommandEmpty>
               <CommandGroup heading="Pages">
                 <CommandItem>
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </CommandItem>
+                  <LayoutDashboard className="h-4 w-4" />{__uiText("Dashboard")}{" "}</CommandItem>
                 <CommandItem>
                   <CircleDot className="h-4 w-4" />
                   Issues
@@ -1253,7 +1250,7 @@ export function DesignGuide() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Projects</BreadcrumbLink>
+              <BreadcrumbLink href="#">{__uiText("Projects")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -1298,8 +1295,8 @@ export function DesignGuide() {
               <p className="text-sm">Card content goes here. This is the main body area.</p>
             </CardContent>
             <CardFooter className="gap-2">
-              <Button size="sm">Action</Button>
-              <Button variant="outline" size="sm">Cancel</Button>
+              <Button size="sm">{__uiText("Action")}</Button>
+              <Button variant="outline" size="sm">{__uiText("Cancel")}</Button>
             </CardFooter>
           </Card>
         </SubSection>
@@ -1321,10 +1318,10 @@ export function DesignGuide() {
         <SubSection title="Default (pill) variant">
           <Tabs defaultValue="overview">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="runs">Runs</TabsTrigger>
+              <TabsTrigger value="overview">{__uiText("Overview")}</TabsTrigger>
+              <TabsTrigger value="runs">{__uiText("Runs")}</TabsTrigger>
               <TabsTrigger value="config">Config</TabsTrigger>
-              <TabsTrigger value="costs">Costs</TabsTrigger>
+              <TabsTrigger value="costs">{__uiText("Costs")}</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
               <p className="text-sm text-muted-foreground py-4">Overview tab content.</p>
@@ -1344,9 +1341,9 @@ export function DesignGuide() {
         <SubSection title="Line variant">
           <Tabs defaultValue="summary">
             <TabsList variant="line">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="comments">Comments</TabsTrigger>
+              <TabsTrigger value="summary">{__uiText("Summary")}</TabsTrigger>
+              <TabsTrigger value="details">{__uiText("Details")}</TabsTrigger>
+              <TabsTrigger value="comments">{__uiText("Comments")}</TabsTrigger>
             </TabsList>
             <TabsContent value="summary">
               <p className="text-sm text-muted-foreground py-4">Summary content with underline tabs.</p>
@@ -1496,10 +1493,10 @@ export function DesignGuide() {
             size="sm"
             onClick={() =>
               setFilters([
-                { key: "status", label: "Status", value: "Active" },
+                { key: "status", label: __uiText("Status"), value: "Active" },
                 // PAP-411: priority filter demo row suppressed while SHOW_TASK_PRIORITY_UI is off.
                 ...(SHOW_TASK_PRIORITY_UI
-                  ? [{ key: "priority", label: "Priority", value: "High" } as FilterValue]
+                  ? [{ key: "priority", label: __uiText("Priority"), value: "High" } as FilterValue]
                   : []),
               ])
             }
@@ -1521,7 +1518,7 @@ export function DesignGuide() {
           </div>
         </SubSection>
 
-        <SubSection title="Group">
+        <SubSection title={__uiText("Group")}>
           <AvatarGroup>
             <Avatar><AvatarFallback>A1</AvatarFallback></Avatar>
             <Avatar><AvatarFallback>A2</AvatarFallback></Avatar>
@@ -1595,7 +1592,7 @@ export function DesignGuide() {
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon-sm"><Settings /></Button>
             </TooltipTrigger>
-            <TooltipContent>Settings</TooltipContent>
+            <TooltipContent>{__uiText("Settings")}</TooltipContent>
           </Tooltip>
         </div>
       </Section>
@@ -1617,17 +1614,17 @@ export function DesignGuide() {
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Name</Label>
+                <Label>{__uiText("Name")}</Label>
                 <Input placeholder="Enter a name" className="mt-1.5" />
               </div>
               <div>
-                <Label>Description</Label>
+                <Label>{__uiText("Description")}</Label>
                 <Textarea placeholder="Describe..." className="mt-1.5" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="outline">{__uiText("Cancel")}</Button>
+              <Button>{__uiText("Save")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1690,7 +1687,7 @@ export function DesignGuide() {
               <span className="absolute inline-flex h-full w-full rounded-full bg-blue-400 animate-pulse" />
               <span className="inline-flex h-full w-full rounded-full bg-blue-500" />
             </span>
-            <span className="text-blue-600 dark:text-blue-400">Live</span>
+            <span className="text-blue-600 dark:text-blue-400">{__uiText("Live")}</span>
           </div>
         </div>
       </Section>
@@ -1701,25 +1698,25 @@ export function DesignGuide() {
       <Section title="Property Row Pattern">
         <div className="border border-border rounded-md p-4 space-y-1 max-w-sm">
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Status</span>
+            <span className="text-xs text-muted-foreground">{__uiText("Status")}</span>
             <StatusBadge status="active" />
           </div>
           {/* PAP-411: priority metadata row hidden behind SHOW_TASK_PRIORITY_UI. */}
           {SHOW_TASK_PRIORITY_UI && (
             <div className="flex items-center justify-between py-1.5">
-              <span className="text-xs text-muted-foreground">Priority</span>
+              <span className="text-xs text-muted-foreground">{__uiText("Priority")}</span>
               <PriorityIcon priority="high" />
             </div>
           )}
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Responsible</span>
+            <span className="text-xs text-muted-foreground">{__uiText("Responsible")}</span>
             <div className="flex items-center gap-1.5">
               <Avatar size="sm"><AvatarFallback>A</AvatarFallback></Avatar>
               <span className="text-xs">Agent Alpha</span>
             </div>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-xs text-muted-foreground">Created</span>
+            <span className="text-xs text-muted-foreground">{__uiText("Created")}</span>
             <span className="text-xs">Jan 15, 2025</span>
           </div>
         </div>
@@ -1737,7 +1734,7 @@ export function DesignGuide() {
           <p className="text-sm text-muted-foreground">Shared by connection setup and trigger previews. Setup navigation takes over the section sidebar; each step owns a single footer.</p>
           <div className="max-w-sm space-y-6">
             <SetupWizardNavigation inline labels={["Choose trigger", "Configure", "Review"]} step={wizardStep} availableStep={2} onSelect={setWizardStep} />
-            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>Continue</Button></SetupWizardFooter>
+            <SetupWizardFooter onSaveExit={() => setWizardStep(0)}><Button onClick={() => setWizardStep((wizardStep + 1) % 3)}>{__uiText("Continue")}</Button></SetupWizardFooter>
           </div>
         </SubSection>
         <SubSection title="Agent chat picker">
@@ -1758,9 +1755,7 @@ export function DesignGuide() {
           </p>
           <Card className="block w-60 p-3 space-y-0.5">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium bg-accent text-accent-foreground">
-              <LayoutDashboard className="h-4 w-4" />
-              Dashboard
-            </div>
+              <LayoutDashboard className="h-4 w-4" />{__uiText("Dashboard")}{" "}</div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
               <CircleDot className="h-4 w-4" />
               Issues
@@ -1769,26 +1764,18 @@ export function DesignGuide() {
               </Badge>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
-              <Bot className="h-4 w-4" />
-              Agents
-            </div>
+              <Bot className="h-4 w-4" />{__uiText("Agents")}{" "}</div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground cursor-pointer">
-              <Hexagon className="h-4 w-4" />
-              Projects
-            </div>
+              <Hexagon className="h-4 w-4" />{__uiText("Projects")}{" "}</div>
           </Card>
         </SubSection>
 
         <SubSection title="View toggle">
           <div className="flex items-center border border-border rounded-md w-fit">
             <button className="px-3 py-1.5 text-xs font-medium bg-accent text-foreground rounded-l-md">
-              <ListTodo className="h-3.5 w-3.5 inline mr-1" />
-              List
-            </button>
+              <ListTodo className="h-3.5 w-3.5 inline mr-1" />{__uiText("List")}{" "}</button>
             <button className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent/50 rounded-r-md">
-              <Target className="h-3.5 w-3.5 inline mr-1" />
-              Org
-            </button>
+              <Target className="h-3.5 w-3.5 inline mr-1" />{__uiText("Org")}{" "}</button>
           </div>
         </SubSection>
       </Section>
@@ -1800,7 +1787,7 @@ export function DesignGuide() {
         <div>
           <div className="flex items-center gap-2 px-4 py-2 bg-muted/50 rounded-t-md">
             <StatusIcon status="in_progress" />
-            <span className="text-sm font-medium">In Progress</span>
+            <span className="text-sm font-medium">{__uiText("In Progress")}</span>
             <span className="text-xs text-muted-foreground ml-1">2</span>
           </div>
           <div className="border border-border rounded-b-md">
@@ -1830,7 +1817,7 @@ export function DesignGuide() {
           <div className="space-y-3">
             <div className="rounded-md border border-border p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Agent</span>
+                <span className="text-xs font-medium text-muted-foreground">{__uiText("Agent")}</span>
                 <span className="text-xs text-muted-foreground">Jan 15, 2025</span>
               </div>
               <p className="text-sm">Started working on the authentication module. Will need API keys configured.</p>
@@ -1845,7 +1832,7 @@ export function DesignGuide() {
           </div>
           <div className="space-y-2">
             <Textarea placeholder="Leave a comment..." rows={3} />
-            <Button size="sm">Comment</Button>
+            <Button size="sm">{__uiText("Comment")}</Button>
           </div>
         </div>
       </Section>
@@ -1858,9 +1845,9 @@ export function DesignGuide() {
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-accent/20">
               <tr>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Model</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Tokens</th>
-                <th className="text-left px-3 py-2 font-medium text-muted-foreground">Cost</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{__uiText("Model")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{__uiText("Tokens")}</th>
+                <th className="text-left px-3 py-2 font-medium text-muted-foreground">{__uiText("Cost")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1875,7 +1862,7 @@ export function DesignGuide() {
                 <td className="px-3 py-2 font-mono">$1.25</td>
               </tr>
               <tr>
-                <td className="px-3 py-2 font-medium">Total</td>
+                <td className="px-3 py-2 font-medium">{__uiText("Total")}</td>
                 <td className="px-3 py-2 font-mono">1.7M</td>
                 <td className="px-3 py-2 font-mono font-medium">$19.25</td>
               </tr>
@@ -2125,7 +2112,7 @@ export function DesignGuide() {
             />
             <EnforcementBanner
               tone="error"
-              title="Runtime failed closed."
+              title={__uiText("Runtime failed closed.")}
               body="The supervisor is restarting (attempt 2/3). The gateway returns runtime-error and the agent does not see partial output."
             />
           </div>
@@ -2176,7 +2163,7 @@ export function DesignGuide() {
           <p className="mt-2 text-xs text-muted-foreground">
             Signed payload sha256 + expiry surface on every variant (PAP-10400). The{" "}
             <code>stale</code> variant tints the border amber, banners the catalog-hash mismatch, strikes through
-            the previous hash next to the current one, and renders <code>Approve</code> disabled until the request
+            the previous hash next to the current one, and renders <code>{__uiText("Approve")}</code> disabled until the request
             is re-issued.
           </p>
         </SubSection>
@@ -2209,9 +2196,9 @@ export function DesignGuide() {
         <SubSection title="BindingsTable (reused in the audit row drilldown)">
           <BindingsTable
             rows={[
-              { label: "Application", value: "Slack · manifest v2.4.1" },
-              { label: "Connection", value: "https://slack.com/api · acme-workspace", mono: true },
-              { label: "Catalog", value: "sha256:9f86d081…f00a08", mono: true },
+              { label: __uiText("Application"), value: "Slack · manifest v2.4.1" },
+              { label: __uiText("Connection"), value: "https://slack.com/api · acme-workspace", mono: true },
+              { label: __uiText("Catalog"), value: "sha256:9f86d081…f00a08", mono: true },
               { label: "Payload", value: "sha256:2c26b46b…66e7ae", mono: true },
             ]}
           />
@@ -2323,7 +2310,7 @@ export function DesignGuide() {
         </p>
       </Section>
 
-      <Section title="Cloud sign-in unavailable">
+      <Section title={__uiText("Cloud sign-in unavailable")}>
         <CloudSignIn cloud={{ managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null }} returnTo="/" />
       </Section>
 
@@ -2366,7 +2353,7 @@ export function DesignGuide() {
         <MuseConnectionChecks state={{ paired: true, receiverDetected: true, backgroundReplyVerified: true, ready: true }} />
         <MuseConnectionDetails connection={{ enabled: false, publicOrigin: null, agentStatus: "idle", agentLifecycleState: "ready", canConfigureConnection: true, binding: null, usage: null, cost: null }} onTest={() => {}} onRepair={() => {}} onPause={() => {}} onDisconnect={() => {}} onRefresh={() => {}} onAttest={() => {}} />
         <Dialog><DialogTrigger asChild><Button variant="outline">Preview invitation modal</Button></DialogTrigger>
-          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>Invite an external agent</DialogTitle><DialogDescription>Choose an agent you already use.</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
+          <AnimatedDialogContent><div className="space-y-4 p-6"><DialogTitle>{__uiText("Invite an external agent")}</DialogTitle><DialogDescription>Choose an agent you already use.</DialogDescription><ExternalAgentPresetPicker onSelect={() => {}} /></div></AnimatedDialogContent>
         </Dialog>
       </Section>
 
@@ -2374,7 +2361,7 @@ export function DesignGuide() {
         <p className="text-sm text-muted-foreground">Use AgentSetupPrompt for prompts handed to an external agent: connections, webhook setup, onboarding, and task handoffs. One click copies the complete prompt, opens its preview, and confirms success inline; clipboard failures offer selectable text.</p>
         <SetupPrompt prompt="Design guide example. This is a preview, not a real provider setup request." />
         <p className="text-sm text-muted-foreground">For a named recipient, pass the optional agent name and logo. The same copy feedback, preview, and manual clipboard recovery apply.</p>
-        <SetupPrompt prompt="Design guide example for Dot. No live pairing code." label="Copy setup prompt" title="Connect your Dot" agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
+        <SetupPrompt prompt="Design guide example for Dot. No live pairing code." label={__uiText("Copy setup prompt")} title={__uiText("Connect your Dot")} agent={{ name: "Dot", src: "/brands/adapters/openai-dot.svg" }} />
       </Section>
 
       <Section title="Connection Intent">
@@ -2463,7 +2450,7 @@ export function DesignGuide() {
           <InlineBanner
             tone="info"
             title="Built-in agent"
-            actions={<Button variant="outline" size="sm">Reset to defaults</Button>}
+            actions={<Button variant="outline" size="sm">{__uiText("Reset to defaults")}</Button>}
           >
             Ships with Paperclip and powers <strong>Briefs</strong>. It can be paused but not deleted.
           </InlineBanner>
@@ -2472,8 +2459,8 @@ export function DesignGuide() {
             title="Briefs is paused."
             actions={
               <>
-                <Button variant="ghost" size="sm">View agent</Button>
-                <Button size="sm">Resume agent</Button>
+                <Button variant="ghost" size="sm">{__uiText("View agent")}</Button>
+                <Button size="sm">{__uiText("Resume agent")}</Button>
               </>
             }
           >
@@ -2481,8 +2468,8 @@ export function DesignGuide() {
           </InlineBanner>
           <InlineBanner
             tone="danger"
-            title="Summary generation failed."
-            actions={<Button size="sm">Retry</Button>}
+            title={__uiText("Summary generation failed.")}
+            actions={<Button size="sm">{__uiText("Retry")}</Button>}
           >
             The linked issue reached a terminal state before a summary was written.
           </InlineBanner>
@@ -2507,7 +2494,7 @@ export function DesignGuide() {
         <SubSection title="Checking connection">
           <CloudAccessError temporary retrying onRetry={() => undefined} />
         </SubSection>
-        <SubSection title="Access check failed">
+        <SubSection title={__uiText("Access check failed")}>
           <CloudAccessError temporary={false} retrying={false} onRetry={() => undefined} />
         </SubSection>
       </Section>
@@ -2550,7 +2537,7 @@ export function DesignGuide() {
         <p className="text-sm text-muted-foreground">Images and videos use gallery tiles. The whole tile opens the task gallery; files and links keep compact, fully clickable rows. Task/Artifact Gallery in Storybook covers playable videos, mixed files, narrow panels, and unavailable previews.</p>
         <div className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           <MediaArtifactCard id="design-image" title="Launch artwork" contentPath="/announcement-preview.svg" contentType="image/svg+xml" originalFilename="launch.svg" detail="Image" />
-          <MediaArtifactCard id="design-video" title="Video preview unavailable" contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail="Video" />
+          <MediaArtifactCard id="design-video" title={__uiText("Video preview unavailable")} contentPath="" contentType="video/mp4" originalFilename="preview.mp4" detail="Video" />
         </div>
       </Section>
 

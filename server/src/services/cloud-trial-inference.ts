@@ -4,11 +4,8 @@ import type { AuthorizationActor } from "./authorization.js";
 import type { CloudInstanceEnv } from "./cloud-instance.js";
 import {
   CloudTrialExhaustedError,
-  CloudTrialWorkRequiresModelError,
   createCloudTrialKeyStore,
   isCloudTrialExhaustedError,
-  isCloudTrialGateError,
-  isCloudTrialWorkRequiresModelError,
 } from "./cloud-trial-key-store.js";
 import {
   migrateCloudTrialAgents,
@@ -19,30 +16,16 @@ import {
   type PreparedCloudTrialRuntime,
 } from "./cloud-trial-proxy.js";
 import {
-  assertCloudTrialInferenceEligible as assertCloudTrialInferenceEligibleWithKeyStore,
-  assertCompanyTrialLlmNotBlocked,
+  assertCloudTrialInferenceEligible,
   getCompanyCloudTrialStatus,
-  holdIssueForCloudTrialWorkGate,
-  isCloudTrialWorkGateExecutableStatus,
-  isCloudTrialWorkGateExemptOriginKind,
-  isCompanyOnTrialOnlyInference,
-  resolveEffectiveOnboardingConfig,
 } from "./cloud-trial-status.js";
 
 export {
   CloudTrialExhaustedError,
-  CloudTrialWorkRequiresModelError,
   isCloudTrialExhaustedError,
-  isCloudTrialWorkRequiresModelError,
-  isCloudTrialGateError,
-  isCloudTrialWorkGateExecutableStatus,
-  isCloudTrialWorkGateExemptOriginKind,
+  assertCloudTrialInferenceEligible,
   type PreparedCloudTrialRuntime,
 };
-
-export function assertCloudTrialInferenceEligible(db: Db, companyId: string): Promise<void> {
-  return getDefaultCloudTrialInferenceController().assertEligible(db, companyId);
-}
 
 export interface CloudTrialInferenceOptions {
   env?: CloudInstanceEnv;
@@ -57,24 +40,6 @@ export function createCloudTrialInferenceController(opts: CloudTrialInferenceOpt
   return {
     prepareCloudTrialRuntime: proxy.prepareCloudTrialRuntime,
     proxyOpenRouterRequest: proxy.proxyOpenRouterRequest,
-    resolveOnboardingConfig: (db: Db, options: { forceRefresh?: boolean } = {}) =>
-      resolveEffectiveOnboardingConfig(db, keyStore, options),
-    assertEligible: (db: Db, companyId: string) =>
-      assertCloudTrialInferenceEligibleWithKeyStore(db, companyId, keyStore),
-    isCompanyOnTrialOnlyInference: (db: Db, companyId: string) =>
-      isCompanyOnTrialOnlyInference(db, companyId),
-    holdIssueForWorkGate: (
-      db: Db,
-      companyId: string,
-      issue: {
-        id: string;
-        identifier: string | null;
-        title: string;
-        assigneeAgentId: string | null;
-      },
-    ) => holdIssueForCloudTrialWorkGate(db, companyId, issue, keyStore),
-    assertTrialLlmNotBlocked: (db: Db, companyId: string, agentId: string) =>
-      assertCompanyTrialLlmNotBlocked(db, companyId, agentId, keyStore),
     getCompanyStatus: (
       db: Db,
       companyId: string,

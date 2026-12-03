@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/lib/router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -287,9 +288,7 @@ export function SummarySlotCard({
               onClick={startGeneration}
               disabled={!selector || generateMutation.isPending || Boolean(isGenerating)}
             >
-              {generateMutation.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-              Refresh
-            </Button>
+              {generateMutation.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}{__uiText("Refresh")}{" "}</Button>
           ) : null}
         </div>
       </div>
@@ -344,7 +343,7 @@ export function SummarySlotCard({
               onClick={() => summarizerState.agent && resumeSummarizer.mutate(summarizerState.agent.id)}
               disabled={resumeSummarizer.isPending}
             >
-              {resumeSummarizer.isPending ? "Resuming..." : "Resume agent"}
+              {resumeSummarizer.isPending ? __uiText("Resuming...") : __uiText("Resume agent")}
             </Button>
           }
         >
@@ -353,8 +352,8 @@ export function SummarySlotCard({
       ) : null}
 
       {actionError ? (
-        <InlineBanner tone="warning" title="Summary request failed">
-          {actionError}
+        <InlineBanner tone="warning" title={__uiText("Summary request failed")}>
+          {__uiText(actionError)}
         </InlineBanner>
       ) : null}
 
@@ -371,7 +370,7 @@ export function SummarySlotCard({
       {slotReady && generationFailed ? (
         <InlineBanner
           tone="danger"
-          title="Summary generation failed"
+          title={__uiText("Summary generation failed")}
           actions={
             <Button
               type="button"
@@ -379,7 +378,7 @@ export function SummarySlotCard({
               onClick={startGeneration}
               disabled={!selector || generateMutation.isPending}
             >
-              {generateMutation.isPending ? "Retrying..." : "Retry"}
+              {generateMutation.isPending ? "Retrying..." : __uiText("Retry")}
             </Button>
           }
         >
@@ -456,8 +455,7 @@ export function SummarySlotCard({
           </MarkdownBody>
 
           <div className="flex flex-col gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <span title={formatDateTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}>
-              Updated {relativeTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}
+            <span title={formatDateTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}>{__uiText("Updated")}{" "}{relativeTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}
             </span>
 
             {revisions.length > 1 ? (

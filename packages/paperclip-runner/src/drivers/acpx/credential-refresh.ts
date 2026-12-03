@@ -8,12 +8,11 @@ export async function retainAcpxCredentialRefresh(input: {
   lease: AcpxProviderLifetimeLease;
   agentHomeDirectory: string;
   retainRefresh: () => boolean;
-  keepPreviousRefresh?: boolean;
   beforeClose?: () => Promise<void>;
 }): Promise<AcpxProviderLifetimeLease> {
   const { lease } = input;
   const refresh = join(input.agentHomeDirectory, "auth-refresh.json");
-  if (!input.keepPreviousRefresh) await rm(refresh, { force: true }).catch(async (error) => { await lease.close(); throw error; });
+  await rm(refresh, { force: true }).catch(async (error) => { await lease.close(); throw error; });
   let prepared = false;
   let closed = false;
   let closing: Promise<void> | null = null;

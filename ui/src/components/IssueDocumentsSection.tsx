@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
@@ -655,9 +656,9 @@ function AccountIssueDocumentsSection({
 
     if (!normalizedKey || !normalizedBody) {
       if (currentDraft.isNew) {
-        setError("Document key and body are required");
+        setError(__uiText("Document key and body are required"));
       } else if (!normalizedBody) {
-        setError("Document body cannot be empty");
+        setError(__uiText("Document body cannot be empty"));
       }
       if (options?.trackAutosave) {
         resetAutosaveState();
@@ -666,7 +667,7 @@ function AccountIssueDocumentsSection({
     }
 
     if (!DOCUMENT_KEY_PATTERN.test(normalizedKey)) {
-      setError("Document key must start with a letter or number and use only lowercase letters, numbers, -, or _.");
+      setError(__uiText("Document key must start with a letter or number and use only lowercase letters, numbers, -, or _."));
       if (options?.trackAutosave) {
         resetAutosaveState();
       }
@@ -982,7 +983,7 @@ function AccountIssueDocumentsSection({
     if (!getDocumentRevisions(doc.key).some((revision) => revision.id === documentHashTarget.revisionId)
       && doc.latestRevisionId !== documentHashTarget.revisionId) {
       if (!isFetchingDocumentRevisions && activeDocumentRevisions !== undefined) {
-        setError("The reviewed revision is unavailable.");
+        setError(__uiText("The reviewed revision is unavailable."));
       }
       return;
     }
@@ -1124,25 +1125,25 @@ function AccountIssueDocumentsSection({
           {extraActions}
           <Button variant="outline" size="sm" onClick={beginNewDocument} className="shrink-0">
             <Plus className="mr-1.5 h-3.5 w-3.5" />
-            <span className="hidden sm:inline">New document</span>
-            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">{__uiText("New document")}</span>
+            <span className="sm:hidden">{__uiText("New")}</span>
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <h3 className="w-full text-sm font-medium text-muted-foreground shrink-0 sm:w-auto">Documents</h3>
+          <h3 className="w-full text-sm font-medium text-muted-foreground shrink-0 sm:w-auto">{__uiText("Documents")}</h3>
           <div className="flex flex-wrap items-center gap-2 min-w-0 sm:ml-auto">
             {extraActions}
             <Button variant="outline" size="sm" onClick={beginNewDocument} className="shrink-0">
               <Plus className="mr-1.5 h-3.5 w-3.5" />
-              <span className="hidden sm:inline">New document</span>
-              <span className="sm:hidden">New</span>
+              <span className="hidden sm:inline">{__uiText("New document")}</span>
+              <span className="sm:hidden">{__uiText("New")}</span>
             </Button>
           </div>
         </div>
       )}
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-destructive">{__uiText(error)}</p>}
 
       {draft?.isNew && (
         <div
@@ -1159,7 +1160,7 @@ function AccountIssueDocumentsSection({
             placeholder="Document key"
           />
           {newDocumentKeyError && (
-            <p className="text-xs text-destructive">{newDocumentKeyError}</p>
+            <p className="text-xs text-destructive">{__uiText(newDocumentKeyError)}</p>
           )}
           {!isPlanKey(draft.key) && (
             <Input
@@ -1185,15 +1186,13 @@ function AccountIssueDocumentsSection({
           />
           <div className="flex items-center justify-end gap-2">
             <Button variant="outline" size="sm" onClick={cancelDraft}>
-              <X className="mr-1.5 h-3.5 w-3.5" />
-              Cancel
-            </Button>
+              <X className="mr-1.5 h-3.5 w-3.5" />{__uiText("Cancel")}{" "}</Button>
             <Button
               size="sm"
               onClick={() => void commitDraft(draft, { clearAfterSave: false, trackAutosave: false })}
               disabled={upsertDocument.isPending}
             >
-              {upsertDocument.isPending ? "Saving..." : "Create document"}
+              {upsertDocument.isPending ? __uiText("Saving...") : "Create document"}
             </Button>
           </div>
         </div>
@@ -1321,7 +1320,7 @@ function AccountIssueDocumentsSection({
                         "text-muted-foreground transition-colors",
                         copiedDocumentKey === doc.key && "text-foreground",
                       )}
-                      title={copiedDocumentKey === doc.key ? "Copied" : "Copy document"}
+                      title={copiedDocumentKey === doc.key ? __uiText("Copied") : "Copy document"}
                       onClick={() => void copyDocumentBody(doc.key, displayedBody)}
                     >
                       {copiedDocumentKey === doc.key ? (
@@ -1344,9 +1343,7 @@ function AccountIssueDocumentsSection({
                       <DropdownMenuContent align="end">
                         {!isHistoricalPreview && !isLocked ? (
                           <DropdownMenuItem onClick={() => beginEdit(doc.key)}>
-                            <FilePenLine className="h-3.5 w-3.5" />
-                            Edit document
-                          </DropdownMenuItem>
+                            <FilePenLine className="h-3.5 w-3.5" />{__uiText("Edit document")}{" "}</DropdownMenuItem>
                         ) : null}
                         {!isHistoricalPreview && !isLocked ? <DropdownMenuSeparator /> : null}
                         <DropdownMenuItem
@@ -1367,9 +1364,7 @@ function AccountIssueDocumentsSection({
                             variant="destructive"
                             onClick={() => setConfirmDeleteKey(doc.key)}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete document
-                          </DropdownMenuItem>
+                            <Trash2 className="h-3.5 w-3.5" />{__uiText("Delete document")}{" "}</DropdownMenuItem>
                         ) : null}
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -1441,7 +1436,7 @@ function AccountIssueDocumentsSection({
                     <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-3">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="space-y-1">
-                          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">Out of date</p>
+                          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{__uiText("Out of date")}</p>
                           <p className="text-xs text-muted-foreground">
                             This document changed while you were editing. Your local draft is preserved and autosave is paused.
                           </p>
@@ -1479,7 +1474,7 @@ function AccountIssueDocumentsSection({
                             onClick={() => void overwriteDocumentFromDraft(doc.key)}
                             disabled={upsertDocument.isPending}
                           >
-                            {upsertDocument.isPending ? "Saving..." : "Overwrite remote"}
+                            {upsertDocument.isPending ? __uiText("Saving...") : "Overwrite remote"}
                           </Button>
                         </div>
                       </div>
@@ -1582,7 +1577,7 @@ function AccountIssueDocumentsSection({
                         ? "Viewing historical revision"
                         : activeDraft
                           ? activeConflict
-                          ? "Out of date"
+                          ? __uiText("Out of date")
                           : autosaveDocumentKey === doc.key
                             ? autosave.label ?? ""
                             : ""
@@ -1614,16 +1609,14 @@ function AccountIssueDocumentsSection({
                       size="sm"
                       onClick={() => setConfirmDeleteKey(null)}
                       disabled={deleteDocument.isPending}
-                    >
-                      Cancel
-                    </Button>
+                    >{__uiText("Cancel")}{" "}</Button>
                     <Button
                       variant="destructive"
                       size="sm"
                       onClick={() => deleteDocument.mutate(doc.key)}
                       disabled={deleteDocument.isPending}
                     >
-                      {deleteDocument.isPending ? "Deleting..." : "Delete"}
+                      {deleteDocument.isPending ? __uiText("Deleting...") : __uiText("Delete")}
                     </Button>
                   </div>
                 </div>

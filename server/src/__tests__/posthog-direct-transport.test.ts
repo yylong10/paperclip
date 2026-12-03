@@ -10,7 +10,6 @@ const config: CloudPostHogConfig = {
   directEnabled: true,
   browserEnabled: false,
   replayEnabled: false,
-  replayWorkContentEnabled: false,
   cloudTrialInferenceEnabled: false,
 };
 
@@ -58,7 +57,8 @@ describe("PostHog direct transport", () => {
     });
 
     expect(result).toEqual({ kind: "ok" });
-    expect(fake.captured).toEqual(["$groupidentify", "cloud.workspace_started", "routine.created"]);
+    expect(fake.groups).toEqual(["stack-123"]);
+    expect(fake.captured).toEqual(["cloud.workspace_started", "routine.created"]);
 
     // Sent once only.
     await transport.send({

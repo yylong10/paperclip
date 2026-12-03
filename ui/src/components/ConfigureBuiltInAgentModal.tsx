@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { describeError } from "@/api/errors";
 import { useMemo, useState } from "react";
 import { agentHarnessType } from "@paperclipai/shared";
@@ -167,11 +168,11 @@ export function ConfigureBuiltInAgentModal({
         <div className="space-y-4">
           <InlineBanner tone="info" compact>
             Creates <strong>{definition.displayName}</strong> in your roster, badged{" "}
-            <strong>Built-in</strong>. Organizations that require hire approval will queue this for the
+            <strong>{__uiText("Built-in")}</strong>. Organizations that require hire approval will queue this for the
             board.
           </InlineBanner>
 
-          <Field label="Harness">
+          <Field label={__uiText("Harness")}>
             <AdapterTypeDropdown
               value={adapterType}
               onChange={(next) => {
@@ -200,7 +201,7 @@ export function ConfigureBuiltInAgentModal({
 
           {modelError && (
             <p className="text-sm text-destructive" role="alert">
-              {modelError}
+              {__uiText(modelError)}
             </p>
           )}
 
@@ -230,7 +231,7 @@ export function ConfigureBuiltInAgentModal({
 
           {error && (
             <p className="text-sm text-destructive" role="alert">
-              {error}
+              {__uiText(error)}
             </p>
           )}
         </div>
@@ -240,9 +241,7 @@ export function ConfigureBuiltInAgentModal({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={provision.isPending}
-          >
-            Not now
-          </Button>
+          >{__uiText("Not now")}{" "}</Button>
           <Button
             onClick={() => {
               setError(null);

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Zap } from "lucide-react";
@@ -232,13 +233,9 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
                 onChange={(event) => setReason(event.target.value)}
               />
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(false)}>
-                  Back
-                </Button>
+                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(false)}>{__uiText("Back")}{" "}</Button>
                 <Button type="submit" size="sm" variant="outline" disabled={busy}>
-                  {decline.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-                  Send
-                </Button>
+                  {decline.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}{__uiText("Send")}{" "}</Button>
               </div>
             </form>
           ) : (

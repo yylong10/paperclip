@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type {
   Agent,
@@ -160,9 +161,7 @@ export function ResponsibilityHeaderActions({
     <div className="flex shrink-0 items-center gap-2" data-responsibility-header-actions="">
       {isActive ? (
         <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
-          <SquarePen aria-hidden="true" />
-          New task for an agent
-        </Button>
+          <SquarePen aria-hidden="true" />{__uiText("New task for an agent")}{" "}</Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -370,7 +369,7 @@ export function SkillCards({
   return (
     <CardsSection
       kind="skill"
-      title="Skills"
+      title={__uiText("Skills")}
       count={skills.length}
       empty="No skills yet. They come from the agents doing the work."
       more={moreOf(skills.length - shown.length, "skill", "skills")}
@@ -394,7 +393,7 @@ export function ArtifactCards({
   return (
     <CardsSection
       kind="artifact"
-      title="Artifacts"
+      title={__uiText("Artifacts")}
       count={total}
       empty="Nothing produced yet."
       more={moreOf(Math.max(0, total - shown.length), "artifact", "artifacts", total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT)}

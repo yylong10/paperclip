@@ -79,3 +79,11 @@ export function createPluginStreamBus(): PluginStreamBus {
     },
   };
 }
+
+/** Connect worker notifications to the same bus consumed by authenticated SSE. */
+export function createPluginStreamForwarder(bus:PluginStreamBus,pluginId:string){return(method:string,params:Record<string,unknown>)=>{
+ const {channel,companyId}=params;if(typeof channel!=='string'||!channel||channel.length>200||typeof companyId!=='string'||!companyId)return;
+ if(method==='streams.emit')bus.publish(pluginId,channel,companyId,params.event,'message');
+ else if(method==='streams.open')bus.publish(pluginId,channel,companyId,null,'open');
+ else if(method==='streams.close')bus.publish(pluginId,channel,companyId,null,'close');
+};}

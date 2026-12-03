@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ArrowRight, ArrowUpRight, Hand, Mail, UserRound, X } from "lucide-react";
 import {
   type AttentionItem,
@@ -159,7 +160,7 @@ export function AttentionAudienceLine({
           }}
         >
           <Hand className="h-3 w-3" />
-          {claiming ? "Claiming…" : "Claim"}
+          {claiming ? __uiText("Claiming…") : "Claim"}
         </Button>
       ) : null}
     </div>
@@ -210,9 +211,7 @@ export function AttentionReceiptList({
               </p>
             </div>
             {href && onOpen ? (
-              <Button type="button" variant="ghost" size="xs" onClick={() => onOpen(href)}>
-                Open
-                <ArrowUpRight className="h-3 w-3" />
+              <Button type="button" variant="ghost" size="xs" onClick={() => onOpen(href)}>{__uiText("Open")}{" "}<ArrowUpRight className="h-3 w-3" />
               </Button>
             ) : null}
             <Button

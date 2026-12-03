@@ -43,40 +43,22 @@ function providerPackDistribution(pack: string, key: string): string | undefined
   return realDirectoryExists(directory, "Antigravity provider pack runtime must be a real directory") ? directory : undefined;
 }
 
-export function antigravityNativeDistributionSpec(
-  platform: NodeJS.Platform = process.platform,
-  architecture: string = process.arch,
-  extraArguments: readonly string[] = [],
-  options: { home?: string; environment?: NodeJS.ProcessEnv } = {},
-): NativeAcpxDistributionInput {
+export function antigravityNativeDistributionSpec(platform: NodeJS.Platform = process.platform, architecture: string = process.arch): NativeAcpxDistributionInput {
   const key = `${platform}-${architecture}`;
   if (!Object.hasOwn(ANTIGRAVITY_DISTRIBUTION_PINS, key)) throw new Error(`Antigravity has no admitted complete runtime closure for ${key}`);
-  if (!Array.isArray(extraArguments) || extraArguments.length > 64 || extraArguments.some(arg => typeof arg !== "string" || arg.length > 16_384 || arg.includes("\0"))) {
-    throw new Error("Antigravity launch arguments are invalid");
-  }
   const pin = ANTIGRAVITY_DISTRIBUTION_PINS[key as keyof typeof ANTIGRAVITY_DISTRIBUTION_PINS];
   const packaged = join(resolveRunnerProviderAssetsRoot(import.meta.url, "antigravity"), key);
   let distributionRoot = packaged;
   if (!realDirectoryExists(packaged, "Antigravity packaged runtime must be a real directory")) {
-    const pack = antigravityProviderPackRoot(options.environment);
+    const pack = antigravityProviderPackRoot();
     distributionRoot = (pack === undefined ? undefined : providerPackDistribution(pack, key))
-      ?? antigravityRuntimeCachePath(pin.closureSha256, platform, architecture, options.home);
+      ?? antigravityRuntimeCachePath(pin.closureSha256, platform, architecture);
   }
-  return {
-    distributionRoot,
-    manifestPath: join(distributionRoot, ".paperclip-antigravity-closure.json"),
-    expectedClosureSha256: pin.closureSha256,
-    executable: pin.executable,
-    fixedArguments: [...pin.args, ...extraArguments],
-    storeFamily: "antigravity",
-  };
+  return { distributionRoot, manifestPath: join(distributionRoot, ".paperclip-antigravity-closure.json"), expectedClosureSha256: pin.closureSha256,
+    executable: pin.executable, fixedArguments: [...pin.args], storeFamily: "antigravity" };
 }
 
-export async function verifyAntigravityInstallation(
-  profile: QualifiedAcpxProfile,
-  candidateAdmission?: AcpxCandidateStartupAdmission,
-  extraArguments: readonly string[] = [],
-): Promise<VerifiedAcpxInstallation> {
+export async function verifyAntigravityInstallation(profile: QualifiedAcpxProfile, candidateAdmission?: AcpxCandidateStartupAdmission): Promise<VerifiedAcpxInstallation> {
   assertAcpxExecutionAdmission(profile, candidateAdmission);
   const trusted = QUALIFIED_ACPX_PROFILES.antigravity;
   const modelFields = new Set(["qualificationModel", "reportedModelId"]);
@@ -85,5 +67,5 @@ export async function verifyAntigravityInstallation(
     || !profile.qualificationModel?.trim() || profile.reportedModelId !== profile.qualificationModel) {
     throw new Error("Antigravity installation requires its exact pinned profile and an explicit model");
   }
-  return { ...await verifyNativeAcpxInstallation(antigravityNativeDistributionSpec(process.platform, process.arch, extraArguments)), commandDigest: trusted.commandDigest };
+  return { ...await verifyNativeAcpxInstallation(antigravityNativeDistributionSpec()), commandDigest: trusted.commandDigest };
 }

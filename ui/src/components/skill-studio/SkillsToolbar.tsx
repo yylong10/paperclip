@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import type { ReactNode } from "react";
 import { ChevronDown, Compass, FolderSearch, Globe, Pencil, Plus, RefreshCw } from "lucide-react";
@@ -46,7 +47,7 @@ export interface SkillsToolbarProps {
 /** Shared shipped Skills controls. Canonical proposal: Components / Toolbars / Skills. */
 export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search, onSearchChange, sort, onSortChange, availableSources, sourceBadgeFilter, setSourceBadgeFilter, onScan, scanPending, onCreate, onBrowseDiscover, onImport, onImportFromProject, folderControl, onCreateFolder, selectMode, onToggleSelectMode, navigation }: SkillsToolbarProps) {
   return (
-    <div data-canonical-toolbar="skills" role="toolbar" aria-label="Skills controls" className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
+    <div data-canonical-toolbar="skills" role="toolbar" aria-label={__uiText("Skills controls")} className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
       <div className="w-full">
         <h1 className="text-lg font-semibold text-foreground">{viewTitle}</h1>
         <p className="text-xs text-muted-foreground">{viewDescription}</p>
@@ -55,8 +56,8 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm">
-            <span className="text-muted-foreground">Sort</span>
-            <span>{DISCOVERY_SORT_LABELS[sort]}</span>
+            <span className="text-muted-foreground">{__uiText("Sort")}</span>
+            <span>{__uiText(DISCOVERY_SORT_LABELS[sort])}</span>
             <ChevronDown className="ml-1 h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
@@ -64,7 +65,7 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
           <DropdownMenuRadioGroup value={sort} onValueChange={(value) => onSortChange(value as DiscoverySort)}>
             {DISCOVERY_SORTS.map((option) => (
               <DropdownMenuRadioItem key={option} value={option}>
-                {DISCOVERY_SORT_LABELS[option]}
+                {__uiText(DISCOVERY_SORT_LABELS[option])}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -74,18 +75,18 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
-              <span className="text-muted-foreground">Source</span>
+              <span className="text-muted-foreground">{__uiText("Source")}</span>
               <span>
                 {sourceBadgeFilter === "all"
-                  ? "All"
-                  : availableSources.find((source) => source.value === sourceBadgeFilter)?.label ?? "All"}
+                  ? __uiText("All")
+                  : availableSources.find((source) => source.value === sourceBadgeFilter)?.label ?? __uiText("All")}
               </span>
               <ChevronDown className="ml-1 h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuRadioGroup value={sourceBadgeFilter} onValueChange={setSourceBadgeFilter}>
-              <DropdownMenuRadioItem value="all">All sources</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="all">{__uiText("All sources")}</DropdownMenuRadioItem>
               {availableSources.map((source) => (
                 <DropdownMenuRadioItem key={source.value} value={source.value}>
                   {source.label}
@@ -100,29 +101,25 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
         size="icon-sm"
         onClick={() => onScan()}
         disabled={scanPending}
-        aria-label="Scan project workspaces for skills"
-        title="Scan project workspaces for skills"
+        aria-label={__uiText("Scan project workspaces for skills")}
+        title={__uiText("Scan project workspaces for skills")}
       >
         <RefreshCw className={cn("h-4 w-4", scanPending && "animate-spin")} />
       </Button>
       {folderControl}
       {onCreateFolder ? (
         <Button variant="outline" size="sm" onClick={onCreateFolder}>
-          <Plus className="mr-1 h-3.5 w-3.5" />
-          New folder
-        </Button>
+          <Plus className="mr-1 h-3.5 w-3.5" />{__uiText("New folder")}{" "}</Button>
       ) : null}
       {onToggleSelectMode ? (
         <Button variant="outline" size="sm" aria-pressed={selectMode} onClick={onToggleSelectMode}>
-          {selectMode ? "Done" : "Select"}
+          {selectMode ? __uiText("Done") : __uiText("Select")}
         </Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="default" data-toolbar-primary>
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            New
-            <ChevronDown className="ml-1 h-3.5 w-3.5" />
+            <Plus className="mr-1 h-3.5 w-3.5" />{__uiText("New")}{" "}<ChevronDown className="ml-1 h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -131,10 +128,8 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
             Create new skill
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onBrowseDiscover}>
-            <Compass className="mr-2 h-4 w-4" />
-            Discover skills
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/skills/sources/new"><GithubIcon className="mr-2 h-4 w-4" />Import from GitHub</Link></DropdownMenuItem>
+            <Compass className="mr-2 h-4 w-4" />{__uiText("Discover skills")}</DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/skills/sources/new"><GithubIcon className="mr-2 h-4 w-4" />{__uiText("Import from GitHub")}</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link to="/skills/sources">Manage sources</Link></DropdownMenuItem>
           <DropdownMenuItem onSelect={onImport}>
             <Globe className="mr-2 h-4 w-4" />

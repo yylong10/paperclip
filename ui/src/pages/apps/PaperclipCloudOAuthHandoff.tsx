@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useState } from "react";
 import { Link2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,18 +36,18 @@ export function ManagedOAuthHandoffState({
         </span>
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight">
-            {failed ? "Sign-in couldn’t continue" : "Preparing secure sign-in"}
+            {failed ? __uiText("Sign-in couldn’t continue") : "Preparing secure sign-in"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {failed
-              ? error ?? "Paperclip couldn’t prepare the provider sign-in. Try again."
+              ? error ?? __uiText("Paperclip couldn’t prepare the provider sign-in. Try again.")
               : phase === "reauthenticating"
                 ? "Your Paperclip sign-in is being refreshed."
                 : "Paperclip is opening the provider securely."}
           </p>
           {failed ? (
             <div className="mt-6 flex items-center gap-2">
-              <Button type="button" onClick={onRetry}>Try again</Button>
+              <Button type="button" onClick={onRetry}>{__uiText("Try again")}</Button>
               <Button type="button" variant="ghost" onClick={onCancel}>Return to Paperclip</Button>
             </div>
           ) : null}
@@ -74,7 +75,7 @@ export function PaperclipCloudOAuthHandoffPage() {
       const target = await prepareOAuthNavigation({ authorizationUrl: "", handoff });
       if (target.kind === "reauthentication") {
         setPhase("error");
-        setError("Paperclip couldn’t refresh this sign-in. Try again to continue.");
+        setError(__uiText("Paperclip couldn’t refresh this sign-in. Try again to continue."));
         return;
       }
       clearPendingCloudHandoff();

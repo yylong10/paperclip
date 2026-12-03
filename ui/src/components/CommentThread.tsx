@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentIdentity } from "./AgentIdentity";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -21,12 +22,6 @@ import { MarkdownBody, type MarkdownExternalReferenceMap } from "./MarkdownBody"
 import { MarkdownEditor, type MarkdownEditorRef, type MentionOption } from "./MarkdownEditor";
 import { OutputFeedbackButtons } from "./OutputFeedbackButtons";
 import { ApprovalCard } from "./ApprovalCard";
-import {
-  ActorProfileIdentity,
-  CommentKvLabelsBar,
-  resolveActorProfileAttribution,
-} from "./CommentStructuredMeta";
-import { StandaloneSchemaBlockList } from "./SchemaBlockCard";
 import { formatAssigneeUserLabel } from "../lib/assignees";
 import { formatTimelineWorkspaceLabel, type IssueTimelineAssignee, type IssueTimelineEvent } from "../lib/issue-timeline-events";
 import { timeAgo } from "../lib/timeAgo";
@@ -101,7 +96,6 @@ interface CommentThreadProps {
   onAdd: (body: string, reopen?: boolean, reassignment?: CommentReassignment) => Promise<void>;
   issueStatus?: string;
   agentMap?: Map<string, Agent>;
-  userLabelMap?: ReadonlyMap<string, string> | null;
   currentUserId?: string | null;
   imageUploadHandler?: (file: File) => Promise<string>;
   /** Callback to attach an image file to the parent issue (not inline in a comment). */
@@ -306,8 +300,6 @@ function CopyMarkdownButton({ text }: { text: string }) {
 function CommentCard({
   comment,
   agentMap,
-  userLabelMap,
-  currentUserId,
   companyId,
   projectId,
   feedbackVote = null,
@@ -321,8 +313,6 @@ function CommentCard({
 }: {
   comment: CommentWithRunMeta;
   agentMap?: Map<string, Agent>;
-  userLabelMap?: ReadonlyMap<string, string> | null;
-  currentUserId?: string | null;
   companyId?: string | null;
   projectId?: string | null;
   feedbackVote?: FeedbackVoteValue | null;
@@ -342,16 +332,6 @@ function CommentCard({
   const isQueued = queued || comment.queueState === "queued" || comment.clientStatus === "queued";
   const isDeleted = Boolean(comment.deletedAt);
   const followUpRequested = comment.followUpRequested === true;
-  const profileAttribution = !comment.authorAgentId
-    ? resolveActorProfileAttribution({
-        actorProfile: comment.actorProfile,
-        authorUserId: comment.authorUserId,
-        userLabelMap,
-      })
-    : null;
-  const humanLabel = !comment.authorAgentId && !profileAttribution
-    ? formatAssigneeUserLabel(comment.authorUserId, currentUserId, userLabelMap) ?? "You"
-    : "You";
 
   return (
     <div
@@ -373,21 +353,15 @@ function CommentCard({
               size="sm"
             />
           </Link>
-        ) : profileAttribution ? (
-          <ActorProfileIdentity attribution={profileAttribution} />
         ) : (
-          <Identity name={humanLabel} size="sm" />
+          <Identity name="You" size="sm" />
         )}
         <span className="flex items-center gap-1.5">
           {isQueued ? (
-            <Badge variant="outline" className="border-amber-400/60 bg-amber-100/70 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/20 dark:text-amber-200">
-              Queued
-            </Badge>
+            <Badge variant="outline" className="border-amber-400/60 bg-amber-100/70 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/20 dark:text-amber-200">{__uiText("Queued")}{" "}</Badge>
           ) : null}
           {followUpRequested ? (
-            <Badge variant="outline" className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)">
-              Follow-up
-            </Badge>
+            <Badge variant="outline" className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)">{__uiText("Follow-up")}{" "}</Badge>
           ) : null}
           {companyId && !isPending && !isDeleted ? (
             <PluginSlotOutlet
@@ -419,13 +393,9 @@ function CommentCard({
         </span>
       </div>
       {isDeleted ? (
-        <div className="text-sm italic text-muted-foreground">Comment deleted</div>
+        <div className="text-sm italic text-muted-foreground">{__uiText("Comment deleted")}</div>
       ) : (
-        <>
-          <MarkdownBody className="text-sm" softBreaks externalReferences={externalReferences}>{comment.body}</MarkdownBody>
-          <StandaloneSchemaBlockList markdown={comment.body} schemaBlocks={comment.schemaBlocks} />
-          <CommentKvLabelsBar kvLabels={comment.kvLabels} />
-        </>
+        <MarkdownBody className="text-sm" softBreaks externalReferences={externalReferences}>{comment.body}</MarkdownBody>
       )}
       {companyId && !isPending && !isDeleted ? (
         <div className="mt-2 space-y-2">
@@ -526,9 +496,7 @@ function TimelineEventCard({
 
         {event.statusChange ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-              Status
-            </span>
+            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{__uiText("Status")}{" "}</span>
             <span className="text-muted-foreground">
               {humanizeValue(event.statusChange.from)}
             </span>
@@ -541,9 +509,7 @@ function TimelineEventCard({
 
         {event.assigneeChange ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-              Assignee
-            </span>
+            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{__uiText("Assignee")}{" "}</span>
             <span className="text-muted-foreground">
               {formatTimelineAssigneeLabel(event.assigneeChange.from, agentMap, currentUserId)}
             </span>
@@ -556,9 +522,7 @@ function TimelineEventCard({
 
         {event.workspaceChange ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-              Workspace
-            </span>
+            <span className="w-14 text-(length:--text-nano) font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{__uiText("Workspace")}{" "}</span>
             <span className="text-muted-foreground">
               {formatTimelineWorkspaceLabel(event.workspaceChange.from)}
             </span>
@@ -576,7 +540,6 @@ function TimelineEventCard({
 const TimelineList = memo(function TimelineList({
   timeline,
   agentMap,
-  userLabelMap,
   currentUserId,
   companyId,
   projectId,
@@ -593,7 +556,6 @@ const TimelineList = memo(function TimelineList({
 }: {
   timeline: TimelineItem[];
   agentMap?: Map<string, Agent>;
-  userLabelMap?: ReadonlyMap<string, string> | null;
   currentUserId?: string | null;
   companyId?: string | null;
   projectId?: string | null;
@@ -684,8 +646,7 @@ const TimelineList = memo(function TimelineList({
               {run.environment || run.environmentLease ? (
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-(length:--text-micro) text-muted-foreground">
                   {run.environment ? (
-                    <span>
-                      Environment <span className="text-foreground">{run.environment.name}</span>
+                    <span>{__uiText("Environment")}{" "}<span className="text-foreground">{run.environment.name}</span>
                       {/* The raw "sandbox" driver key stays off run details — the
                           environment's name and the Provider entry below already
                           identify it; other drivers (ssh, local) remain useful. */}
@@ -695,8 +656,7 @@ const TimelineList = memo(function TimelineList({
                     </span>
                   ) : null}
                   {run.environmentLease?.provider ? (
-                    <span>
-                      Provider <span className="text-foreground">{run.environmentLease.provider}</span>
+                    <span>{__uiText("Provider")}{" "}<span className="text-foreground">{run.environmentLease.provider}</span>
                     </span>
                   ) : null}
                   {run.environmentLease ? (
@@ -730,8 +690,6 @@ const TimelineList = memo(function TimelineList({
             key={comment.id}
             comment={comment}
             agentMap={agentMap}
-            userLabelMap={userLabelMap}
-            currentUserId={currentUserId}
             companyId={companyId}
             projectId={projectId}
             feedbackVote={feedbackVoteByTargetId?.get(comment.id) ?? null}
@@ -766,7 +724,6 @@ export function CommentThread({
   onAdd,
   issueStatus,
   agentMap,
-  userLabelMap,
   currentUserId,
   imageUploadHandler,
   onAttachImage,
@@ -1000,7 +957,6 @@ export function CommentThread({
       <TimelineList
         timeline={timeline}
         agentMap={agentMap}
-        userLabelMap={userLabelMap}
         currentUserId={currentUserId}
         companyId={companyId}
         projectId={projectId}
@@ -1032,7 +988,7 @@ export function CommentThread({
                 disabled={interruptingQueuedRunId === queuedComments[0].queueTargetRunId}
                 onClick={() => void onInterruptQueued(queuedComments[0]!.queueTargetRunId!)}
               >
-                {interruptingQueuedRunId === queuedComments[0].queueTargetRunId ? "Interrupting..." : "Interrupt"}
+                {interruptingQueuedRunId === queuedComments[0].queueTargetRunId ? "Interrupting..." : __uiText("Interrupt")}
               </Button>
             ) : null}
           </div>
@@ -1042,8 +998,6 @@ export function CommentThread({
                 key={comment.id}
                 comment={comment}
                 agentMap={agentMap}
-                userLabelMap={userLabelMap}
-                currentUserId={currentUserId}
                 companyId={companyId}
                 projectId={projectId}
                 highlightCommentId={highlightCommentId}
@@ -1097,14 +1051,14 @@ export function CommentThread({
               <InlineEntitySelector
                 value={reassignTarget}
                 options={reassignOptions}
-                placeholder="Responsible"
+                placeholder={__uiText("Responsible")}
                 noneLabel="No responsible"
                 searchPlaceholder="Search responsible..."
                 emptyMessage="No responsible found."
                 onChange={selectAssignee}
                 className="text-xs h-8"
                 renderTriggerValue={(option) => {
-                  if (!option) return <span className="text-muted-foreground">Responsible</span>;
+                  if (!option) return <span className="text-muted-foreground">{__uiText("Responsible")}</span>;
                   const agentId = option.id.startsWith("agent:") ? option.id.slice("agent:".length) : null;
                   const agent = agentId ? agentMap?.get(agentId) : null;
                   return (
@@ -1132,7 +1086,7 @@ export function CommentThread({
               />
             )}
             <Button size="sm" disabled={!canSubmit} onClick={handleSubmit}>
-              {submitting ? "Posting..." : "Comment"}
+              {submitting ? "Posting..." : __uiText("Comment")}
             </Button>
           </div>
         </div>

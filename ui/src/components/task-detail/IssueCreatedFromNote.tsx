@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { IssueCreationSource } from "@paperclipai/shared";
 import { GitBranch } from "lucide-react";
 import {
@@ -39,7 +40,7 @@ export function IssueCreatedFromNote({ createdFrom, issueLinkState, className }:
       >
         {issue.identifier ? `${issue.identifier} ${issue.title}` : issue.title}
       </Link>
-      {agent && <span className="shrink-0">by {agent.name}</span>}
+      {agent && <span className="shrink-0">{__uiText("by")}{agent.name}</span>}
     </p>
   );
 }

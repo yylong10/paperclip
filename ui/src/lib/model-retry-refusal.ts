@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ToastInput } from "../context/ToastContext";
 import { agentUrl } from "./utils";
 
@@ -16,7 +17,7 @@ export function modelStillUnavailableToast(
   const body = error instanceof Error && error.message ? error.message : "The selected model is still unavailable.";
   const agentSetting = details.setting !== "task_model_override";
   return {
-    title: "Model still unavailable",
+    title: __uiText("Model still unavailable"),
     body,
     tone: "error",
     ttlMs: 15_000,

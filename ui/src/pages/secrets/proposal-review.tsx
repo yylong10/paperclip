@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -78,7 +79,7 @@ export function FingerprintChip({
       onClick={() => {
         copyTextToClipboard(full)
           .then(() => pushToast({ title: "Fingerprint copied", tone: "success" }))
-          .catch(() => pushToast({ title: "Couldn’t copy fingerprint", tone: "error" }));
+          .catch(() => pushToast({ title: __uiText("Couldn’t copy fingerprint"), tone: "error" }));
       }}
       title={`Copy full digest — ${full}`}
       className={cn(
@@ -470,7 +471,7 @@ function ApproveDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                {isSecret ? "Approve and save secret" : "Approve access"}
+                {isSecret ? "Approve and save secret" : __uiText("Approve access")}
               </DialogTitle>
               <DialogDescription>
                 {isSecret
@@ -502,7 +503,7 @@ function ApproveDialog({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="approve-name">Name</Label>
+                    <Label htmlFor="approve-name">{__uiText("Name")}</Label>
                     <Input
                       id="approve-name"
                       value={draft.leaf}
@@ -524,18 +525,18 @@ function ApproveDialog({
                 </p>
 
                 <div className="space-y-1">
-                  <Label htmlFor="approve-description">Description</Label>
+                  <Label htmlFor="approve-description">{__uiText("Description")}</Label>
                   <Input
                     id="approve-description"
                     value={draft.description}
                     onChange={(event) => onChange({ ...draft, description: event.target.value })}
-                    placeholder="Optional"
+                    placeholder={__uiText("Optional")}
                   />
                 </div>
 
                 {localConfigs.length > 0 ? (
                   <div className="space-y-1">
-                    <Label htmlFor="approve-provider-config">Stored in</Label>
+                    <Label htmlFor="approve-provider-config">{__uiText("Stored in")}</Label>
                     <select
                       id="approve-provider-config"
                       value={draft.providerConfigId}
@@ -567,22 +568,20 @@ function ApproveDialog({
 
             {error ? (
               <p className="text-xs text-destructive" role="alert">
-                {error}
+                {__uiText(error)}
               </p>
             ) : null}
 
             <DialogFooter>
-              <Button variant="ghost" onClick={onCancel} disabled={pending}>
-                Cancel
-              </Button>
+              <Button variant="ghost" onClick={onCancel} disabled={pending}>{__uiText("Cancel")}{" "}</Button>
               <Button onClick={onConfirm} disabled={pending || !canConfirm}>
                 {pending
-                  ? "Approving…"
+                  ? __uiText("Approving…")
                   : isSecret
                     ? "Approve and save secret"
                     : draft.cascade
                       ? "Approve access and save secret"
-                      : "Approve access"}
+                      : __uiText("Approve access")}
               </Button>
             </DialogFooter>
           </>
@@ -606,7 +605,7 @@ function BindingApproveBody({
     <div className="space-y-3 text-sm">
       <div className="space-y-2 rounded-md border border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Agent</span>
+          <span className="text-xs text-muted-foreground">{__uiText("Agent")}</span>
           {proposal.target ? (
             <AgentRefChip agent={proposal.target} className="text-sm font-medium" />
           ) : (
@@ -621,7 +620,7 @@ function BindingApproveBody({
           </span>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Secret</span>
+          <span className="text-xs text-muted-foreground">{__uiText("Secret")}</span>
           <span className="flex items-center gap-1.5">
             <KeyRound className="size-3.5 text-muted-foreground" />
             <span className="font-medium">{secret.name}</span>
@@ -686,7 +685,7 @@ function RejectDialog({
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1">
-              <Label htmlFor="reject-reason">Reason</Label>
+              <Label htmlFor="reject-reason">{__uiText("Reason")}</Label>
               <Textarea
                 id="reject-reason"
                 value={reason}
@@ -698,15 +697,13 @@ function RejectDialog({
             </div>
             {error ? (
               <p className="text-xs text-destructive" role="alert">
-                {error}
+                {__uiText(error)}
               </p>
             ) : null}
             <DialogFooter>
-              <Button variant="ghost" onClick={onCancel} disabled={pending}>
-                Cancel
-              </Button>
+              <Button variant="ghost" onClick={onCancel} disabled={pending}>{__uiText("Cancel")}{" "}</Button>
               <Button variant="destructive" onClick={onConfirm} disabled={pending || !canConfirm}>
-                {pending ? "Rejecting…" : "Reject"}
+                {pending ? __uiText("Rejecting…") : __uiText("Reject")}
               </Button>
             </DialogFooter>
           </>
@@ -741,9 +738,7 @@ export function ProposalActions({
       className={heightClass}
       disabled={disabled || blocked}
       onClick={() => onApprove(proposal)}
-    >
-      Approve
-    </Button>
+    >{__uiText("Approve")}{" "}</Button>
   );
   return (
     <div className="flex items-center gap-1.5">
@@ -767,9 +762,7 @@ export function ProposalActions({
         className={heightClass}
         disabled={disabled}
         onClick={() => onReject(proposal)}
-      >
-        Reject
-      </Button>
+      >{__uiText("Reject")}{" "}</Button>
     </div>
   );
 }

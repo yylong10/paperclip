@@ -1,5 +1,6 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Link } from "@/lib/router";
-import { Menu, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Menu, ChevronsRight, ChevronsLeft } from "lucide-react";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useSidebar } from "../context/SidebarContext";
 import { useCompany } from "../context/CompanyContext";
@@ -85,10 +86,10 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="ml-1 size-9 shrink-0 text-muted-foreground md:ml-5"
       onClick={toggleTaskPanel}
-      aria-label={taskPanelOpen ? "Hide properties" : "Show properties"}
-      title={taskPanelOpen ? "Hide properties" : "Show properties"}
+      aria-label={taskPanelOpen ? "Hide properties" : __uiText("Show properties")}
+      title={taskPanelOpen ? "Hide properties" : __uiText("Show properties")}
     >
-      {taskPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+      {taskPanelOpen ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
     </Button>
   ) : null;
 

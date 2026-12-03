@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { authApi } from "@/api/auth";
 import { accessApi } from "@/api/access";
 import { canManageProjectPrivacy } from "@/lib/issuePrivacy";
@@ -66,7 +67,7 @@ const SHARED_WORKSPACE_CONCURRENCY_OPTIONS: {
 }[] = [
   {
     value: "auto",
-    label: "Auto",
+    label: __uiText("Auto"),
     help: "Concurrent runs on local/SSH runners; runs take turns in cloud environments.",
   },
   {
@@ -93,17 +94,13 @@ function SaveIndicator({ state }: { state: ProjectFieldSaveState }) {
   if (state === "saved") {
     return (
       <span className="inline-flex items-center gap-1 text-(length:--text-micro) text-green-600 dark:text-green-400">
-        <Check className="h-3 w-3" />
-        Saved
-      </span>
+        <Check className="h-3 w-3" />{__uiText("Saved")}{" "}</span>
     );
   }
   if (state === "error") {
     return (
       <span className="inline-flex items-center gap-1 text-(length:--text-micro) text-destructive">
-        <AlertCircle className="h-3 w-3" />
-        Failed
-      </span>
+        <AlertCircle className="h-3 w-3" />{__uiText("Failed")}{" "}</span>
     );
   }
   return null;
@@ -159,19 +156,19 @@ function ArchiveDangerZone({
 }) {
   const [confirming, setConfirming] = useState(false);
   const isArchive = !project.archivedAt;
-  const action = isArchive ? "Archive" : "Unarchive";
+  const action = isArchive ? __uiText("Archive") : __uiText("Unarchive");
 
   return (
     <div className="space-y-3 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-4">
       <p className="text-sm text-muted-foreground">
         {isArchive
-          ? "Archive this project to hide it from the sidebar and project selectors."
+          ? __uiText("Archive this project to hide it from the sidebar and project selectors.")
           : "Unarchive this project to restore it in the sidebar and project selectors."}
       </p>
       {archivePending ? (
         <Button size="sm" variant="destructive" disabled>
           <Loader2 className="h-3 w-3 animate-spin mr-1" />
-          {isArchive ? "Archiving..." : "Unarchiving..."}
+          {isArchive ? __uiText("Archiving...") : __uiText("Unarchiving...")}
         </Button>
       ) : confirming ? (
         <div className="flex items-center gap-2">
@@ -185,16 +182,12 @@ function ArchiveDangerZone({
               setConfirming(false);
               onArchive(isArchive);
             }}
-          >
-            Confirm
-          </Button>
+          >{__uiText("Confirm")}{" "}</Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => setConfirming(false)}
-          >
-            Cancel
-          </Button>
+          >{__uiText("Cancel")}{" "}</Button>
         </div>
       ) : (
         <Button
@@ -203,7 +196,7 @@ function ArchiveDangerZone({
           onClick={() => setConfirming(true)}
         >
           {isArchive ? (
-            <><Archive className="h-3 w-3 mr-1" />{action} project</>
+            <><Archive className="h-3 w-3 mr-1" />{isArchive ? __uiText("Archive project") : __uiText("Unarchive project")}</>
           ) : (
             <><ArchiveRestore className="h-3 w-3 mr-1" />{action} project</>
           )}
@@ -420,7 +413,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
       return;
     }
     if (!isAbsolutePath(cwd)) {
-      setWorkspaceError("Local folder must be a full absolute path.");
+      setWorkspaceError(__uiText("Local folder must be a full absolute path."));
       return;
     }
     setWorkspaceError(null);
@@ -451,28 +444,26 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep private</AlertDialogCancel>
-            <AlertDialogAction onClick={() => commitField("visibility", { visibility: "open" })}>
-              Open to company
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => commitField("visibility", { visibility: "open" })}>{__uiText("Open to company")}{" "}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <div className="space-y-1 pb-4">
-        <PropertyRow label={<FieldLabel label="Name" state={fieldState("name")} />}>
+        <PropertyRow label={<FieldLabel label={__uiText("Name")} state={fieldState("name")} />}>
           {onUpdate || onFieldUpdate ? (
             <DraftInput
               value={project.name}
               onCommit={(name) => commitField("name", { name })}
               immediate
               className="w-full rounded border border-border bg-transparent px-2 py-1 text-sm outline-none"
-              placeholder="Project name"
+              placeholder={__uiText("Project name")}
             />
           ) : (
             <span className="text-sm">{project.name}</span>
           )}
         </PropertyRow>
         <PropertyRow
-          label={<FieldLabel label="Description" state={fieldState("description")} />}
+          label={<FieldLabel label={__uiText("Description")} state={fieldState("description")} />}
           alignStart
           valueClassName="space-y-0.5"
         >
@@ -483,20 +474,20 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
               nullable
               as="p"
               className="text-sm text-muted-foreground"
-              placeholder="Add a description..."
+              placeholder={__uiText("Add a description...")}
               multiline
             />
           ) : (
             <p className="text-sm text-muted-foreground">
-              {project.description?.trim() || "No description"}
+              {project.description?.trim() || __uiText("No description")}
             </p>
           )}
         </PropertyRow>
-        <PropertyRow label={<FieldLabel label="Visibility" state={fieldState("visibility")} />} alignStart>
+        <PropertyRow label={<FieldLabel label={__uiText("Visibility")} state={fieldState("visibility")} />} alignStart>
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-sm">
               <ToggleSwitch
-                aria-label="Private project"
+                aria-label={__uiText("Private project")}
                 checked={project.visibility === "private"}
                 onCheckedChange={(checked) => {
                   if (!checked) {
@@ -507,20 +498,20 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                 }}
                 disabled={!canManagePrivacy || (!onUpdate && !onFieldUpdate)}
               />
-              <span>{project.visibility === "private" ? "Private" : "Open to company"}</span>
+              <span>{project.visibility === "private" ? __uiText("Private") : __uiText("Open to company")}</span>
             </label>
             <p className="text-(length:--text-micro) text-muted-foreground">
               {project.visibility === "private"
                 ? "Only access members can discover this project. Tasks shared directly remain readable on their own."
-                : "Everyone in the company can discover this project. Individually private tasks keep their own access rules."}
+                : __uiText("Everyone in the company can discover this project. Individually private tasks keep their own access rules.")}
             </p>
             {project.visibility === "private" ? <ProjectAccessMembers project={project} canManage={canManagePrivacy} /> : null}
           </div>
         </PropertyRow>
-        <PropertyRow label={<FieldLabel label="Decision owner" state={fieldState("decision_owner")} />} alignStart>
+        <PropertyRow label={<FieldLabel label={__uiText("Decision owner")} state={fieldState("decision_owner")} />} alignStart>
           <div className="space-y-1">
             <NativeSelect
-              aria-label="Decision owner"
+              aria-label={__uiText("Decision owner")}
               data-testid="project-decision-owner"
               value={project.decisionOwnerUserId ?? ""}
               disabled={!onUpdate && !onFieldUpdate}
@@ -537,15 +528,13 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                   </option>
                 ))}
             </NativeSelect>
-            <p className="text-(length:--text-micro) text-muted-foreground">
-              A Needs You card on this project's work that names no person goes to this user's For you list.
-            </p>
+            <p className="text-(length:--text-micro) text-muted-foreground">{__uiText("A Needs You card on this project's work that names no person goes to this user's For you list.")}{" "}</p>
           </div>
         </PropertyRow>
         {repositories ?? <ProjectRepositories key={project.id} project={project} />}
         <ProjectGitAuthorization key={`git-${project.id}`} project={project} />
         <PropertyRow
-          label={<FieldLabel label="Env" state={fieldState("env")} />}
+          label={<FieldLabel label={__uiText("Env")} state={fieldState("env")} />}
           alignStart
           valueClassName="space-y-2"
         >
@@ -565,7 +554,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
 
           </div>
         </PropertyRow>
-        <PropertyRow label={<FieldLabel label="Updated" state="idle" />}>
+        <PropertyRow label={<FieldLabel label={__uiText("Updated")} state="idle" />}>
           <span className="text-sm">{formatDate(project.updatedAt)}</span>
         </PropertyRow>
         {project.targetDate && (
@@ -580,13 +569,13 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
       <div className="space-y-1 py-4">
         {(!hideHostPaths || (primaryCodebaseWorkspace?.runtimeServices?.length ?? 0) > 0) && <div className="space-y-2">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span>Codebase</span>
+            <span>{__uiText("Codebase")}</span>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
                   className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-(length:--text-nano) text-muted-foreground hover:text-foreground"
-                  aria-label="Codebase help"
+                  aria-label={__uiText("Codebase help")}
                 >
                   ?
                 </button>
@@ -613,7 +602,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
               ) : null
             ) : (
               <div className="space-y-1">
-                <div className="text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">Local folder</div>
+                <div className="text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">{__uiText("Local folder")}</div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 space-y-1">
                     <div className="min-w-0 break-all font-mono text-xs text-muted-foreground">
@@ -634,14 +623,14 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                         setWorkspaceError(null);
                       }}
                     >
-                      {codebase.localFolder ? "Change local folder" : "Set local folder"}
+                      {codebase.localFolder ? __uiText("Change local folder") : "Set local folder"}
                     </Button>
                     {codebase.localFolder ? (
                       <Button
                         variant="ghost"
                         size="icon-xs"
                         onClick={clearLocalWorkspace}
-                        aria-label="Clear local folder"
+                        aria-label={__uiText("Clear local folder")}
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
@@ -733,9 +722,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                   className="h-6 px-2"
                   disabled={(!workspaceCwd.trim() && !primaryCodebaseWorkspace) || createWorkspace.isPending || updateWorkspace.isPending}
                   onClick={submitLocalWorkspace}
-                >
-                  Save
-                </Button>
+                >{__uiText("Save")}{" "}</Button>
                 <Button
                   variant="ghost"
                   size="xs"
@@ -745,18 +732,16 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                     setWorkspaceCwd("");
                     setWorkspaceError(null);
                   }}
-                >
-                  Cancel
-                </Button>
+                >{__uiText("Cancel")}{" "}</Button>
               </div>
             </div>
           )}
           {workspaceError && (
-            <p className="text-xs text-destructive">{workspaceError}</p>
+            <p className="text-xs text-destructive">{__uiText(workspaceError)}</p>
           )}
           {createWorkspace.isError && ( // query-error-ok: mutation result
 
-            <p className="text-xs text-destructive">Failed to save workspace.</p>
+            <p className="text-xs text-destructive">{__uiText("Failed to save workspace.")}</p>
           )}
           {removeWorkspace.isError && ( // query-error-ok: mutation result
 
@@ -764,17 +749,17 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
           )}
           {updateWorkspace.isError && ( // query-error-ok: mutation result
 
-            <p className="text-xs text-destructive">Failed to update workspace.</p>
+            <p className="text-xs text-destructive">{__uiText("Failed to update workspace.")}</p>
           )}
         </div>}
 
         {showStorageAvailability ? (
           <div className="py-1.5 space-y-1" data-testid="project-storage-availability">
-            <div className="text-sm font-medium">Available in</div>
+            <div className="text-sm font-medium">{__uiText("Available in")}</div>
             {storagePluginUnavailable ? (
               <p role="alert" className="text-sm text-destructive">Storage plugin unavailable</p>
             ) : projectEnvironmentView.kind === "loading" || projectEnvironmentView.kind === "reconnecting" ? (
-              <p role="status" className="text-sm text-muted-foreground">Loading environments…</p>
+              <p role="status" className="text-sm text-muted-foreground">{__uiText("Loading environments…")}</p>
             ) : projectEnvironmentView.kind === "error" ? (
               <QueryErrorState error={projectEnvironmentView.error} size="inline" action="load project environments"
                 onRetry={projectEnvironmentView.retry} retrying={projectEnvironmentView.isFetching} />
@@ -833,7 +818,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                     />
                   ) : (
                     <span className="text-xs text-muted-foreground">
-                      {executionWorkspacesEnabled ? "Enabled" : "Disabled"}
+                      {executionWorkspacesEnabled ? __uiText("Enabled") : __uiText("Disabled")}
                     </span>
                   )}
                 </div>
@@ -926,7 +911,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                         <div>
                           <div className="mb-1 flex items-center gap-1.5">
                             <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <span>Base ref</span>
+                              <span>{__uiText("Base ref")}</span>
                               <SaveIndicator state={fieldState("execution_workspace_base_ref")} />
                             </label>
                           </div>
@@ -1089,9 +1074,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
         <>
           <Separator className="my-4" />
           <div className="space-y-4 py-4">
-            <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-              Danger Zone
-            </div>
+            <div className="text-xs font-medium text-destructive uppercase tracking-wide">{__uiText("Danger Zone")}{" "}</div>
             <ArchiveDangerZone
               project={project}
               onArchive={onArchive}
@@ -1100,7 +1083,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
           </div>
         </>
       )}
-        <PropertyRow label={<FieldLabel label="Created" state="idle" />}>
+        <PropertyRow label={<FieldLabel label={__uiText("Created")} state="idle" />}>
           <span className="text-sm">{formatDate(project.createdAt)}</span>
         </PropertyRow>
     </div>

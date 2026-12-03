@@ -1,12 +1,13 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 export type RoutineGroupBy = "folder" | "none" | "project" | "assignee";
 export type RoutineSortField = "updated" | "created" | "title" | "lastRun";
 export type RoutineSortDir = "asc" | "desc";
 export const routineColumns = [
-  { id: "project", label: "Project" },
-  { id: "assignee", label: "Agent" },
+  { id: "project", label: __uiText("Project") },
+  { id: "assignee", label: __uiText("Agent") },
   { id: "responsibleUser", label: "Responsible user" },
-  { id: "lastRun", label: "Last run" },
-  { id: "enabled", label: "Enabled" },
+  { id: "lastRun", label: __uiText("Last run") },
+  { id: "enabled", label: __uiText("Enabled") },
 ] as const;
 export type RoutineColumn = typeof routineColumns[number]["id"];
 export const routineFilterKeys = ["projects", "agents", "statuses", "responsibleUsers", "origins"] as const;

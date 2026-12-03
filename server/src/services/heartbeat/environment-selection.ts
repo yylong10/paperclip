@@ -436,9 +436,8 @@ export async function selectHeartbeatEnvironment(db: Db, input: HeartbeatEnviron
   }
   // A live holder is always consulted for shared workspaces. Depending on policy and the final
   // execution target it either remains the existing deferral gate or becomes dispatch context.
-  // Local/SSH folders never take an exclusive workspace lock, including when older
-  // project or issue settings request serialization. Sandbox protection still uses
-  // the existing holder staleness and workspace_busy retry ladder.
+  // Explicit serialization applies to local/SSH as well. Reuse the native holder
+  // check and workspace_busy retry lifecycle; do not introduce another queue.
   if (
     !controllerOnly && issueRef?.projectWorkspaceId &&
     effectiveExecutionWorkspaceMode === "shared_workspace"
@@ -459,7 +458,7 @@ export async function selectHeartbeatEnvironment(db: Db, input: HeartbeatEnviron
           configurationIncomplete: { reason: "shared_realization_unsupported", issueId },
         });
       }
-      const shouldSerialize =
+      const shouldSerialize = sharedWorkspaceConcurrency === "serialize" ||
         sharedWorkspaceConcurrency !== "allow" &&
         (executionForcedToKubernetes ||
           (environmentDriver !== "local" &&

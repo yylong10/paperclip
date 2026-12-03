@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { TaskChatImageGrid } from "./TaskChatImageGrid";
 import { imageResourceSource } from "./image-resources";
@@ -378,8 +379,7 @@ function ProviderActivityCard({
           )}
         >
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-            <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
-          </summary>
+            <ChevronDown aria-hidden className="h-3.5 w-3.5" />{__uiText("Details")}</summary>
           {item.details.length > 0 ? (
             <dl className="mt-2 flex min-w-0 flex-col gap-1.5 text-xs">
               {item.details.map((detail) => (
@@ -521,7 +521,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
               )
             }
           >
-            {openPaths.size > 0 ? "Collapse all" : "Expand all"}
+            {openPaths.size > 0 ? __uiText("Collapse all") : __uiText("Expand all")}
           </button>
         ) : null}
       </div>
@@ -595,9 +595,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             size="sm"
             variant="outline"
             onClick={() => setOpen(true)}
-          >
-            Preview
-          </Button>
+          >{__uiText("Preview")}</Button>
         </div>
       </CardShell>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -894,7 +892,7 @@ function RuntimeRequestCard({
               size="sm"
               disabled={!onDecision || submitting || !canSubmitInput}
             >
-              {submitting ? "Submitting…" : "Submit response"}
+              {submitting ? __uiText("Submitting…") : "Submit response"}
             </Button>
             {item.choices.some((choice) => choice.key === "decline") ? (
               <Button
@@ -903,9 +901,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "decline" })}
-              >
-                Deny
-              </Button>
+              >{__uiText("Deny")}</Button>
             ) : null}
             {presentation === "timeline" ? (
               <Button
@@ -914,9 +910,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "cancel" })}
-              >
-                Cancel
-              </Button>
+              >{__uiText("Cancel")}</Button>
             ) : null}
           </div>
         </form>
@@ -947,7 +941,7 @@ function RuntimeRequestCard({
                   }
                 }}
               >
-                {submitting ? "Submitting…" : choice.label}
+                {submitting ? __uiText("Submitting…") : choice.label}
               </Button>
             ))}
         </div>
@@ -959,7 +953,7 @@ function RuntimeRequestCard({
       ) : null}
       {error ? (
         <p className="mt-2 text-xs text-destructive" role="alert">
-          {error}
+          {__uiText(error)}
         </p>
       ) : null}
     </CardShell>

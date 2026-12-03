@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "./AgentAvatar";
 import { deriveInitials } from "./Identity";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -63,10 +64,10 @@ function AnimatedToast({
           <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", toneDotClasses[toast.tone])} />
         )}
         <div className={cn("min-w-0 flex-1", ANALYTICS_MASK_CLASS)}>
-          <p className="text-sm font-semibold leading-5">{toast.title}</p>
+          <p className="text-sm font-semibold leading-5">{__uiText(toast.title)}</p>
           {toast.body && (
             <p className="mt-1 text-xs leading-4 opacity-70">
-              {toast.body}
+              {__uiText(toast.body)}
             </p>
           )}
           {toast.action &&

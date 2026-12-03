@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { FilterX, RotateCcw } from "lucide-react";
 import type { CompanySearchZeroResults } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
@@ -58,8 +59,7 @@ export function ZeroResultsRecovery({
               className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-left text-sm hover:border-foreground/30 hover:bg-accent/40"
               onClick={() => onChange(clearFilterDimension(filters, suggestion.filter))}
             >
-              <span className="min-w-0 truncate">
-                Remove{" "}
+              <span className="min-w-0 truncate">{__uiText("Remove")}{" "}
                 <span className="font-medium">
                   {describeLoosenSuggestion(suggestion.filter, suggestion.values, lookups)}
                 </span>

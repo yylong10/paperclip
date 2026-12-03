@@ -289,14 +289,14 @@ export async function buildExecutionContinuation(input: {
   const producerRunId = triggerInteraction?.sourceRunId ?? null;
   const requestedSourceRunId = resumeSourceRunId ?? producerRunId;
   const loadRun = async (id: string) => (await db
-    .select({ context: heartbeatRuns.contextSnapshot, result: heartbeatRuns.resultJson })
+    .select({ agentId: heartbeatRuns.agentId, context: heartbeatRuns.contextSnapshot, result: heartbeatRuns.resultJson })
     .from(heartbeatRuns)
     .where(and(eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.id, id)))
   )[0];
   const candidate = requestedSourceRunId ? await loadRun(requestedSourceRunId) : null;
   // An interaction producer is provenance. Explicit resume history must still
   // belong to this task, and only task-scoped content can enter the envelope.
-  const sourceRun = object(candidate?.context).issueId === issueId ? candidate : null;
+  let sourceRun = object(candidate?.context).issueId === issueId ? candidate : null;
   // interruptedRunId is a best-effort hint written when a run is interrupted.
   // After a cross-issue reassign it can name another task's run or a deleted
   // row. Unlike an explicit user resume or a retry chain, a hint that does
@@ -321,6 +321,7 @@ export async function buildExecutionContinuation(input: {
     : producerRunId ? await loadRun(producerRunId) : null;
   if (producerRunId && !producer) throw new Error("continuation_source_context_missing");
   const producerIssueId = string(object(producer?.context).issueId);
+  if (staleInterruptedSource && producerIssueId === issueId) sourceRun = producer;
   const producerOrigins = new Set(continuationOriginCommentIds(producer?.context));
   const recordedOrigins = triggerInteraction?.originCommentIds ?? [];
   const inheritedOrigins = recordedOrigins.filter(id => producerOrigins.has(id));
@@ -418,7 +419,7 @@ export async function buildExecutionContinuation(input: {
       ? { kind: "description" as const, id: issue.id, revision: hashObjectiveSource(issue.description) }
       : { kind: "title" as const, id: issue.id, revision: hashObjectiveSource(issue.title) };
   const priorRuns = await db
-    .select({ id: heartbeatRuns.id, result: historyResult, status: heartbeatRuns.status, errorCode: heartbeatRuns.errorCode, runtimeMode: heartbeatRuns.runtimeMode, retryOfRunId: heartbeatRuns.retryOfRunId })
+    .select({ id: heartbeatRuns.id, agentId: heartbeatRuns.agentId, result: historyResult, status: heartbeatRuns.status, errorCode: heartbeatRuns.errorCode, runtimeMode: heartbeatRuns.runtimeMode, retryOfRunId: heartbeatRuns.retryOfRunId })
     .from(heartbeatRuns)
     .where(
       and(
@@ -462,6 +463,7 @@ export async function buildExecutionContinuation(input: {
       ),
     );
   const lastTerminal = priorRuns.findLast((run) =>
+    run.agentId === input.agentId &&
     ["succeeded", "failed", "timed_out", "interrupted", "cancelled"].includes(run.status) &&
     !(run.status === "cancelled" && run.errorCode === "execution_reconciliation_required"),
   );
@@ -562,7 +564,9 @@ export async function buildExecutionContinuation(input: {
     if (!predecessor || !authorization || explicitUserSource !== sourceRunId)
       throw new Error("continuation_user_authorization_missing");
   }
-  const interruptedRunId = explicitUserSource ?? (staleInterruptedSource ? undefined : interruptedSource) ?? (lastTerminal && lastTerminal.status !== "succeeded" &&
+  const ownedInterruptedSource = !staleInterruptedSource && priorRuns.some(run =>
+    run.id === interruptedSource && run.agentId === input.agentId) ? interruptedSource : undefined;
+  const interruptedRunId = explicitUserSource ?? ownedInterruptedSource ?? (lastTerminal && lastTerminal.status !== "succeeded" &&
     (hasConversationContinuationPolicy(lastTerminal.result) ||
       lastTerminal.status === "interrupted" || lastTerminal.errorCode === "process_lost")
     ? lastTerminal.id : undefined);

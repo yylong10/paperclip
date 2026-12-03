@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2 } from "lucide-react";
 import {
@@ -142,7 +143,7 @@ export function TaskChatRichInput({
       ) : null}
       {uploadError ? (
         <p className="mt-1 text-xs text-destructive" role="alert">
-          {uploadError}
+          {__uiText(uploadError)}
         </p>
       ) : null}
     </div>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Agent } from "@paperclipai/shared";
 import { AgentIdentityChipContent, agentIdentityChipClass } from "@/components/agents/AgentIdentityChip";
@@ -76,9 +77,7 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
           </button>
         ) : null}
         {expanded && shown < reports.length ? (
-          <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>
-            Show less
-          </button>
+          <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>{__uiText("Show less")}{" "}</button>
         ) : null}
       </div>
       <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">

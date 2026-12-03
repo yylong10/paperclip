@@ -1,3 +1,5 @@
+import { currentUiLanguage, uiFormat } from "@/i18n/ui-text";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { IssueBlockerAttention } from "@paperclipai/shared";
 
 /**
@@ -24,11 +26,34 @@ export interface TaskStatusPresentation {
 }
 
 export function taskStatusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return __uiText(status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
-  if (!blockerAttention || blockerAttention.state === "none") return "Blocked";
+  if (!blockerAttention || blockerAttention.state === "none") return __uiText("Blocked");
+  if (currentUiLanguage === "zh-CN") {
+    const count = blockerAttention.coveredBlockerCount;
+    const task = blockerAttention.sampleBlockerIdentifier;
+    if (blockerAttention.reason === "active_child") return count === 1 && task
+      ? uiFormat("Blocked · waiting on active sub-task {task}", {task})
+      : uiFormat("Blocked · waiting on {count} active sub-tasks", {count});
+    if (blockerAttention.reason === "active_dependency") return count === 1 && task
+      ? uiFormat("Blocked · covered by active dependency {task}", {task})
+      : uiFormat("Blocked · covered by {count} active dependencies", {count});
+    if (blockerAttention.reason === "stalled_review") {
+      const leaf = blockerAttention.sampleStalledBlockerIdentifier ?? task;
+      return blockerAttention.stalledBlockerCount === 1 && leaf
+        ? uiFormat("Blocked · review stalled on {task}", {task:leaf})
+        : uiFormat("Blocked · {count} reviews stalled with no clear next step", {count:blockerAttention.stalledBlockerCount});
+    }
+    if (blockerAttention.reason === "attention_required") {
+      const attention = blockerAttention.attentionBlockerCount || blockerAttention.unresolvedBlockerCount;
+      return count > 0
+        ? uiFormat("Blocked · {count} blockers need attention; {covered} covered by active work", {count:attention,covered:count})
+        : uiFormat("Blocked · {count} blockers need attention", {count:attention});
+    }
+    return __uiText("Blocked");
+  }
 
   if (blockerAttention.reason === "active_child") {
     const count = blockerAttention.coveredBlockerCount;
@@ -111,3 +136,4 @@ export function taskStatusIconProps(task: TaskStatusSource): TaskStatusPresentat
     blockerAttention: task.blockerAttention ?? null,
   };
 }
+

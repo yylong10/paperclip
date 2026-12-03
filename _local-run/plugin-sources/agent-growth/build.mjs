@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+const root=path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'));
+const host=path.resolve(process.env.PAPERCLIP_ROOT??path.join(root,'../../..')).replaceAll('\\','/');
+const require=createRequire(host+'/node_modules/.pnpm/package.json');const {build}=require('esbuild');
+await fs.mkdir(root+'/dist/ui',{recursive:true});
+await build({entryPoints:[root+'/src/worker.mjs'],bundle:true,platform:'node',format:'esm',target:'node24',outfile:root+'/dist/worker.js',plugins:[{name:'sdk',setup(b){b.onResolve({filter:/^@paperclipai\/plugin-sdk$/},()=>({path:'./sdk-runtime.mjs',external:true}));}}]});
+await build({stdin:{contents:'export {definePlugin,runWorker} from "'+host+'/packages/plugins/sdk/src/index.ts";',resolveDir:host,loader:'ts'},bundle:true,platform:'node',format:'esm',target:'node24',outfile:root+'/dist/sdk-runtime.mjs'});
+await fs.writeFile(root+'/dist/manifest.js','export default '+await fs.readFile(root+'/manifest.json','utf8'));
+await build({entryPoints:[root+'/src/ui.jsx'],bundle:true,platform:'browser',format:'esm',target:'es2022',jsx:'automatic',external:['react','react/*','@paperclipai/plugin-sdk/ui'],outfile:root+'/dist/ui/index.js'});
+console.log('人格与成长插件构建成功');

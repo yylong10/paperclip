@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { ChevronRight, Clock } from "lucide-react";
 import {
@@ -128,7 +129,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
         <AgentRateLimitPanel snapshot={snapshot} summary={summary} now={now} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-(length:--text-micro) text-muted-foreground">
           <span>Reported {formatDateTime(snapshot.observedAt, { includeTimeZone: true })}</span>
-          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">View agent</Link>}
+          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">{__uiText("View agent")}</Link>}
         </div>
       </PopoverContent>
     </Popover>

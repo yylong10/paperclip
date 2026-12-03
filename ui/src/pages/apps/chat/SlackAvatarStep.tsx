@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState } from "react";
 import {
   Download,
@@ -129,11 +130,9 @@ export function SlackAvatarContent({
               >
                 Open Slack app Settings{" "}
                 <ExternalLink className="inline size-3" />
-              </a>{" "}
-              and choose <strong>{appName}</strong>.
+              </a>{" "}{__uiText("and choose")}{" "}<strong>{appName}</strong>.
             </li>
-            <li>
-              Choose <strong>Basic Information</strong>, then scroll to{" "}
+            <li>{__uiText("Choose")}{" "}<strong>Basic Information</strong>, then scroll to{" "}
               <strong>Display Information</strong>.
             </li>
             <li>

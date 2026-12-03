@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import type { RoutineTrigger } from "@paperclipai/shared";
 import { AlertCircle, Check, CheckCircle2, GitBranch, Globe, PauseCircle, Radio } from "lucide-react";
@@ -136,7 +137,7 @@ export function RoutineWebhookDialog({
                 </div>
               ) : null}
               <WebhookUrlWarning url={url} />
-              <CopyField label={github ? "Payload URL" : "Webhook URL"} value={url} />
+              <CopyField label={github ? "Payload URL" : __uiText("Webhook URL")} value={url} />
               {trigger.signingMode === "hmac_sha256" ? (
                 <p className="text-sm text-muted-foreground">
                   Sign the timestamp, a period, and the exact JSON body with HMAC-SHA256. Send X-Paperclip-Timestamp and
@@ -147,7 +148,7 @@ export function RoutineWebhookDialog({
                 <p className="text-sm text-muted-foreground">This webhook has no key. Its URL is the shared secret, so keep it private.</p>
               ) : secret ? (
                 <CopyField
-                  label={github ? "Secret" : bearer ? "Authorization header value" : "Secret key"}
+                  label={github ? __uiText("Secret") : bearer ? "Authorization header value" : "Secret key"}
                   value={!github && bearer ? `Bearer ${secret}` : secret}
                   help="Copy it now. It’s hidden after you close this."
                 />
@@ -172,14 +173,14 @@ export function RoutineWebhookDialog({
               ) : null}
             </>
           )}
-          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm text-destructive">{__uiText(error)}</p> : null}
         </fieldset>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
           {!trigger ? (
             <>
-              <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button disabled={busy} onClick={() => onCreate(sender)}>{busy ? "Creating…" : "Create webhook"}</Button>
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}</Button>
+              <Button disabled={busy} onClick={() => onCreate(sender)}>{busy ? __uiText("Creating…") : "Create webhook"}</Button>
             </>
           ) : inTest ? (
             <>
@@ -189,15 +190,15 @@ export function RoutineWebhookDialog({
           ) : (
             <>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onRemove}>Remove</Button>
+                <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onRemove}>{__uiText("Remove")}</Button>
                 {trigger.setupPending ? null : (
                   <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => onSetPaused(trigger.enabled)}>
-                    {trigger.enabled ? "Pause" : "Resume"}
+                    {trigger.enabled ? __uiText("Pause") : __uiText("Resume")}
                   </Button>
                 )}
               </div>
               <Button onClick={() => onOpenChange(false)}>
-                {trigger.setupPending && !testReceived ? "Finish without testing" : "Done"}
+                {trigger.setupPending && !testReceived ? "Finish without testing" : __uiText("Done")}
               </Button>
             </>
           )}

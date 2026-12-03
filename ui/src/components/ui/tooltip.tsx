@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/ui-text";
 "use client"
 
 import * as React from "react"
@@ -47,7 +48,7 @@ function TooltipContent({
         )}
         {...props}
       >
-        {children}
+        {typeof children === "string" ? uiText(children) : children}
         <TooltipPrimitive.Arrow className="bg-foreground fill-foreground z-50 size-2.5 translate-y-(--sz-calc-28) rotate-45 rounded-(--rad-2)" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>

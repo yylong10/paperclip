@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { RESPONSIBILITY_DETAIL_TASK_LIMIT } from "@paperclipai/shared";
 import { Card } from "@/components/ui/card";
@@ -45,7 +46,7 @@ export function ResponsibilityWhatsMoving({ responsibility, agentsById, now, not
           <Card elevation="low" className="gap-5 px-5 py-4">
             {attention.length > 0 ? (
               <div className="flex flex-col gap-2" data-signal-group="attention">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Needs attention</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{__uiText("Needs attention")}</h3>
                 <WorkSignalList signals={attention} responsibilityHref={() => STATUS_ANCHOR} />
               </div>
             ) : (

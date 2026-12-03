@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { isUuidLike } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
 import { describeError } from "@/api/errors";
@@ -349,9 +350,9 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       availableStep={step} disabled={busy} onSelect={index => { setup.reset(); setStep(index as 0 | 1); }} />}
     {step === 0 && <form className="space-y-6" onSubmit={event => { event.preventDefault(); if (canContinue) connect.mutate(); }}>
       <div className="space-y-2">
-        <Label htmlFor="email-agent">Agent</Label>
+        <Label htmlFor="email-agent">{__uiText("Agent")}</Label>
         <AgentSelect id="email-agent" value={agentId} disabled={busy || agents.isPending || !inboxesLoaded || !!pendingEndpoint}
-          placeholder="Choose an agent" emptyMessage="No agents found." triggerClassName="h-10"
+          placeholder={__uiText("Choose an agent")} emptyMessage={__uiText("No agents found.")} triggerClassName="h-10"
           agents={(agents.data ?? []).filter(a => !["terminated", "pending_approval"].includes(a.status))}
           onChange={id => { setAgentId(id); setUsername((agents.data?.find(a => a.id === id)?.name ?? "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 64)); }} />
       </div>
@@ -368,8 +369,8 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       </div>}
       {setupError}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>Cancel</Button>
-        <Button disabled={!canContinue}>{connect.isPending ? "Connecting…" : "Continue"}<ArrowRight className="size-4" /></Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>{__uiText("Cancel")}</Button>
+        <Button disabled={!canContinue}>{connect.isPending ? __uiText("Connecting…") : __uiText("Continue")}<ArrowRight className="size-4" /></Button>
       </div>
     </form>}
     {step === 1 && <form className="space-y-6" onSubmit={event => { event.preventDefault(); if (canCreate) setup.mutate(); }}>
@@ -401,7 +402,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
         </select>}
         {scopedKey && !pendingAddress && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy}
           onClick={() => { setAllowInboxKey(false); setStep(0); }}>Choose a key for a new address</Button>}
-        {addressError && <p id="email-address-error" role="alert" className="text-sm text-destructive">{addressError}</p>}
+        {addressError && <p id="email-address-error" role="alert" className="text-sm text-destructive">{__uiText(addressError)}</p>}
         {checkingNewAddress && !addressError && <p id="email-address-status" role="status" className="text-sm text-muted-foreground">
           {addressCheck.checking ? "Checking address…" : addressCheck.error ? `Could not check this address. ${addressCheck.error}`
             : addressCheck.result?.status === "unknown" ? "AgentMail confirms availability when you create the address." : null}
@@ -431,7 +432,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
           <div className="space-y-2">
             <Label htmlFor="email-mode">Receiving</Label>
             <select id="email-mode" value={mode} disabled={busy} className={selectClass} onChange={event => setMode(event.target.value as typeof mode)}>
-              <option value="websocket">Live connection</option><option value="webhook">Webhook</option>
+              <option value="websocket">Live connection</option><option value="webhook">{__uiText("Webhook")}</option>
             </select>
           </div>
           <EmailSafetyNotice />
@@ -444,9 +445,9 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       {setupError}
       {inspected.isPending && <p role="status" className="text-sm text-muted-foreground">Loading email options…</p>}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => { setup.reset(); setStep(0); }}><ArrowLeft className="size-4" />Back</Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => { setup.reset(); setStep(0); }}><ArrowLeft className="size-4" />{__uiText("Back")}</Button>
         <Button disabled={!canCreate}>
-          {setup.isPending ? "Connecting…" : pendingAddress ? "Finish connecting" : addressMode === "new" ? "Create email address" : "Connect email address"}<ArrowRight className="size-4" />
+          {setup.isPending ? __uiText("Connecting…") : pendingAddress ? "Finish connecting" : addressMode === "new" ? "Create email address" : "Connect email address"}<ArrowRight className="size-4" />
         </Button>
       </div>
     </form>}
@@ -454,7 +455,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       <div className="space-y-2"><p className="flex items-center gap-2 font-medium"><Check className="size-4" />{setup.data?.address}</p>
         <p className="text-sm text-muted-foreground">{chosen?.name} can now receive email at this address.</p></div>
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
-        <Button variant="ghost" onClick={leave}>Email settings</Button><Button onClick={() => navigate("/apps")}>Done</Button>
+        <Button variant="ghost" onClick={leave}>Email settings</Button><Button onClick={() => navigate("/apps")}>{__uiText("Done")}</Button>
       </div>
     </div>}
       <Dialog open={trustOpen} onOpenChange={setTrustOpen}>
@@ -500,9 +501,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
             />
           ) : null}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setTrustOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={() => setTrustOpen(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button
               disabled={
                 trust.isPending ||
@@ -693,13 +692,13 @@ export function EmailEndpointSettings({
             <h2 id="email-receiving-heading" className="text-sm font-semibold">Receiving email</h2>
             {(inbox.status !== "active" || inbox.lastError) && (
               <StatusBadge status={inbox.status === "active" ? "attention" : inbox.status}
-                label={inbox.status === "active" ? "Needs attention" : inbox.status === "revoked" ? "Access revoked" : undefined} />
+                label={inbox.status === "active" ? __uiText("Needs attention") : inbox.status === "revoked" ? "Access revoked" : undefined} />
             )}
           </div>
           {["active", "paused"].includes(inbox.status) && (
             <Button variant="outline" size="sm" disabled={control.isPending}
               onClick={() => control.mutate(inbox.status === "active" ? "pause" : "resume")}>
-              {inbox.status === "active" ? "Pause" : "Resume"}
+              {inbox.status === "active" ? __uiText("Pause") : __uiText("Resume")}
             </Button>
           )}
         </div>
@@ -709,7 +708,7 @@ export function EmailEndpointSettings({
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <dt className="text-xs text-muted-foreground">Receiving mode</dt>
-            <dd className="text-sm">{inbox.receiveMode === "websocket" ? "Live connection" : "Webhook"}</dd>
+            <dd className="text-sm">{inbox.receiveMode === "websocket" ? "Live connection" : __uiText("Webhook")}</dd>
           </div>
           <div className="space-y-1">
             <dt className="text-xs text-muted-foreground">Last mail check</dt>
@@ -735,7 +734,7 @@ export function EmailEndpointSettings({
               disabled={reconnect.isPending} value={receiveMode || inbox.receiveMode}
               onChange={(e) => setReceiveMode(e.target.value as "websocket" | "webhook")}>
               <option value="websocket">Live connection</option>
-              <option value="webhook">Webhook</option>
+              <option value="webhook">{__uiText("Webhook")}</option>
             </select>
           </div>
           {reconnect.error && <p role="alert" className="text-sm text-destructive">{describeError(reconnect.error).body}</p>}

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AiConnectionList, AiManagedConnectionSummary, AiProvider, ToolConnection } from "@paperclipai/shared";
@@ -78,7 +79,7 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
     onError: (error, target) => {
       if (activeScope.current !== target.scope) return;
       toast?.pushToast({ tone: "error", title: `Couldn’t change your ${AI_PROVIDERS[target.account.provider].name} default`,
-        body: describeError(error).body, action: { label: "Retry", onClick: () => choose(target.account, true, target.scope) } });
+        body: describeError(error).body, action: { label: __uiText("Retry"), onClick: () => choose(target.account, true, target.scope) } });
     },
   });
   function choose(account: AiManagedConnectionSummary, retry = false, targetScope = scope) {

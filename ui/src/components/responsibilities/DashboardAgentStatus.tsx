@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { memo, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -238,9 +239,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             data-edit-status=""
             aria-label={`Edit the status of ${responsibility.title}`}
             onClick={() => actions.onEdit(row)}
-          >
-            Edit
-          </Button>
+          >{__uiText("Edit")}{" "}</Button>
         </div>
       </div>
     </li>
@@ -380,8 +379,8 @@ export function StatusReportDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Status</span>
-            <ViewSwitcher label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
+            <span className="font-medium text-foreground">{__uiText("Status")}</span>
+            <ViewSwitcher label={__uiText("Status")} options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
           </div>
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-foreground">Why, in one line</span>
@@ -394,7 +393,7 @@ export function StatusReportDialog({
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">More detail <span className="font-normal text-muted-foreground">(optional)</span></span>
+            <span className="font-medium text-foreground">More detail <span className="font-normal text-muted-foreground">{__uiText("(optional)")}</span></span>
             <Textarea
               value={detail}
               rows={3}
@@ -408,11 +407,9 @@ export function StatusReportDialog({
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button type="submit" disabled={!message.trim() || save.isPending}>
-              {save.isPending ? "Saving…" : "Save status"}
+              {save.isPending ? __uiText("Saving…") : "Save status"}
             </Button>
           </DialogFooter>
         </form>
@@ -495,7 +492,7 @@ function AgentStatusBody({
 
       <Card elevation="low" className="gap-3 px-5 py-4" data-agent-status-summary="">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Summary</h2>
+          <h2 className="text-sm font-semibold text-foreground">{__uiText("Summary")}</h2>
           <span className="text-xs text-muted-foreground">Composed from what agents wrote</span>
         </div>
         <p className="text-sm text-foreground">{summary.lead}</p>

@@ -82,5 +82,6 @@ export function resolveTelemetryConfig(
   }
 
   const endpoint = process.env.PAPERCLIP_TELEMETRY_ENDPOINT || undefined;
-  return { enabled: true, endpoint, ...caps };
+  // Local hardening: usage collection requires an explicit opt-in.
+  return { enabled: fileConfig?.enabled === true, endpoint, ...caps };
 }

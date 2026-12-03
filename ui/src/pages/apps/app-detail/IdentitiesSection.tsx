@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Building2, Loader2, Lock, RefreshCw, TriangleAlert, UserRound } from "lucide-react";
 import type {
@@ -323,7 +324,7 @@ function GitHubConnectionSummary({
       <div className="space-y-3 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-sm font-medium text-foreground">Repositories</div>
+            <div className="text-sm font-medium text-foreground">{__uiText("Repositories")}</div>
             {repositoryWarning ? (
               <div
                 role="note"
@@ -558,15 +559,13 @@ export function AudienceDialog({
 
           {error ? (
             <InlineBanner tone="warning" compact>
-              {error}
+              {__uiText(error)}
             </InlineBanner>
           ) : null}
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={onCancel} disabled={pending}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={onCancel} disabled={pending}>{__uiText("Cancel")}{" "}</Button>
           <Button
             disabled={pending || !canSave}
             onClick={() => onSave(scope === "all" ? [] : [...selected])}
@@ -630,9 +629,7 @@ export function RevokeGrantDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending} autoFocus>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel disabled={pending} autoFocus>{__uiText("Cancel")}{" "}</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
             onClick={(event) => {

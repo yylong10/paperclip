@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { isAgentCreatedIssue, type ExternalObjectSummary, type Issue } from "@paperclipai/shared";
 
 export type IssueFilterWorkspaceLookup = {
@@ -80,8 +81,8 @@ export const issueUpdatedWithinOptions: ReadonlyArray<{ value: IssueUpdatedWithi
   { value: null, label: "Any time" },
   { value: "24h", label: "Last 24 hours" },
   { value: "3d", label: "Last 3 days" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
+  { value: "7d", label: __uiText("Last 7 days") },
+  { value: "30d", label: __uiText("Last 30 days") },
   { value: "custom", label: "Custom range" },
 ];
 
@@ -230,10 +231,10 @@ export const issueStatusOrder = ["in_progress", "monitoring", "todo", "backlog",
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { label: __uiText("All"), statuses: [] as string[] },
+  { label: __uiText("Active"), statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
+  { label: __uiText("Backlog"), statuses: ["backlog"] },
+  { label: __uiText("Done"), statuses: ["done", "cancelled"] },
 ];
 
 export function issueFilterLabel(value: string): string {

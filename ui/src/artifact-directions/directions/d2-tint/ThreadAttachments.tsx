@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -97,8 +98,7 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
               data-show-all
               onClick={() => setAll(true)}
               className={`flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-(--tint-slab) px-3 text-xs font-medium text-foreground hover:bg-(--tint-slab-raised) active:bg-(--tint-button) ${MOTION} ${FOCUS_RING}`}
-            >
-              Show all <span className="font-mono text-(length:--text-micro)">{ordered.length}</span>
+            >{__uiText("Show all")}{" "}<span className="font-mono text-(length:--text-micro)">{ordered.length}</span>
             </button>
           </li>
         ) : null}

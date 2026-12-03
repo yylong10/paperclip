@@ -10,7 +10,6 @@ import { dirname, join, resolve } from "node:path";
 import type { NativeAcpxPermissionMode } from "../../contracts/native-execution.js";
 import type { AcpxExpectedSessionIdentity } from "./sidecar-protocol.js";
 import type { QualifiedAcpxProfile } from "./qualified-profiles.js";
-import { harnessStateSessionDirectoryName, resolveHarnessStateDirectory } from "../harness-state-directory.js";
 
 export const ACPX_IDENTITY_RECORD_SCHEMA =
   "paperclip.runner.acpx-identity.v2" as const;
@@ -20,7 +19,6 @@ export interface AcpxRecoveryBinding {
   workspacePath: string;
   workspaceDigest: string;
   runtimeRoot: string;
-  harnessStateRoot?: string;
   commandDigest: string;
   profileDigest: string;
   requestedModel: string;
@@ -61,7 +59,6 @@ const SESSION_IDENTITY_ACPX_VERSION = "0.13.1";
 
 export async function createAcpxRecoveryBinding(input: {
   runtimeDirectory: string;
-  harnessStateDirectory?: string;
   normalizedSessionId: string;
   workingDirectory: string;
   profile: QualifiedAcpxProfile;
@@ -96,9 +93,6 @@ export async function createAcpxRecoveryBinding(input: {
     input.runtimeDirectory,
     input.normalizedSessionId,
   );
-  const harnessStateRoot = input.harnessStateDirectory === undefined
-    ? undefined
-    : await resolveAcpxHarnessStateRoot(input.harnessStateDirectory, input.normalizedSessionId);
   const profileDigest = digest(
     canonicalJson({
       driverKind: input.profile.driverKind,
@@ -143,7 +137,6 @@ export async function createAcpxRecoveryBinding(input: {
     workspacePath,
     workspaceDigest,
     runtimeRoot,
-    ...(harnessStateRoot === undefined ? {} : { harnessStateRoot }),
     commandDigest: input.profile.commandDigest,
     profileDigest,
     requestedModel: input.requestedModel,
@@ -405,23 +398,20 @@ export async function resolveAcpxRuntimeRoot(
   );
 }
 
-export async function resolveAcpxHarnessStateRoot(
-  harnessStateDirectory: string,
-  sessionId: string,
-): Promise<string> {
-  return join(
-    await resolveHarnessStateDirectory(harnessStateDirectory),
-    "acpx",
-    acpxRuntimeSessionDirectoryName(sessionId),
-  );
-}
-
 /**
  * Return the stable, filesystem-safe directory name used for one normalized
  * ACPX session below the runtime's `acpx` namespace.
  */
 export function acpxRuntimeSessionDirectoryName(sessionId: string): string {
-  return harnessStateSessionDirectoryName(sessionId);
+  const readable = sessionId
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/^\.+$/, "session")
+    .slice(0, 80);
+  const suffix = createHash("sha256")
+    .update(sessionId)
+    .digest("hex")
+    .slice(0, 16);
+  return `${readable || "session"}-${suffix}`;
 }
 
 function validateIdentity(

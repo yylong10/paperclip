@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { configFieldsForSection } from "../config-sections";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -186,7 +187,7 @@ export function OpenClawGatewayConfigFields({
         placeholder="OpenClaw gateway token"
       />
 
-      <Field label="Agent ID">
+      <Field label={__uiText("Agent ID")}>
         <DraftInput
           value={
             isCreate
@@ -259,7 +260,7 @@ export function OpenClawGatewayConfigFields({
         placeholder="Gateway shared password"
       />
 
-      <Field label="Role">
+      <Field label={__uiText("Role")}>
         <DraftInput
           value={
             isCreate
@@ -327,7 +328,7 @@ export function OpenClawGatewayConfigFields({
         />
       </Field>
 
-      <Field configSection="runPolicy" label="Timeout (seconds)">
+      <Field configSection="runPolicy" label={__uiText("Timeout (seconds)")}>
         <DraftInput
           value={
             isCreate

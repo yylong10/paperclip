@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AttentionCloseMode, AttentionItem, AttentionFeedView, AttentionReceipt } from "@paperclipai/shared";
@@ -227,7 +228,7 @@ export function useAttentionCloseActions(
           ? `Back ${new Date(result.until).toLocaleString()}.`
           : item.subject.title ?? undefined,
         tone: mode === "withdraw" ? "success" : "info",
-        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: "Undo", onClick: () => void restore(item) } }),
+        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: __uiText("Undo"), onClick: () => void restore(item) } }),
       });
     },
     onError: (error, { item, mode }) => {

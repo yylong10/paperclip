@@ -2309,8 +2309,10 @@ export function pluginRoutes(
     assertInstanceAdmin(req);
     assertPluginManagementVisible();
     const { pluginId } = req.params;
-    const body = req.body as { version?: string } | undefined;
+    const body = req.body as { version?: string; approvedCapabilities?: string[] } | undefined;
     const version = body?.version;
+    const approvedCapabilities = body?.approvedCapabilities;
+    if (approvedCapabilities !== undefined && (!Array.isArray(approvedCapabilities) || approvedCapabilities.length > 100 || approvedCapabilities.some(c => typeof c !== "string" || c.length > 100))) { res.status(400).json({ error: "新增能力批准清单无效" }); return; }
 
     const plugin = await resolvePlugin(registry, pluginId);
     if (!plugin) {
@@ -2324,13 +2326,14 @@ export function pluginRoutes(
       // 2. Compare capabilities
       // 3. If new capabilities, mark as upgrade_pending
       // 4. Otherwise, transition to ready
-      const result = await lifecycle.upgrade(plugin.id, version);
+      const result = await lifecycle.upgrade(plugin.id, version, approvedCapabilities);
       await logPluginMutationActivity(req, "plugin.upgraded", plugin.id, {
         pluginId: plugin.id,
         pluginKey: plugin.pluginKey,
         previousVersion: plugin.version,
         version: result?.version ?? plugin.version,
         targetVersion: version ?? null,
+        approvedCapabilities: approvedCapabilities ?? [],
       });
       publishGlobalLiveEvent({ type: "plugin.ui.updated", payload: { pluginId: plugin.id, action: "upgraded" } });
       res.json(result);

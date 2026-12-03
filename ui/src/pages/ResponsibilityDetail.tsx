@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -147,9 +148,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       {removed ? (
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
-          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
-            Undo
-          </Button>
+          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>{__uiText("Undo")}{" "}</Button>
         </div>
       ) : null}
       {unlink.error ? (
@@ -186,9 +185,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <div className="flex flex-col gap-3">
         {visiting ? (
           <div className="mx-auto flex w-full max-w-5xl justify-end">
-            <Button variant="ghost" onClick={leave} data-responsibility-back="">
-              Back
-            </Button>
+            <Button variant="ghost" onClick={leave} data-responsibility-back="">{__uiText("Back")}{" "}</Button>
           </div>
         ) : null}
         {view === "scorecard" ? (
@@ -220,7 +217,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
+            <AlertDialogTitle>{__uiText("Delete")}{" "}{responsibility.title}?</AlertDialogTitle>
             <AlertDialogDescription>
               This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it
               stay. To stop owning it but keep its history, let it go instead.
@@ -234,7 +231,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
           <AlertDialogFooter className="items-center sm:justify-between">
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              {remove.isPending ? "Deleting…" : "Delete responsibility"}
+              {remove.isPending ? __uiText("Deleting…") : "Delete responsibility"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -258,7 +255,7 @@ export function ResponsibilityDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Dashboard", href: "/responsibilities" },
+      { label: __uiText("Dashboard"), href: "/responsibilities" },
       ...(title ? [{ label: title }] : []),
     ]);
   }, [setBreadcrumbs, title]);

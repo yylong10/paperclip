@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ArrowUpRight, Check, Hand, UserRound } from "lucide-react";
 import { type Agent, type AttentionItem, type AttentionReceipt, type AttentionSubject } from "@paperclipai/shared";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -86,7 +87,7 @@ export function NeedsYouAudience({ item, currentUserId, userLabelMap, onClaim, c
   return <div className="flex shrink-0 items-center gap-2 text-xs leading-4.5 text-muted-foreground" data-attention-audience={description.kind} title={responders ?? undefined}>
     {description.kind === "pool" ? <span className="inline-flex items-center gap-1"><UserRound className="size-3.5" aria-hidden="true" />No owner yet</span> : null}
     {description.claimable && onClaim ? <Button type="button" variant="outline" size="xs" disabled={claiming} onClick={(event) => { event.stopPropagation(); onClaim(item); }}>
-      <Hand className="h-3 w-3" />{claiming ? "Claiming…" : "Claim"}
+      <Hand className="h-3 w-3" />{claiming ? __uiText("Claiming…") : "Claim"}
     </Button> : null}
     {alternative?.kind === "assign" ? <Button asChild variant="outline" size="xs">
       <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>Open to assign</Link>
@@ -152,7 +153,7 @@ export function NeedsYouReceiptCard({ receipt, userLabelMap, onDismiss, onOpen, 
         title={attentionReceiptLine(receipt, userLabelMap).replace(/@/g, "")} />
     </NeedsYouPanel>
     <DecisionCardFooter leading={receipt.issue?.href ? <NeedsYouTaskLink task={{ kind: "issue", id: receipt.issue.id, companyId: "", title: receipt.issue.title, identifier: receipt.issue.identifier, status: null, href: receipt.issue.href, metadata: {} }} onOpen={onOpen} /> : null}>
-      <Button type="button" variant="ghost" disabled={dismissing} onClick={() => onDismiss(receipt)}>Dismiss</Button>
+      <Button type="button" variant="ghost" disabled={dismissing} onClick={() => onDismiss(receipt)}>{__uiText("Dismiss")}</Button>
       {href ? <Button type="button" variant="outline" onClick={() => onOpen(href)}>View request</Button> : null}
     </DecisionCardFooter>
   </article>;

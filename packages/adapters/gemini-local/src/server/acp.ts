@@ -132,6 +132,9 @@ export function buildGeminiAcpConfig(config: Record<string, unknown>): Record<st
  * the engine having to hand a Gemini-specific path across the seam.
  */
 function resolveGeminiSkillsHome(config: Record<string, unknown>): string {
+  // Keep runtime skill materialization independent from login and user home.
+  const explicitDir = asString(config.runtimeSkillsDir, "" ).trim();
+  if (explicitDir) return path.resolve(explicitDir);
   const envConfig = parseObject(config.env);
   const configuredHome =
     typeof envConfig.HOME === "string" && envConfig.HOME.trim().length > 0
@@ -509,3 +512,4 @@ export async function testGeminiAcpEnvironment(
     testedAt: new Date().toISOString(),
   };
 }
+

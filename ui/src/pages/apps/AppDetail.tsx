@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AppNotFound, AppReadError } from "./app-detail/AppReadError";
 import { AiConnectionPoolConnector } from "@/components/ai-connections/AiConnectionPoolConnector";
 import { aiConnectionRouterPluginKey, googleWorkspaceSelectedScopes, paperclipPeerFromMcpUrl, paperclipPeerInstructionTemplate, type GoogleWorkspaceServiceSelection } from "@paperclipai/shared";
@@ -91,7 +92,7 @@ export function AppDetail(props: { renderActions?: (connection: ToolConnection) 
   const { connectionId = "" } = useParams<{ connectionId: string }>();
   const connection = useQuery({ queryKey: queryKeys.tools.connection(connectionId), queryFn: ({ signal }) => toolsApi.getConnection(connectionId, { signal, fresh: true }), enabled: !!connectionId });
   const view = useQueryView(connection);
-  if (connection.isPending || view.kind === "reconnecting") return <p role="status">Loading connection…</p>;
+  if (connection.isPending || view.kind === "reconnecting") return <p role="status">{__uiText("Loading connection…")}</p>;
   if (view.kind === "error" && view.errorKind === "not_found") return <AppNotFound />;
   if (view.kind === "error") {
     return <QueryErrorState size="page" error={connection.error} action="load the connection" onRetry={view.retry} retrying={view.isFetching} />;
@@ -286,7 +287,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
   useEffect(() => {
     if (!activeTab) return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: __uiText("Plugins"), href: "/apps" },
       ...(pluginHref ? [{ label: baseAppName, href: pluginHref }] : []),
       { label: appName },
     ]);
@@ -308,7 +309,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     connectionId,
     connection,
     catalog,
-    onError: error => pushToast({ title: "Couldn't save that", body: describeError(error).body, tone: "error" }),
+    onError: error => pushToast({ title: __uiText("Couldn't save that"), body: describeError(error).body, tone: "error" }),
   });
   const profile = useMemo(
     () => (profilesQuery.data?.profiles ?? []).find((p) => p.profileKey === `app:${connectionId}`),
@@ -337,13 +338,13 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.applications(selectedCompanyId!) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast(connectionRemovalToast({
-        title: "Disconnected",
+        title: __uiText("Disconnected"),
         body: "The connection was removed and agents can no longer use it.",
         providerAccess: removed?.removal?.providerAccess,
       }));
       navigate("/apps");
     },
-    onError: (error) => pushToast({ title: "Couldn't disconnect", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: __uiText("Couldn't disconnect"), body: describeError(error).body, tone: "error" }),
   });
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -357,7 +358,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't rename the app",
+        title: __uiText("Couldn't rename the app"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -372,7 +373,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
         await authorization.open(start);
       } catch (error) {
         pushToast({
-          title: "Couldn't start sign-in",
+          title: __uiText("Couldn't start sign-in"),
           body: describeError(error).body,
           tone: "error",
         });
@@ -381,7 +382,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     onError: (error) => {
       authorization.cancel();
       pushToast({
-        title: "Couldn't start sign-in",
+        title: __uiText("Couldn't start sign-in"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -413,7 +414,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
         await authorization.open({ authorizationUrl: url, handoff });
       } catch (error) {
         pushToast({
-          title: "Couldn't start sign-in",
+          title: __uiText("Couldn't start sign-in"),
           body: describeError(error).body,
           tone: "error",
         });
@@ -422,7 +423,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     onError: (error) => {
       authorization.cancel();
       pushToast({
-        title: "Couldn't start sign-in",
+        title: __uiText("Couldn't start sign-in"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -473,7 +474,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't refresh actions",
+        title: __uiText("Couldn't refresh actions"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -496,7 +497,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       queryClient.invalidateQueries({ queryKey: queryKeys.tools.connection(connectionId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.apps.attention(selectedCompanyId!) });
       pushToast({
-        title: "Couldn't refresh GitHub access",
+        title: __uiText("Couldn't refresh GitHub access"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -597,7 +598,7 @@ function StandardAppDetail({ renderActions, renderAgentSettings, renderConnectio
       {authorization.fallback}
       {workspaceGate.dialog}
       <div className="flex flex-col gap-4">
-      <ConnectionBackLink label={pluginHref ? baseAppName : "Plugins"} href={pluginHref ?? "/apps"} />
+      <ConnectionBackLink label={pluginHref ? baseAppName : __uiText("Plugins")} href={pluginHref ?? "/apps"} />
       <AppDetailHeader
         appName={appName}
         connection={connection}
@@ -840,11 +841,9 @@ export function AppDetailHeader({
               autoFocus
             />
             <Button type="submit" size="sm" disabled={renamePending || !nameDraft.trim()}>
-              {renamePending ? <Loader2 className="size-3.5 animate-spin" /> : "Save"}
+              {renamePending ? <Loader2 className="size-3.5 animate-spin" /> : __uiText("Save")}
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={onRenameCancel} disabled={renamePending}>
-              Cancel
-            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={onRenameCancel} disabled={renamePending}>{__uiText("Cancel")}{" "}</Button>
           </form>
         ) : (
           <div className="flex min-w-0 items-center gap-1.5">
@@ -960,12 +959,12 @@ type StatusInfo = { label: string; tone: "connected" | "attention" | "paused" };
 
 function statusFor(connection: ToolConnection): StatusInfo {
   if (connection.enabled === false || connection.status === "disabled") {
-    return { label: "Paused", tone: "paused" };
+    return { label: __uiText("Paused"), tone: "paused" };
   }
   if (isAttentionHealthStatus(connection.healthStatus) || (connection.connectionPurpose === "ai" && (connection.healthStatus !== "ok" || aiSubscriptionNeedsIsolatedLogin(connection.config)))) {
-    return { label: "Needs attention", tone: "attention" };
+    return { label: __uiText("Needs attention"), tone: "attention" };
   }
-  return { label: "Connected", tone: "connected" };
+  return { label: __uiText("Connected"), tone: "connected" };
 }
 
 function StatusBadge({ status }: { status: StatusInfo }) {

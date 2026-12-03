@@ -1,3 +1,4 @@
+import { runtimePromptSources } from "../runtime-prompt-sources.js";
 import { managedAiSessionFingerprintConfig } from "../managed-ai-runtime-env.js";
 import { createWorkspaceRestoreTeardown } from "../workspace-restore-teardown.js";
 import { isOpenRouterUrl, openRouterClaudeHeaders } from "@paperclipai/shared/openrouter-attribution";
@@ -74,6 +75,7 @@ import {
   applyPaperclipWorkspaceEnv,
   asNumber,
   asString,
+  asStringArray,
   buildInvocationEnvForLogs,
   buildPaperclipEnv,
   ensurePathInEnv,
@@ -484,6 +486,7 @@ interface AcpxPreparedRuntime {
   stateDir: string;
   permissionMode: "approve-all" | "approve-reads" | "deny-all";
   nonInteractivePermissions: "deny" | "fail";
+  sessionConfigOverrides: Array<{ key: string; value: string }>;
   requestedModel: string;
   requestedThinkingEffort: string;
   fastMode: boolean;
@@ -1441,6 +1444,9 @@ async function prepareCodexSkillRuntime(input: {
 }
 
 function resolveGeminiSkillsHome(config: Record<string, unknown>): string {
+  // Keep runtime skill materialization independent from login and user home.
+  const explicitDir = asString(config.runtimeSkillsDir, "" ).trim();
+  if (explicitDir) return path.resolve(explicitDir);
   const envConfig = parseObject(config.env);
   const configuredHome =
     typeof envConfig.HOME === "string" && envConfig.HOME.trim().length > 0
@@ -1456,7 +1462,12 @@ async function prepareGeminiSkillRuntime(input: {
 }): Promise<{ identity: Record<string, unknown>; commandNotes: string[] }> {
   const { selectedSkills, desiredSkillNames } = await resolveSelectedRuntimeSkills(input.config, input.moduleDir);
   const skillSetKey = await buildSkillSetKey({ skills: selectedSkills, label: "gemini" });
-  const skillsHome = resolveGeminiSkillsHome(input.config);
+  const baseSkillsHome = resolveGeminiSkillsHome(input.config);
+  // Explicit, managed runtime roots isolate each selected skill set. Deselection
+  // must not expose a prior run's skill copies through the current root.
+  const skillsHome = asString(input.config.runtimeSkillsDir, "").trim()
+    ? path.join(baseSkillsHome, skillSetKey)
+    : baseSkillsHome;
   await fs.mkdir(skillsHome, { recursive: true });
 
   const allowedSkillNames = selectedSkills.map((entry) => entry.runtimeName);
@@ -2314,6 +2325,8 @@ async function buildRuntime(input: {
     mode,
     permissionMode,
     nonInteractivePermissions,
+    ...(asStringArray(config.approvedPermissionTitles).length ? { approvedPermissionTitles: asStringArray(config.approvedPermissionTitles) } : {}),
+    sessionConfigOverrides: configuredSessionOptions(config),
     requestedModel,
     requestedThinkingEffort,
     fastMode,
@@ -2765,6 +2778,7 @@ async function buildRuntime(input: {
     stateDir,
     permissionMode,
     nonInteractivePermissions,
+    sessionConfigOverrides: configuredSessionOptions(config),
     requestedModel,
     requestedThinkingEffort,
     fastMode,
@@ -2796,8 +2810,16 @@ async function buildRuntime(input: {
   };
 }
 
-function sessionConfigOptions(prepared: AcpxPreparedRuntime): Array<{ key: string; value: string }> {
+function configuredSessionOptions(config: Record<string, unknown>): Array<{ key: string; value: string }> {
   const options: Array<{ key: string; value: string }> = [];
+  const model = asString(config.sessionModel, "").trim();
+  if (model) options.push({ key: "model", value: model });
+  const thought = asString(config.sessionThoughtLevel, "").trim();
+  if (["low", "medium", "high", "xhigh"].includes(thought)) options.push({ key: "thought_level", value: thought });
+  return options;
+}
+function sessionConfigOptions(prepared: AcpxPreparedRuntime): Array<{ key: string; value: string }> {
+  const options: Array<{ key: string; value: string }> = [...prepared.sessionConfigOverrides];
   // Claude, Codex and Gemini runtime config is pre-set via startup env vars; skip
   // set_config_option to avoid ACP-server picker validation rejecting valid
   // backend model IDs that are not advertised by the local ACP server.
@@ -3180,12 +3202,17 @@ function renderApiAccessNote(env: Record<string, string>): string {
   return lines.join("\n");
 }
 
+class AgentInstructionsUnavailableError extends Error {
+  readonly retryable = false;
+}
+
 async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean, env: Record<string, string>): Promise<{
   prompt: string;
   promptMetrics: Record<string, number>;
   commandNotes: string[];
+  instructionsDigest: string | null;
 }> {
-  const { agent, runId, config, context, onLog } = ctx;
+  const { agent, runId, config, context } = ctx;
   const configuredPromptTemplate = asString(config.promptTemplate, "");
   const hasCustomPromptTemplate = configuredPromptTemplate.trim().length > 0;
   const promptTemplate = hasCustomPromptTemplate
@@ -3196,25 +3223,25 @@ async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean
   const instructionsFilePath = asString(config.instructionsFilePath, "").trim();
   const instructionsDir = instructionsFilePath ? `${path.dirname(instructionsFilePath)}/` : "";
   let instructionsPrefix = "";
+  let instructionsDigest: string | null = null;
   const commandNotes: string[] = [];
   if (instructionsFilePath) {
     try {
       const instructionsContents = await fs.readFile(instructionsFilePath, "utf8");
+      if (!instructionsContents.trim()) throw new Error("岗位指令文件为空");
       instructionsPrefix =
         `${instructionsContents}\n\n` +
         `The above agent instructions were loaded from ${instructionsFilePath}. ` +
         `Resolve any relative file references from ${instructionsDir}.\n\n`;
+      // Relative references also change meaning when the instruction root moves.
+      instructionsDigest = createHash("sha256").update(instructionsPrefix).digest("hex");
       commandNotes.push(
         `Loaded agent instructions from ${instructionsFilePath}`,
         `Prepended instructions + path directive to the ACPX prompt (relative references from ${instructionsDir}).`,
       );
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      await onLog(
-        "stderr",
-        `[paperclip] Warning: could not read agent instructions file "${instructionsFilePath}": ${reason}\n`,
-      );
-      commandNotes.push(`Configured instructionsFilePath ${instructionsFilePath}, but file could not be read.`);
+      throw new AgentInstructionsUnavailableError(`无法加载岗位指令，已停止本轮执行：${reason}`);
     }
   }
 
@@ -3236,7 +3263,11 @@ async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean
   const { taskContextNote, wakePrompt } = selectPaperclipPromptSections(context, { resumedSession, includeCommunicationGuidance: false });
   const externalChatTurn = isPaperclipExternalChatTurn(context.paperclipWake);
   const shouldUseResumeDeltaPrompt = resumedSession && wakePrompt.length > 0;
-  const promptInstructionsPrefix = shouldUseResumeDeltaPrompt ? "" : instructionsPrefix;
+  // Old sessions have no digest: refresh once without discarding their context.
+  // Only content changes refresh the role prompt; ordinary deltas stay compact.
+  const previousDigest = asString(parseObject(ctx.runtime.sessionParams).instructionsDigest, "");
+  const instructionsChanged = instructionsDigest !== null && previousDigest !== instructionsDigest;
+  const promptInstructionsPrefix = shouldUseResumeDeltaPrompt && !instructionsChanged ? "" : instructionsPrefix;
   const renderedPrompt =
     shouldUseResumeDeltaPrompt || (externalChatTurn && !hasCustomPromptTemplate)
       ? ""
@@ -3244,8 +3275,10 @@ async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean
   const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
   const paperclipEnvNote = externalChatTurn ? "" : renderPaperclipEnvNote(env);
   const apiAccessNote = externalChatTurn ? "" : renderApiAccessNote(env);
+  const runtimeSnapshot = await runtimePromptSources(ctx.config, env);
   const prompt = joinPromptSections([
     promptInstructionsPrefix,
+    runtimeSnapshot,
     renderedBootstrapPrompt,
     selectInitialCommunicationGuidance(context, { resumedSession }),
     wakePrompt,
@@ -3259,6 +3292,7 @@ async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean
   return {
     prompt,
     commandNotes,
+    instructionsDigest,
     promptMetrics: {
       promptChars: prompt.length,
       instructionsChars: promptInstructionsPrefix.length,
@@ -3641,6 +3675,9 @@ function classifyError(
       errorCode: "acpx_handshake_transport_lost",
       errorMeta: { category: "runtime", ...baseMeta },
     };
+  }
+  if (err instanceof AgentInstructionsUnavailableError) {
+    return { errorCode: "agent_instructions_unavailable", errorMeta: { category: "configuration", ...baseMeta } };
   }
   const lower = message.toLowerCase();
   const authLike = lower.includes("auth") || lower.includes("login") || lower.includes("credential");
@@ -4611,6 +4648,7 @@ export function createAcpxEngineExecutor(deps: AcpxEngineExecutorOptions = {}) {
           sessionStore: runtimeStore,
           agentRegistry: prepared.agentRegistry,
           permissionMode: prepared.permissionMode,
+          permissionPolicy: asStringArray(ctx.config.approvedPermissionTitles).length ? { autoApprove: asStringArray(ctx.config.approvedPermissionTitles).map(title => title.trim()).filter(title => title.length > 0 && title !== "*") } : undefined,
           nonInteractivePermissions: prepared.nonInteractivePermissions,
           mcpServers: prepared.mcpServers,
           timeoutMs: prepared.timeoutSec > 0 ? prepared.timeoutSec * 1000 : undefined,
@@ -5090,6 +5128,7 @@ export function createAcpxEngineExecutor(deps: AcpxEngineExecutorOptions = {}) {
       // active turn, and `turnFinalize` reads all three. `activeTurn` is the run-
       // scoped hoisted local, so the settlement `endSession` step can cancel it.
       let runPrompt = "";
+      let instructionsDigest: string | null = null;
       let preTurnStatus: AcpRuntimeStatus | null = null;
       let accountingModel: string | null = prepared.requestedModel || null;
       // Phase-timing markers for the prepare_turn and turn phases. The prepare
@@ -5111,7 +5150,9 @@ export function createAcpxEngineExecutor(deps: AcpxEngineExecutorOptions = {}) {
         // boundary. A failure here returns an error result with phase
         // `prepare_turn`.
         preparePhaseStart = now();
-        const { prompt, promptMetrics, commandNotes } = await buildPrompt(ctx, resumedSession, prepared.env);
+        const built = await buildPrompt(ctx, resumedSession, prepared.env);
+        const { prompt, promptMetrics, commandNotes } = built;
+        instructionsDigest = built.instructionsDigest;
         runPrompt = joinPromptSections([prepared.skillPromptInstructions, prompt]);
         await emitAcpxLog(ctx, {
           type: "acpx.session",
@@ -5552,7 +5593,7 @@ export function createAcpxEngineExecutor(deps: AcpxEngineExecutorOptions = {}) {
           ...(classifiedFailure?.errorFamily ? { errorFamily: classifiedFailure.errorFamily } : {}),
           ...(classifiedFailure?.retryNotBefore ? { retryNotBefore: classifiedFailure.retryNotBefore } : {}),
           sessionId: sessionHandle.backendSessionId ?? sessionHandle.runtimeSessionName,
-          sessionParams: buildSessionParams({ prepared, handle: sessionHandle }),
+          sessionParams: { ...buildSessionParams({ prepared, handle: sessionHandle }), instructionsDigest },
           sessionDisplayId: sessionHandle.agentSessionId ?? sessionHandle.backendSessionId ?? sessionHandle.runtimeSessionName,
           ...billingFields,
           ...referencedProjectStagingFailuresField,
@@ -6063,3 +6104,8 @@ export function createAcpxEngineExecutor(deps: AcpxEngineExecutorOptions = {}) {
 
 
 export const execute = createAcpxEngineExecutor();
+
+
+
+
+

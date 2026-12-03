@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import type { Agent, ToolCatalogEntry, ToolPolicy, ToolProfileConfiguration } from "@paperclipai/shared";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -74,10 +75,10 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AgentAvatar agent={agent ?? { id: agentId, name: "Agent" }} size={32} />
-            <span className="text-sm font-medium">{agent?.name ?? "Agent"}</span>
+            <span className="text-sm font-medium">{agent?.name ?? __uiText("Agent")}</span>
           </div>
           {canManage && <Button variant="outline" size="sm" disabled={pending !== null} onClick={() => void remove(profile.id)}>
-            {pending === profile.id ? "Removing…" : "Remove grant"}
+            {pending === profile.id ? __uiText("Removing…") : "Remove grant"}
           </Button>}
         </div>
         <ul className="space-y-2">
@@ -85,12 +86,12 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
             const askFirst = approvalKeys.has(`${agentId}:${tool.id}`);
             return <li key={tool.id} className="flex items-center justify-between gap-4 text-sm">
               <span className="min-w-0 break-all">{actionLabel(tool)}</span>
-              <span className="shrink-0 text-muted-foreground">{askFirst ? "Ask first" : "Allowed"}</span>
+              <span className="shrink-0 text-muted-foreground">{askFirst ? __uiText("Ask first") : __uiText("Allowed")}</span>
             </li>;
           })}
         </ul>
       </div>;
     })}
-    {error && <p role="alert" className="px-4 text-sm text-destructive">{error}</p>}
+    {error && <p role="alert" className="px-4 text-sm text-destructive">{__uiText(error)}</p>}
   </section>;
 }

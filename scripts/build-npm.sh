@@ -44,16 +44,13 @@ fi
 
 # ── Step 3: Bundle CLI with esbuild ────────────────────────────────────────────
 echo "  [3/6] Bundling CLI with esbuild..."
-cd "$REPO_ROOT"
-corepack pnpm --filter @paperclipai/shared build >/dev/null
 cd "$CLI_DIR"
 rm -rf dist
 
 node --input-type=module -e "
 import esbuild from 'esbuild';
-import config, { emitSdkTypes } from './esbuild.config.mjs';
+import config from './esbuild.config.mjs';
 await esbuild.build(config);
-emitSdkTypes();
 "
 
 chmod +x dist/index.js
@@ -61,8 +58,6 @@ chmod +x dist/index.js
 # ── Step 4: Validate bundled entrypoint syntax ─────────────────────────────────
 echo "  [4/6] Verifying bundled entrypoint syntax..."
 node --check "$DIST_DIR/index.js"
-node --check "$DIST_DIR/sdk.js"
-test -f "$DIST_DIR/sdk.d.ts"
 
 # ── Step 5: Back up dev package.json, generate publishable one ─────────────────
 echo "  [5/6] Generating publishable package.json..."

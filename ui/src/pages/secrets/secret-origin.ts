@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { LucideIcon } from "lucide-react";
 import { Activity, Bot, MessageSquare, Plug, Repeat } from "lucide-react";
 
@@ -21,10 +22,10 @@ export interface SecretOriginGroup {
 
 export const SECRET_ORIGIN_GROUPS: SecretOriginGroup[] = [
   { id: "models", label: "Model sign-ins", detail: "Accounts and keys for the models your agents run on", icon: Bot },
-  { id: "connections", label: "Connections", detail: "Tokens for the apps you connected", icon: Plug },
+  { id: "connections", label: __uiText("Connections"), detail: "Tokens for the apps you connected", icon: Plug },
   { id: "chat", label: "Chat channels", detail: "Credentials for chat apps your agents answer in", icon: MessageSquare },
   { id: "routines", label: "Routine webhooks", detail: "Signing secrets for routine triggers", icon: Repeat },
-  { id: "observability", label: "Agent observability", detail: "Headers for your trace exporter", icon: Activity },
+  { id: "observability", label: __uiText("Agent observability"), detail: "Headers for your trace exporter", icon: Activity },
 ];
 
 const UUID = "[0-9a-f]{8}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{12}";

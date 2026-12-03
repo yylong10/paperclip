@@ -27,6 +27,10 @@ export function relocateFileManifestVerification(from: string, to: string, files
     if (verified) verifiedFiles.set(path.join(to, file.path), verified);
   }
 }
+/** Windows does not persist POSIX execute/permission bits. Byte identity and link checks still apply. */
+export function matchesManifestMode(mode: bigint, file: Pick<FileManifestEntry, "executable" | "mode">, platform: NodeJS.Platform = process.platform): boolean {
+  return platform === "win32" || (Boolean(mode & 0o111n) === file.executable && (file.mode === undefined || Number(mode & 0o555n) === file.mode));
+}
 export async function verifyFileManifest(directory: string, files: readonly FileManifestEntry[]): Promise<boolean> {
   return await inspectFileManifest(directory, files) === "verified";
 }
@@ -51,8 +55,7 @@ export async function inspectFileManifest(directory: string, files: readonly Fil
         return withFileIo(async () => {
           const target = path.join(directory, name);
           const stat = await fs.lstat(target, { bigint: true });
-          if (!stat.isFile() || stat.size !== BigInt(file.size) || Boolean(stat.mode & 0o111n) !== file.executable
-            || (file.mode !== undefined && Number(stat.mode & 0o555n) !== file.mode)) return false;
+          if (!stat.isFile() || stat.size !== BigInt(file.size) || !matchesManifestMode(stat.mode, file)) return false;
           const signature = `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeNs}:${stat.ctimeNs}:${stat.mode}`;
           const previous = verifiedFiles.get(target);
           if (previous?.signature === signature && previous.digest === file.sha256) return true;

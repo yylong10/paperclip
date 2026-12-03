@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { StatusCard, StatusCardRefreshPolicy } from "@paperclipai/shared";
 
 /**
@@ -82,9 +83,9 @@ export const STATUS_CARD_LIFECYCLE_PRESENTATION: Record<
     keepsLastSummary: true,
   },
   error: {
-    label: "Error",
+    label: __uiText("Error"),
     dotClassName: "bg-red-500",
-    description: "The last run failed; the last good summary stays visible.",
+    description: __uiText("The last run failed; the last good summary stays visible."),
     dashedBorder: false,
     keepsLastSummary: true,
   },
@@ -103,7 +104,7 @@ export const STATUS_CARD_LIFECYCLE_PRESENTATION: Record<
     keepsLastSummary: true,
   },
   archived: {
-    label: "Archived",
+    label: __uiText("Archived"),
     dotClassName: "bg-muted-foreground/50",
     description: "No auto-updates and no watches. Restore to start watching again.",
     dashedBorder: false,

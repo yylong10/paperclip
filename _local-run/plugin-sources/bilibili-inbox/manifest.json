@@ -1,0 +1,167 @@
+{
+  "id": "local.bilibili-inbox",
+  "apiVersion": 1,
+  "version": "0.2.2",
+  "displayName": "B站收件",
+  "description": "按项目启用的B站双向消息通道，主账号来信唤醒Agent并回复原来源。",
+  "author": "Local",
+  "categories": [
+    "connector"
+  ],
+  "capabilities": [
+    "companies.read",
+    "projects.read",
+    "agents.read",
+    "issues.read",
+    "issue.comments.create",
+    "issue.comments.create_human_attributed",
+    "plugin.state.read",
+    "plugin.state.write",
+    "access.members.read",
+    "activity.log.write",
+    "jobs.schedule",
+    "api.routes.register",
+    "ui.page.register",
+    "ui.sidebar.register",
+    "issue.comments.read",
+    "issues.create",
+    "issues.wakeup"
+  ],
+  "entrypoints": {
+    "worker": "./dist/worker.js",
+    "ui": "./dist/ui"
+  },
+  "jobs": [
+    {
+      "jobKey": "receive",
+      "displayName": "B站收件检查",
+      "description": "私信5分钟，回复与@15分钟；未配置的项目不请求B站。",
+      "schedule": "*/5 * * * *"
+    }
+  ],
+  "instanceConfigSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "title": "启用收件",
+        "default": false
+      },
+      "companyId": {
+        "type": "string",
+        "title": "组织 ID"
+      },
+      "projectId": {
+        "type": "string",
+        "title": "项目 ID"
+      },
+      "agentId": {
+        "type": "string",
+        "title": "接收 Agent ID"
+      },
+      "issueId": {
+        "type": "string",
+        "title": "绑定对话 ID"
+      },
+      "userId": {
+        "type": "string",
+        "title": "绑定用户 ID"
+      },
+      "ownerUid": {
+        "type": "string",
+        "title": "主账号 UID"
+      },
+      "receiverUid": {
+        "type": "string",
+        "title": "接收账号 UID"
+      },
+      "credentialFile": {
+        "type": "string",
+        "title": "本机登录凭据文件"
+      },
+      "dmMinutes": {
+        "type": "integer",
+        "enum": [
+          5
+        ],
+        "title": "私信检查间隔（分钟）"
+      },
+      "feedMinutes": {
+        "type": "integer",
+        "enum": [
+          15
+        ],
+        "title": "提醒检查间隔（分钟）"
+      },
+      "replyEnabled": {
+        "type": "boolean",
+        "title": "启用B站原路回复",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "apiRoutes": [
+    {
+      "routeKey": "status",
+      "method": "GET",
+      "path": "/status",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "pause",
+      "method": "POST",
+      "path": "/pause",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "resume",
+      "method": "POST",
+      "path": "/resume",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "retry-reply",
+      "method": "POST",
+      "path": "/retry-reply",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    }
+  ],
+  "ui": {
+    "slots": [
+      {
+        "type": "page",
+        "id": "bili-inbox-page",
+        "displayName": "B站收件",
+        "exportName": "InboxPage",
+        "routePath": "bilibili-inbox"
+      },
+      {
+        "type": "sidebar",
+        "id": "bili-inbox-sidebar",
+        "displayName": "B站收件",
+        "exportName": "InboxSidebar"
+      }
+    ]
+  }
+}

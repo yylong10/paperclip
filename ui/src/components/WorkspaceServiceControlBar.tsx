@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -70,19 +71,19 @@ function statusMeta(entry: WorkspaceServiceControlEntry): { label: string; unhea
     case "provisioning":
       return { label: "Provisioning…", unhealthy: false };
     case "starting":
-      return { label: "Starting…", unhealthy: false };
+      return { label: __uiText("Starting…"), unhealthy: false };
     case "stopping":
-      return { label: "Stopping…", unhealthy: false };
+      return { label: __uiText("Stopping…"), unhealthy: false };
     case "restarting":
       return { label: "Restarting…", unhealthy: false };
     case "failed":
-      return { label: "Failed", unhealthy: false };
+      return { label: __uiText("Failed"), unhealthy: false };
     case "running":
       return entry.healthStatus === "unhealthy"
-        ? { label: "Unhealthy", unhealthy: true }
-        : { label: "Running", unhealthy: false };
+        ? { label: __uiText("Unhealthy"), unhealthy: true }
+        : { label: __uiText("Running"), unhealthy: false };
     default:
-      return { label: "Stopped", unhealthy: false };
+      return { label: __uiText("Stopped"), unhealthy: false };
   }
 }
 
@@ -182,10 +183,10 @@ function UrlSegment({ entry, compact }: { entry: WorkspaceServiceControlEntry; c
           size="icon-xs"
           disabled={!live}
           className="text-muted-foreground hover:text-foreground"
-          title="Open in new tab"
+          title={__uiText("Open in new tab")}
         >
           {live ? (
-            <a href={safeExternalHttpUrl(entry.url) ?? undefined} target="_blank" rel="noreferrer" aria-label="Open in new tab">
+            <a href={safeExternalHttpUrl(entry.url) ?? undefined} target="_blank" rel="noreferrer" aria-label={__uiText("Open in new tab")}>
               <ExternalLink className="size-3" />
             </a>
           ) : (
@@ -215,12 +216,10 @@ function ActionSlots({
         className="w-13 justify-center"
         disabled={!canStart}
         onClick={() => onAction("start")}
-        aria-label="Start"
-        title="Start"
+        aria-label={__uiText("Start")}
+        title={__uiText("Start")}
       >
-        <Play className="size-3" />
-        Start
-      </Button>
+        <Play className="size-3" />{__uiText("Start")}{" "}</Button>
     );
   }
 
@@ -232,8 +231,8 @@ function ActionSlots({
           size="icon-xs"
           disabled={!canStart}
           onClick={() => onAction("start")}
-          aria-label="Start"
-          title="Start"
+          aria-label={__uiText("Start")}
+          title={__uiText("Start")}
         >
           <Play className="size-3" />
         </Button>
@@ -242,8 +241,8 @@ function ActionSlots({
           size="icon-xs"
           disabled={!canStart}
           onClick={() => onAction("restart")}
-          aria-label="Restart"
-          title="Restart"
+          aria-label={__uiText("Restart")}
+          title={__uiText("Restart")}
           className="border border-border text-foreground"
         >
           <RotateCcw className="size-3" />
@@ -259,8 +258,8 @@ function ActionSlots({
         size="icon-xs"
         disabled={transitional}
         onClick={() => onAction("stop")}
-        aria-label="Stop"
-        title="Stop"
+        aria-label={__uiText("Stop")}
+        title={__uiText("Stop")}
         className="border border-border text-foreground"
       >
         <Square className="size-3" />
@@ -270,8 +269,8 @@ function ActionSlots({
         size="icon-xs"
         disabled={transitional || !canStart}
         onClick={() => onAction("restart")}
-        aria-label="Restart"
-        title="Restart"
+        aria-label={__uiText("Restart")}
+        title={__uiText("Restart")}
         className="border border-border text-foreground"
       >
         <RotateCcw className="size-3" />
@@ -458,7 +457,7 @@ function MultiServiceBar({
                 aria-label={`${runningCount} of ${services.length} services running — show services`}
               >
                 <StatusIndicator entry={aggregateEntry} />
-                <span className="whitespace-nowrap">{runningCount}/{services.length} running</span>
+                <span className="whitespace-nowrap">{runningCount}/{services.length}{" "}{__uiText("running")}</span>
                 <ChevronDown className="size-3 text-muted-foreground" />
               </button>
             </PopoverTrigger>

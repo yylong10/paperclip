@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "../i18n/ui-text.js";
 import type { ActivityEvent } from "@paperclipai/shared";
 
 export interface AssigneeSelection {
@@ -93,7 +94,7 @@ export function currentUserAssigneeOption(currentUserId: string | null | undefin
   if (!currentUserId) return [];
   return [{
     id: assigneeValueFromSelection({ assigneeUserId: currentUserId }),
-    label: "Me",
+    label: __uiText("Me"),
     searchText: currentUserId === "local-board" ? "me board human local-board" : `me human ${currentUserId}`,
   }];
 }

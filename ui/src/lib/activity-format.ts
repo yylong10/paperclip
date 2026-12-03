@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/ui-text";
 import { googleWorkspaceToolTitle, type Agent } from "@paperclipai/shared";
 import type { CompanyUserProfile } from "./company-members";
 import { formatReviewPolicyValue } from "./review-policy";
@@ -23,6 +24,15 @@ interface ActivityFormatOptions {
 }
 
 const ACTIVITY_ROW_VERBS: Record<string, string> = {
+  "company.skills_imported": "导入了 Skill：",
+  "company.skill_deleted": "删除了 Skill：",
+  "company.skill_forked": "创建了受管 Skill：",
+  "company.skill_version_created": "保存了 Skill 版本：",
+  "company.skill_file_updated": "更新了 Skill 文件：",
+  "agent.skills_synced": "同步了岗位 Skill：",
+  "environment.lease_acquired": "取得了执行环境：",
+  "environment.lease_released": "释放了执行环境：",
+  "issue.disposition_repair_scheduled": "安排了任务状态修复：",
   "case.created": "created",
   "case.updated": "updated",
   "case.fields_changed": "updated details on",
@@ -258,7 +268,7 @@ export function formatActivityEntityLabel(entityType: string, details?: Record<s
   const name = readText(details?.name);
   if (entityType === "tool_application" && name) return name;
   if (entityType === "tool_connection" && googleProviderAccessResult(details)) return "the Google Workspace connection";
-  return ENTITY_LABELS[entityType] ?? entityType.replace(/[._]+/g, " ");
+  return uiText(ENTITY_LABELS[entityType] ?? entityType.replace(/[._]+/g, " "));
 }
 
 export function formatActivityOutcome(action: string, details?: Record<string, unknown> | null): string | null {
@@ -560,7 +570,7 @@ export function formatActivityVerb(
   });
   if (structuredChange) return structuredChange;
 
-  return ACTIVITY_ROW_VERBS[action] ?? action.replace(/[._]/g, " ");
+  return uiText(ACTIVITY_ROW_VERBS[action] ?? action.replace(/[._]/g, " "));
 }
 
 export function formatIssueActivityAction(

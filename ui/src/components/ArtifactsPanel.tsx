@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { IssueWorkProduct } from "@paperclipai/shared";
@@ -39,10 +40,10 @@ interface ArtifactsPanelProps {
 type FilterValue = "all" | "in_progress" | "for_review" | "completed";
 
 const FILTERS: Array<{ label: string; value: FilterValue }> = [
-  { label: "All", value: "all" },
-  { label: "In Progress", value: "in_progress" },
+  { label: __uiText("All"), value: "all" },
+  { label: __uiText("In Progress"), value: "in_progress" },
   { label: "For Review", value: "for_review" },
-  { label: "Completed", value: "completed" },
+  { label: __uiText("Completed"), value: "completed" },
 ];
 
 function matchesFilter(wp: IssueWorkProduct, filter: FilterValue): boolean {
@@ -70,16 +71,16 @@ function statusBadge(status: string) {
   switch (status) {
     case "active":
     case "draft":
-      return { label: "In Progress", className: "bg-blue-500/10 text-blue-600 dark:text-blue-400" };
+      return { label: __uiText("In Progress"), className: "bg-blue-500/10 text-blue-600 dark:text-blue-400" };
     case "ready_for_review":
       return { label: "For Review", className: "bg-amber-500/10 text-amber-600 dark:text-amber-400" };
     case "approved":
     case "merged":
-      return { label: "Completed", className: "bg-green-500/10 text-green-600 dark:text-green-400" };
+      return { label: __uiText("Completed"), className: "bg-green-500/10 text-green-600 dark:text-green-400" };
     case "changes_requested":
       return { label: "Changes Requested", className: "bg-orange-500/10 text-orange-600 dark:text-orange-400" };
     case "failed":
-      return { label: "Failed", className: "bg-red-500/10 text-red-600 dark:text-red-400" };
+      return { label: __uiText("Failed"), className: "bg-red-500/10 text-red-600 dark:text-red-400" };
     default:
       return { label: status, className: "bg-muted text-muted-foreground" };
   }
@@ -132,7 +133,7 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
     <div className="flex flex-col h-full" data-artifacts-panel>
       <div className="px-4 py-3 border-b border-border flex items-center gap-2">
         <Package className="h-4 w-4 text-muted-foreground shrink-0" />
-        <h3 className="text-sm font-semibold">Artifacts</h3>
+        <h3 className="text-sm font-semibold">{__uiText("Artifacts")}</h3>
       </div>
 
       {/* Filter chips */}
@@ -157,9 +158,7 @@ export function ArtifactsPanel({ taskId, isAgentWorking, openDocKey, openDocTitl
       <div className="flex-1 overflow-y-auto scrollbar-auto-hide">
         {isLoading ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Loading...
-          </div>
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />{__uiText("Loading...")}{" "}</div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <Package className="h-8 w-8 mx-auto text-muted-foreground/40 mb-3" />
@@ -293,7 +292,7 @@ function DocumentViewer({
             <MarkdownBody>{doc.body}</MarkdownBody>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Document is empty.</p>
+          <p className="text-sm text-muted-foreground">{__uiText("Document is empty.")}</p>
         )}
       </div>
 
@@ -302,15 +301,11 @@ function DocumentViewer({
         <div className="border-t border-border px-4 py-3 bg-background shrink-0">
           <p className="text-(length:--text-micro) text-muted-foreground mb-2">This document needs your review.</p>
           <div className="flex items-center gap-3">
-            <Button size="lg" className="h-11 px-8 text-base font-semibold flex-1 rounded-lg bg-green-700 hover:bg-green-800 text-white border-0" onClick={onApprove}>
-              Approve
-            </Button>
+            <Button size="lg" className="h-11 px-8 text-base font-semibold flex-1 rounded-lg bg-green-700 hover:bg-green-800 text-white border-0" onClick={onApprove}>{__uiText("Approve")}{" "}</Button>
             <Button size="lg" className="h-11 px-8 text-base font-semibold flex-1 rounded-lg bg-red-900 hover:bg-red-950 text-white border-0" onClick={() => {
               onReject?.();
               onBack();
-            }}>
-              Reject
-            </Button>
+            }}>{__uiText("Reject")}{" "}</Button>
           </div>
         </div>
       )}

@@ -21,7 +21,6 @@ import { resolveCompletionContinuation } from "../drivers/completion-continuatio
 import { createInterface } from "node:readline";
 import { deliverAcpxResponse, requireAcpxResponseDelivery } from "../drivers/acpx/response-delivery.js";
 import { createAcpxSidecarHostEnvironment } from "../drivers/acpx/environment.js";
-import { acpxCredentialFileSourcePath } from "../drivers/acpx/credential-file.js";
 
 import type {
   AcpElicitationContext,
@@ -359,7 +358,6 @@ async function dispatch(
       {
         candidateAdmission: params.candidateAdmission,
         runtimeDirectory: params.runtimeDirectory,
-        ...(params.harnessStateDirectory === undefined ? {} : { harnessStateDirectory: params.harnessStateDirectory }),
         normalizedSessionId: params.normalizedSessionId,
         workingDirectory: params.workingDirectory,
         agent: params.agent,
@@ -381,7 +379,6 @@ async function dispatch(
           MCP_TOOL_TIMEOUT: String(60 * 60 * 1_000),
         } : createAcpxSidecarHostEnvironment(process.env, params.agent, params.normalizedSessionId),
         expectedIdentity: params.expectedIdentity,
-        managedCredentialSourcePath: acpxCredentialFileSourcePath(process.env),
         assignedMcpTransport: "prp",
         semanticTools: {
           tools: params.tools,
@@ -1719,9 +1716,6 @@ function parseOpenParams(
   return {
     ...(candidateAdmission ? { candidateAdmission } : {}),
     runtimeDirectory: requiredText(value.runtimeDirectory, "runtimeDirectory"),
-    ...(value.harnessStateDirectory === undefined
-      ? {}
-      : { harnessStateDirectory: requiredText(value.harnessStateDirectory, "harnessStateDirectory") }),
     normalizedSessionId: boundedIdentity(
       value.normalizedSessionId,
       "normalizedSessionId",

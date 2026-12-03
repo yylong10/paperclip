@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/lib/router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -426,9 +427,9 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search skills"
+                placeholder={__uiText("Search skills")}
                 className="h-8 w-full pl-8 sm:w-56"
-                aria-label="Search skills"
+                aria-label={__uiText("Search skills")}
               />
             </div>
             <Button asChild variant="outline" size="sm" className="shrink-0">
@@ -470,9 +471,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                 onClick={() => toggleSkill(key, false)}
                 className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-400/50 px-2 py-0.5 font-medium transition-colors hover:bg-amber-100/60 dark:hover:bg-amber-900/30"
               >
-                <X className="h-3 w-3" />
-                Remove
-              </button>
+                <X className="h-3 w-3" />{__uiText("Remove")}{" "}</button>
             </div>
           ))}
         </div>
@@ -557,9 +556,7 @@ function SaveStatusChip({
   if (pending) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Saving…
-      </span>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{__uiText("Saving…")}{" "}</span>
     );
   }
   if (error) {
@@ -580,9 +577,7 @@ function SaveStatusChip({
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-(--status-task-done)">
-      <CheckCircle2 className="h-3.5 w-3.5" />
-      Saved
-    </span>
+      <CheckCircle2 className="h-3.5 w-3.5" />{__uiText("Saved")}{" "}</span>
   );
 }
 

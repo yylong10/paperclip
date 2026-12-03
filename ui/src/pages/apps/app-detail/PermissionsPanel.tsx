@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Check, FlaskConical, Loader2, RefreshCw, Search, ShieldQuestion } from "lucide-react";
@@ -140,7 +141,7 @@ function AgentAccessSection({
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4">
         <h2 className="text-sm text-muted-foreground">Which agents can use this connection?</h2>
-        {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+        {disabled ? <span className="text-xs text-muted-foreground">{__uiText("Saving…")}</span> : null}
       </div>
 
       {canManage ? (
@@ -168,7 +169,7 @@ function AgentAccessSection({
               },
               {
                 value: "all",
-                title: "Any agent",
+                title: __uiText("Any agent"),
                 description: "Available across your company.",
               },
             ]}
@@ -182,7 +183,7 @@ function AgentAccessSection({
               triggerLabel={access.agentIds.size === 0
                 ? "Choose agents"
                 : `${access.agentIds.size} ${access.agentIds.size === 1 ? "agent" : "agents"} selected`}
-              emptyMessage="You cannot edit any agents yet."
+              emptyMessage={__uiText("You cannot edit any agents yet.")}
               isAgentDisabled={(agent) => requiredAgentIds.has(agent.id)}
               getDescription={(agent) => requiredAgentIds.has(agent.id) ? "Required by this connection's install setting" : agent.title}
               onChange={(agentIds) => onSave({
@@ -261,10 +262,10 @@ export function ActionsSection({
     <TooltipProvider>
     <section className="flex flex-col gap-3">
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-4">
-        <h2 className="text-sm text-muted-foreground">Actions</h2>
+        <h2 className="text-sm text-muted-foreground">{__uiText("Actions")}</h2>
         {canConfigure ? (
           <div className="flex items-center gap-2">
-            {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+            {disabled ? <span className="text-xs text-muted-foreground">{__uiText("Saving…")}</span> : null}
             <Button
               variant="ghost"
               size="sm"
@@ -321,7 +322,7 @@ export function ActionsSection({
           <ActionGroup
             key={`read:${needle}:${kindFilter}`}
             kind="read"
-            label="Read"
+            label={__uiText("Read", "permission")}
             title={`Read (${visibleRead.length})`}
             actions={visibleRead}
             connectionId={connectionId}
@@ -470,8 +471,7 @@ function ActionGroup({
       </div>
       {visibleLimit < actions.length ? (
         <div className="border-t border-border px-2 py-2">
-          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-            Show more {kind} actions
+          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>{__uiText("Show more")}{" "}{kind} actions
           </Button>
         </div>
       ) : null}
@@ -485,9 +485,9 @@ const PERMISSION_OPTIONS: Array<{
   description: string;
   icon: typeof Ban;
 }> = [
-  { value: "off", label: "Off", description: "Agents cannot run this action.", icon: Ban },
-  { value: "ask", label: "Ask first", description: "A human must approve each call.", icon: ShieldQuestion },
-  { value: "allowed", label: "Allowed", description: "Runs without approval.", icon: Check },
+  { value: "off", label: __uiText("Off"), description: __uiText("Agents cannot run this action."), icon: Ban },
+  { value: "ask", label: __uiText("Ask first"), description: __uiText("A human must approve each call."), icon: ShieldQuestion },
+  { value: "allowed", label: __uiText("Allowed"), description: "Runs without approval.", icon: Check },
 ];
 
 const ActionRow = memo(function ActionRow({
@@ -590,9 +590,7 @@ const ActionRow = memo(function ActionRow({
             </span>
           )}
           <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setTestOpen(true)}>
-            <FlaskConical aria-hidden />
-            Test
-          </Button>
+            <FlaskConical aria-hidden />{__uiText("Test")}{" "}</Button>
         </div>
       </div>
       {testOpen ? <ActionTestDialog

@@ -1,0 +1,293 @@
+{
+  "id": "mdaamirg.boardroom",
+  "apiVersion": 1,
+  "version": "0.1.1",
+  "displayName": "讨论室",
+  "description": "由用户主持，邀请多个 Agent 讨论并形成结论，随后转为 Paperclip 任务。",
+  "author": "MdAamirG",
+  "categories": [
+    "ui"
+  ],
+  "capabilities": [
+    "database.namespace.migrate",
+    "database.namespace.read",
+    "database.namespace.write",
+    "agents.read",
+    "projects.read",
+    "agent.sessions.create",
+    "agent.sessions.send",
+    "agent.sessions.close",
+    "access.members.read",
+    "issues.read",
+    "issues.create",
+    "issue.documents.write",
+    "issue.documents.read",
+    "activity.log.write",
+    "events.subscribe",
+    "jobs.schedule",
+    "api.routes.register",
+    "ui.page.register",
+    "ui.sidebar.register",
+    "ui.action.register"
+  ],
+  "entrypoints": {
+    "worker": "./dist/worker.js",
+    "ui": "./dist/ui"
+  },
+  "database": {
+    "namespaceSlug": "boardroom",
+    "migrationsDir": "migrations",
+    "coreReadTables": [
+      "companies",
+      "heartbeat_runs",
+      "cost_events",
+      "agents",
+      "issues"
+    ]
+  },
+  "jobs": [
+    {
+      "jobKey": "round-sweep",
+      "displayName": "轮次状态巡检",
+      "description": "核对实时事件遗漏的发言结果，并继续处理空闲的讨论轮次。",
+      "schedule": "* * * * *"
+    }
+  ],
+  "apiRoutes": [
+    {
+      "routeKey": "rooms.list",
+      "method": "GET",
+      "path": "/rooms",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rooms.create",
+      "method": "POST",
+      "path": "/rooms",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rooms.get",
+      "method": "GET",
+      "path": "/rooms/:roomId",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rooms.update",
+      "method": "PATCH",
+      "path": "/rooms/:roomId",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "participants.add",
+      "method": "POST",
+      "path": "/rooms/:roomId/participants",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "participants.remove",
+      "method": "DELETE",
+      "path": "/rooms/:roomId/participants/:agentId",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "messages.list",
+      "method": "GET",
+      "path": "/rooms/:roomId/messages",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "messages.send",
+      "method": "POST",
+      "path": "/rooms/:roomId/messages",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rounds.list",
+      "method": "GET",
+      "path": "/rooms/:roomId/rounds",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "costs.get",
+      "method": "GET",
+      "path": "/rooms/:roomId/costs",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rounds.pause",
+      "method": "POST",
+      "path": "/rooms/:roomId/rounds/:roundId/pause",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rounds.resume",
+      "method": "POST",
+      "path": "/rooms/:roomId/rounds/:roundId/resume",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rounds.stop",
+      "method": "POST",
+      "path": "/rooms/:roomId/rounds/:roundId/stop",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "rooms.close",
+      "method": "POST",
+      "path": "/rooms/:roomId/close",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "decision.update",
+      "method": "PATCH",
+      "path": "/rooms/:roomId/decision",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "work.create",
+      "method": "POST",
+      "path": "/rooms/:roomId/work",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "work-links.add",
+      "method": "POST",
+      "path": "/rooms/:roomId/work-links",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "body",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "work-links.remove",
+      "method": "DELETE",
+      "path": "/rooms/:roomId/work-links/:issueId",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "query",
+        "key": "companyId"
+      }
+    },
+    {
+      "routeKey": "issues.rooms",
+      "method": "GET",
+      "path": "/issues/:issueId/rooms",
+      "auth": "board",
+      "capability": "api.routes.register",
+      "companyResolution": {
+        "from": "issue",
+        "param": "issueId"
+      }
+    }
+  ],
+  "ui": {
+    "slots": [
+      {
+        "type": "page",
+        "id": "boardroom-page",
+        "displayName": "讨论室",
+        "exportName": "BoardroomPage",
+        "routePath": "boardroom"
+      },
+      {
+        "type": "sidebar",
+        "id": "boardroom-sidebar",
+        "displayName": "讨论室",
+        "exportName": "BoardroomSidebarLink"
+      },
+      {
+        "type": "toolbarButton",
+        "id": "boardroom-from-room-chip",
+        "displayName": "来源讨论室",
+        "exportName": "FromRoomChip",
+        "entityTypes": [
+          "issue"
+        ]
+      }
+    ]
+  }
+}

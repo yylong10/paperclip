@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
@@ -322,7 +323,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           className="min-h-(--sz-220px) bg-slate-900 font-mono text-(length:--text-compact) leading-relaxed text-slate-100 placeholder:text-slate-500 focus-visible:ring-slate-400"
         />
         {localParseError ? (
-          <p className="text-xs text-amber-600">{localParseError}</p>
+          <p className="text-xs text-amber-600">{__uiText(localParseError)}</p>
         ) : (
           <p className="text-xs text-muted-foreground">
             Paste an MCP config — the snippet a README tells you to copy.
@@ -335,7 +336,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           onClick={() => importMutation.mutate(draftText)}
           disabled={!canSubmit || Boolean(localParseError)}
         >
-          {importMutation.isPending ? "Checking…" : "Check config"}
+          {importMutation.isPending ? __uiText("Checking…") : "Check config"}
         </Button>
         <span className="text-xs text-muted-foreground">
           We'll read it and show what we found before anything is saved.
@@ -449,9 +450,7 @@ function DraftCard({
       </div>
 
       {onCheck ? (
-        <label className="mt-4 block max-w-sm space-y-1 text-xs font-medium text-foreground">
-          Connection name
-          <Input
+        <label className="mt-4 block max-w-sm space-y-1 text-xs font-medium text-foreground">{__uiText("Connection name")}{" "}<Input
             value={connectionName}
             onChange={(event) => onConnectionNameChange(event.target.value)}
             placeholder={draft.name}
@@ -542,7 +541,7 @@ function CatalogReview({
         </Button>
       </div>
       <ActionGroup
-        title="Read-only"
+        title={__uiText("Read-only")}
         actions={result.actions.readOnly}
         enabled={enabled}
         onToggle={onToggle}

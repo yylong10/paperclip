@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { attentionCardKind, attentionCardType, type AttentionCardType, type AttentionItem } from "@paperclipai/shared";
@@ -48,9 +49,9 @@ export function needsYouCardLabel(item: AttentionItem): string {
 export type NeedsYouSection = "decisions" | "problems" | "updates";
 
 export const NEEDS_YOU_SECTIONS: Record<NeedsYouSection, { title: string }> = {
-  decisions: { title: "Decisions" },
+  decisions: { title: __uiText("Decisions") },
   problems: { title: "Problems" },
-  updates: { title: "Updates" },
+  updates: { title: __uiText("Updates") },
 };
 
 export function needsYouSection(item: AttentionItem): NeedsYouSection {

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface ShortcutEntry {
@@ -15,18 +16,18 @@ interface ShortcutSection {
 
 const sections: ShortcutSection[] = [
   {
-    title: "Inbox",
+    title: __uiText("Inbox"),
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
+      { keys: ["j"], label: __uiText("Move down") },
+      { keys: ["↓"], label: __uiText("Move down") },
+      { keys: ["k"], label: __uiText("Move up") },
+      { keys: ["↑"], label: __uiText("Move up") },
       { keys: ["←"], label: "Collapse selected group" },
       { keys: ["→"], label: "Expand selected group" },
       { keys: ["Enter"], label: "Open selected item" },
       { keys: ["a"], label: "Archive item" },
       { keys: ["y"], label: "Archive item" },
-      { keys: ["r"], label: "Mark as read" },
+      { keys: ["r"], label: __uiText("Mark as read") },
       { keys: ["U"], label: "Mark as unread" },
     ],
   },
@@ -39,12 +40,12 @@ const sections: ShortcutSection[] = [
     ],
   },
   {
-    title: "Decisions",
+    title: __uiText("Decisions"),
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
+      { keys: ["j"], label: __uiText("Move down") },
+      { keys: ["↓"], label: __uiText("Move down") },
+      { keys: ["k"], label: __uiText("Move up") },
+      { keys: ["↑"], label: __uiText("Move up") },
       { keys: ["Enter"], label: "Open or close selected decision" },
       { keys: ["x"], label: "Dismiss selected decision" },
     ],
@@ -53,7 +54,7 @@ const sections: ShortcutSection[] = [
     title: "Global",
     shortcuts: [
       { keys: ["/"], label: "Search current page or quick search" },
-      { keys: ["c"], label: "New task" },
+      { keys: ["c"], label: __uiText("New task") },
       { keys: ["["], label: "Toggle sidebar" },
       { keys: ["]"], label: "Toggle panel" },
       { keys: ["?"], label: "Show keyboard shortcuts" },
@@ -123,7 +124,7 @@ export function KeyboardShortcutsCheatsheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden" showCloseButton={false}>
         <DialogHeader className="px-5 pt-5 pb-3">
-          <DialogTitle className="text-base">Keyboard shortcuts</DialogTitle>
+          <DialogTitle className="text-base">{__uiText("Keyboard shortcuts")}</DialogTitle>
         </DialogHeader>
         <KeyboardShortcutsCheatsheetContent />
       </DialogContent>

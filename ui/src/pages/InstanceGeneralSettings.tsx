@@ -1,3 +1,6 @@
+import { api } from "@/api/client";
+import { UiMessage } from "@/i18n/ui-message";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PatchInstanceGeneralSettings, BackupRetentionPolicy } from "@paperclipai/shared";
@@ -28,12 +31,18 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   const [actionError, setActionError] = useState<string | null>(null);
 
   const signOutMutation = useSignOut();
+  const telemetryQuery = useQuery({
+    queryKey: ["instance-telemetry-status"],
+    queryFn: () => api.get<{ enabled: boolean; configuredEnabled: boolean; environmentDisabled: boolean; doNotTrack: boolean }>("/instance/settings/telemetry-status"),
+    refetchInterval: 30000,
+  });
+
 
   useEffect(() => {
     if (embedded) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "General" },
+      { label: __uiText("Settings"), href: "/company/settings" },
+      { label: __uiText("General") },
     ]);
   }, [embedded, setBreadcrumbs]);
 
@@ -64,7 +73,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   });
 
   if (generalQuery.isLoading || generalView.kind === "reconnecting" || healthQuery.isLoading) {
-    return <div className="text-sm text-muted-foreground">Loading general settings...</div>;
+    return <div className="text-sm text-muted-foreground">{__uiText("Loading general settings...")}</div>;
   }
 
   if (generalView.kind === "error") {
@@ -72,7 +81,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <QueryErrorState
         size={embedded ? "panel" : "page"}
         error={generalQuery.error}
-        action="load general settings"
+        action={__uiText("load general settings")}
         onRetry={generalView.retry}
         retrying={generalView.isFetching}
       />
@@ -106,26 +115,36 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">General</h1>
+            <h1 className="text-lg font-semibold">{__uiText("General")}</h1>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Configure instance-wide preferences
-            {visibleTopics.length > 0 ? <> including {topicSummary}</> : null}.
+          <p className="text-sm text-muted-foreground">{__uiText("Configure instance-wide preferences")}{visibleTopics.length > 0 ? <> including {topicSummary}</> : null}.
           </p>
         </div>
       ) : null}
 
       {visibleActionError && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {visibleActionError}
+          {__uiText(visibleActionError)}
         </div>
       )}
+
+      <section className="rounded-lg border border-border p-4 space-y-3" aria-label="遥测状态">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-sm font-semibold">Paperclip 遥测</h2>
+          <span role="status" className="text-sm font-medium">{telemetryQuery.isError ? "状态获取失败" : !telemetryQuery.data ? "正在读取…" : telemetryQuery.data.enabled ? "已开启" : "已关闭"}</span>
+        </div>
+        {telemetryQuery.data && <div className="text-sm text-muted-foreground space-y-1">
+          <p>配置文件：{telemetryQuery.data.configuredEnabled ? "允许遥测" : "已关闭遥测"}</p>
+          <p>启动环境禁用：{telemetryQuery.data.environmentDisabled ? "已生效" : "未设置"}；DO_NOT_TRACK：{telemetryQuery.data.doNotTrack ? "已生效" : "未设置"}</p>
+        </div>}
+        <p className="text-xs text-muted-foreground">只读状态，由服务端实际配置计算；每30秒刷新。修改配置后须重启服务。仅表示 Paperclip 产品遥测，不包含各模型工具自身的遥测或正常模型请求。</p>
+      </section>
 
       {showDeploymentStatus && (
       <section>
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Deployment and auth</h2>
+            <h2 className="text-sm font-semibold">{__uiText("Deployment and auth")}</h2>
             <ModeBadge
               deploymentMode={healthQuery.data?.deploymentMode}
               deploymentExposure={healthQuery.data?.deploymentExposure}
@@ -133,22 +152,22 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
           <div className="text-sm text-muted-foreground">
             {healthQuery.data?.deploymentMode === "local_trusted"
-              ? "Local trusted mode is optimized for a local operator. Browser requests run as local board context and no sign-in is required."
+              ? __uiText("Local trusted mode is optimized for a local operator. Browser requests run as local board context and no sign-in is required.")
               : healthQuery.data?.deploymentExposure === "public"
-                ? "Authenticated public mode requires sign-in for board access and is intended for public URLs."
-                : "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments."}
+                ? __uiText("Authenticated public mode requires sign-in for board access and is intended for public URLs.")
+                : __uiText("Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments.")}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <StatusBox
-              label="Auth readiness"
+              label={__uiText("Auth readiness")}
               value={healthQuery.data?.authReady ? "Ready" : "Not ready"}
             />
             <StatusBox
-              label="Bootstrap status"
+              label={__uiText("Bootstrap status")}
               value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? "Setup required" : "Ready"}
             />
             <StatusBox
-              label="Bootstrap invite"
+              label={__uiText("Bootstrap invite")}
               value={healthQuery.data?.bootstrapInviteActive ? "Active" : "None"}
             />
           </div>
@@ -160,18 +179,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Censor username in logs</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Hide the username segment in home-directory paths and similar operator-visible log output. Standalone
-              username mentions outside of paths are not yet masked in the live transcript view. This is off by
-              default.
-            </p>
+            <h2 className="text-sm font-semibold">{__uiText("Censor username in logs")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{__uiText("Hide the username segment in home-directory paths and similar operator-visible log output. Standalone username mentions outside of paths are not yet masked in the live transcript view. This is off by default.")}{" "}</p>
           </div>
           <ToggleSwitch
             checked={censorUsernameInLogs}
             onCheckedChange={() => updateGeneralMutation.mutate({ censorUsernameInLogs: !censorUsernameInLogs })}
             disabled={updateGeneralMutation.isPending || signOutMutation.isPending}
-            aria-label="Toggle username log censoring"
+            aria-label={__uiText("Toggle username log censoring")}
           />
         </div>
       </section>
@@ -181,16 +196,12 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Backup retention</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure how long automatic database backups are retained. Backups run roughly
-              every hour and are compressed with gzip. Within the daily window all backups are
-              kept; beyond that, one backup per week and one per month are preserved.
-            </p>
+            <h2 className="text-sm font-semibold">{__uiText("Backup retention")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{__uiText("Configure how long automatic database backups are retained. Backups run roughly every hour and are compressed with gzip. Within the daily window all backups are kept; beyond that, one backup per week and one per month are preserved.")}{" "}</p>
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Daily</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{__uiText("Daily")}</h3>
             <div className="flex flex-wrap gap-2">
               {DAILY_RETENTION_PRESETS.map((days) => {
                 const active = backupRetention.dailyDays === days;
@@ -211,7 +222,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                       })
                     }
                   >
-                    <div className="text-sm font-medium">{days} days</div>
+                    <div className="text-sm font-medium">{days}{" "}{__uiText("days")}</div>
                   </button>
                 );
               })}
@@ -219,7 +230,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Weekly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{__uiText("Weekly")}</h3>
             <div className="flex flex-wrap gap-2">
               {WEEKLY_RETENTION_PRESETS.map((weeks) => {
                 const active = backupRetention.weeklyWeeks === weeks;
@@ -249,7 +260,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{__uiText("Monthly")}</h3>
             <div className="flex flex-wrap gap-2">
               {MONTHLY_RETENTION_PRESETS.map((months) => {
                 const active = backupRetention.monthlyMonths === months;
@@ -285,39 +296,31 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">AI feedback sharing</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Control whether thumbs up and thumbs down votes can send the voted AI output to
-              Paperclip Labs. Votes are always saved locally.
-            </p>
+            <h2 className="text-sm font-semibold">{__uiText("AI feedback sharing")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{__uiText("Control whether thumbs up and thumbs down votes can send the voted AI output to Paperclip Labs. Votes are always saved locally.")}{" "}</p>
             {FEEDBACK_TERMS_URL ? (
               <a
                 href={FEEDBACK_TERMS_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              >
-                Read our terms of service
-              </a>
+              >{__uiText("Read our terms of service")}{" "}</a>
             ) : null}
           </div>
           {feedbackDataSharingPreference === "prompt" ? (
-            <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">
-              No default is saved yet. The next thumbs up or thumbs down choice will ask once and
-              then save the answer here.
-            </div>
+            <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">{__uiText("No default is saved yet. The next thumbs up or thumbs down choice will ask once and then save the answer here.")}{" "}</div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {[
               {
                 value: "allowed",
-                label: "Always allow",
-                description: "Share voted AI outputs automatically.",
+                label: __uiText("Always allow"),
+                description: __uiText("Share voted AI outputs automatically."),
               },
               {
                 value: "not_allowed",
-                label: "Don't allow",
-                description: "Keep voted AI outputs local only.",
+                label: __uiText("Don't allow"),
+                description: __uiText("Keep voted AI outputs local only."),
               },
             ].map((option) => {
               const active = feedbackDataSharingPreference === option.value;
@@ -349,11 +352,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
             })}
           </div>
           <p className="text-xs text-muted-foreground">
-            To retest the first-use prompt in local dev, remove the{" "}
-            <code>feedbackDataSharingPreference</code> key from the{" "}
-            <code>instance_settings.general</code> JSON row for this instance, or set it back to{" "}
-            <code>"prompt"</code>. Unset and <code>"prompt"</code> both mean no default has been
-            chosen yet.
+            <UiMessage source="To retest the first-use prompt in local dev, remove the {preferenceKey} key from the {settingsTable} JSON row for this instance, or set it back to {prompt}. Unset and {prompt} both mean no default has been chosen yet." values={{preferenceKey:<code>feedbackDataSharingPreference</code>,settingsTable:<code>instance_settings.general</code>,prompt:<code>"prompt"</code>}} />
           </p>
         </div>
       </section>
@@ -364,10 +363,8 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Sign out</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Sign out of this Paperclip instance. You will be redirected to the login page.
-            </p>
+            <h2 className="text-sm font-semibold">{__uiText("Sign out")}</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">{__uiText("Sign out of this Paperclip instance. You will be redirected to the login page.")}{" "}</p>
           </div>
           <Button
             variant="outline"
@@ -379,7 +376,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
             }}
           >
             <LogOut className="size-4" />
-            {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+            {signOutMutation.isPending ? __uiText("Signing out...") : __uiText("Sign out")}
           </Button>
         </div>
       </section>
@@ -392,7 +389,7 @@ function StatusBox({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1">
       <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="text-sm font-medium">{value}</div>
+      <div className="text-sm font-medium">{__uiText(value)}</div>
     </div>
   );
 }

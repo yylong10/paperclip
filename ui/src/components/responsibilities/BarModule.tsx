@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -219,7 +220,7 @@ function VisualizationMenu({
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         ) : null}
-        {onRemove ? <DropdownMenuItem variant="destructive" onSelect={onRemove}>Remove</DropdownMenuItem> : null}
+        {onRemove ? <DropdownMenuItem variant="destructive" onSelect={onRemove}>{__uiText("Remove")}</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -325,7 +326,7 @@ function SetVisualizations({
               disabled={remove.isPending || !removing}
               onClick={() => removing && remove.mutate(removing, { onSuccess: () => setRemoving(null) })}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? __uiText("Removing…") : __uiText("Remove")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -422,9 +423,7 @@ export function BarModule({
       {talking ? (
         <p className="text-sm text-muted-foreground" data-bar-talking="">
           Talking it through with {talkingWith}.{" "}
-          <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-            Open the conversation
-          </Link>
+          <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">{__uiText("Open the conversation")}{" "}</Link>
         </p>
       ) : null}
       {conversation.start.error ? (

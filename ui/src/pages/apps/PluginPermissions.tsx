@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -196,14 +197,12 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
       {stale.length > 0 ? (
         <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 text-sm text-muted-foreground">
           Couldn’t refresh these permissions, so changes are paused.
-          <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={stale.some((query) => query.isFetching)} onClick={() => stale.forEach((query) => void query.refetch())}>
-            Try again
-          </Button>
+          <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={stale.some((query) => query.isFetching)} onClick={() => stale.forEach((query) => void query.refetch())}>{__uiText("Try again")}{" "}</Button>
         </p>
       ) : null}
       {saveError ? (
         <p role="alert" className="px-4 text-sm text-destructive">
-          Couldn’t save that. {saveError}
+          Couldn’t save that. {__uiText(saveError)}
         </p>
       ) : null}
     </>

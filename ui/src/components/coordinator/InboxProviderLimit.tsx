@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type { AttentionItem, AttentionProviderLimit } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
@@ -65,7 +66,7 @@ export function InboxProviderLimit({ item, evidence }: { item: AttentionItem; ev
     </p>}
     {!scheduled.length && !manual.length && <p className="text-sm text-muted-foreground">Retry requested. Waiting for work to resume.</p>}
     {manual.length > 0 && <p className="text-sm text-muted-foreground">Open the affected task to retry it when capacity is available.</p>}
-    <details><summary className="cursor-pointer text-sm">View {tasks.length} {taskLabel(tasks.length)}</summary>
+    <details><summary className="cursor-pointer text-sm">{__uiText("View")}{" "}{tasks.length} {taskLabel(tasks.length)}</summary>
       <ul className="mt-2 space-y-2">{tasks.map(member => {
         const task = member.relatedIssue!;
         const limit = member.providerLimit!;

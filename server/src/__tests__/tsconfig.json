@@ -18,6 +18,9 @@
     "paths": {
       "@daytonaio/sdk": [
         "../../scripts/typecheck-stubs/daytona-sdk.d.ts"
+      ],
+      "@paperclipai/shared/telemetry": [
+        "../../../packages/shared/dist/telemetry/index.d.ts"
       ]
     }
   },

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, type ReactNode } from "react";
 import { Filter, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ export function ToolbarFilterPopover({
             variant="outline"
             size="icon"
             className="design-toolbar-button design-toolbar-icon relative"
-            title={active ? `Filters: ${activeCount}` : "Filter"}
+            title={active ? `Filters: ${activeCount}` : __uiText("Filter")}
             aria-label={active ? `${label} (${activeCount})` : label}
             data-active={active}
             {...(triggerDataAttr ? { [triggerDataAttr]: "" } : {})}
@@ -55,11 +56,9 @@ export function ToolbarFilterPopover({
         </PopoverTrigger>
         <PopoverContent align={align} className={cn("p-0", contentClassName)} aria-label={contentLabel}>
           <FlyoutHeader className="flex items-center justify-between">
-            <span>Filters</span>
+            <span>{__uiText("Filters")}</span>
             {active && onClear ? (
-              <Button type="button" variant="ghost" size="xs" onClick={onClear}>
-                Clear
-              </Button>
+              <Button type="button" variant="ghost" size="xs" onClick={onClear}>{__uiText("Clear")}{" "}</Button>
             ) : null}
           </FlyoutHeader>
           {children}

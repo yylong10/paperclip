@@ -102,7 +102,6 @@ import { cloudControlMiddleware } from "./middleware/cloud-control.js";
 import { runnerCallOutcomeMiddleware } from "./middleware/runner-call-outcome.js";
 import { cloudRoutes } from "./routes/cloud.js";
 import { cloudInferenceInternalProxyRoutes, cloudInferenceRoutes } from "./routes/cloud-inference.js";
-import { onboardingTelemetryRoutes } from "./routes/onboarding-telemetry.js";
 import {
   createCloudTrialInferenceController,
   setDefaultCloudTrialInferenceController,
@@ -132,12 +131,6 @@ import { environmentService } from "./services/environments.js";
 import { environmentRuntimeService } from "./services/environment-runtime.js";
 import { projectRoutes } from "./routes/projects.js";
 import { issueRoutes } from "./routes/issues.js";
-import { headlessIdentityRoutes } from "./routes/headless-identity.js";
-import { headlessChannelsSchemasRoutes } from "./routes/headless-channels-schemas.js";
-import { headlessQueuesEventsRoutes } from "./routes/headless-queues-events.js";
-import { createClaimLeaseExpiryWorker } from "./services/headless-task-queue.js";
-import { createManagedChannelPoolWorker } from "./services/headless-channel-admin.js";
-import { createScheduledBoardPostsWorker } from "./services/headless-events-schedules-interactions.js";
 import { linkPreviewRoutes } from "./routes/link-previews.js";
 import { issueTreeControlRoutes } from "./routes/issue-tree-control.js";
 import { caseRoutes } from "./routes/cases.js";
@@ -269,6 +262,7 @@ import {
   buildHostServices,
   flushPluginLogBuffer,
 } from "./services/plugin-host-services.js";
+import {createPluginStreamBus} from './services/plugin-stream-bus.js';
 import { createPluginEventBus } from "./services/plugin-event-bus.js";
 import { setPluginEventBus } from "./services/activity-log.js";
 import { createPluginDevWatcher } from "./services/plugin-dev-watcher.js";
@@ -784,17 +778,6 @@ export async function createApp(
   api.use(openApiRoutes());
   api.use("/cloud", cloudRoutes());
   api.use(cloudInferenceRoutes(db, cloudTrialInferenceController));
-  api.use(onboardingTelemetryRoutes());
-  const headlessHeartbeat = heartbeatService(db, { pluginWorkerManager: workerManager });
-  api.use(headlessIdentityRoutes(db, { deploymentMode: opts.deploymentMode }));
-  api.use(headlessChannelsSchemasRoutes(db, {
-    deploymentMode: opts.deploymentMode,
-    heartbeat: headlessHeartbeat,
-  }));
-  api.use(headlessQueuesEventsRoutes(db, {
-    deploymentMode: opts.deploymentMode,
-    heartbeat: headlessHeartbeat,
-  }));
   api.use("/companies", companyRoutes(db, opts.storageService));
   api.use(llmRoutes(db));
   api.use(folderRoutes(db));
@@ -983,6 +966,7 @@ export async function createApp(
   if (serverMetrics) api.use(instanceServerMetricsRoutes(serverMetrics));
   const pluginRegistry = pluginRegistryService(db);
   const eventBus = createPluginEventBus();
+  const streamBus=createPluginStreamBus();
   setPluginEventBus(eventBus);
   const jobStore = pluginJobStore(db);
   const lifecycle = pluginLifecycleManager(db, { workerManager });
@@ -1083,6 +1067,7 @@ export async function createApp(
     {
       workerManager,
       eventBus,
+      streamBus,
       jobScheduler: scheduler,
       jobStore,
       toolDispatcher,
@@ -1134,14 +1119,14 @@ export async function createApp(
       { scheduler, jobStore },
       { workerManager },
       { toolDispatcher },
-      { workerManager },
+      { workerManager,streamBus },
       { toolGateway },
     ),
   );
   api.use(
     adapterRoutes({
       db,
-      resolveRunnerTarget: (companyId, environmentId) => resolveAgentRunnerTargetForCompany(db, companyId, environmentId, undefined, workerManager),
+      resolveRunnerTarget: (companyId, environmentId) => resolveAgentRunnerTargetForCompany(db, companyId, environmentId),
       getNativeRunnerEnabled: async () =>
         (await instanceSettingsService(db).getExperimental())
           .enableNativeRunner === true,
@@ -1433,12 +1418,6 @@ export async function createApp(
   const importSpoolCleanup = registerImportSpoolCleanupWork(db, deliveryWork,
     resolveDefaultImportTransferSpoolRoot(), () => !isWarmStandby() && !isIdleTaskDrainActive());
   registerBrowserUseCleanup(deliveryWork, browserUse, () => !isIdleTaskDrainActive());
-  deliveryWork.register(DELIVERY_QUEUES.claimLeaseExpiry, createClaimLeaseExpiryWorker(db).deliveryTask);
-  deliveryWork.register(DELIVERY_QUEUES.scheduledBoardPosts, createScheduledBoardPostsWorker(db).deliveryTask);
-  deliveryWork.register(
-    DELIVERY_QUEUES.managedChannelPools,
-    createManagedChannelPoolWorker(db, heartbeatService(db)).deliveryTask,
-  );
 
 
   void companyTransferRunService
@@ -1458,7 +1437,9 @@ export async function createApp(
     logger.error({ err }, "Failed to initialize plugin tool dispatcher");
   });
   const devWatcher = managedAutoInstallKeys !== null ? null : createPluginDevWatcher(
-    lifecycle,
+    // File reload must rebuild host services; a bare worker restart reuses
+    // disposed agent-session closures after host-service cleanup.
+    pluginLifecycleManager(db, { workerManager, loader }),
     async (pluginId) =>
       (await pluginRegistry.getById(pluginId))?.packagePath ?? null,
     undefined,

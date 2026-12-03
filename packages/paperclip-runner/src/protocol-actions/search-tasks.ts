@@ -95,19 +95,7 @@ export const searchTasksAction = {
           "cursor": {
             "type": "string",
             "format": "uuid",
-            "description": "The nextCursor from the previous page. Keep query, statuses, labelFilter, and channel unchanged. Omit for the first page."
-          },
-          "labelFilter": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256,
-            "description": "Optional task label filter: 'key=value', 'key=v1|v2', or 'key' (exists on kvLabels or tag labels)."
-          },
-          "channel": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 140,
-            "description": "Optional channel path (for example 'build/auth'), subtree prefix ('build/*' or 'build/'), or channel UUID."
+            "description": "The nextCursor from the previous page. Keep query and statuses unchanged. Omit for the first page."
           }
         },
         "required": [],
@@ -142,16 +130,6 @@ export const searchTasksAction = {
           },
           "status": {
             "type": "string"
-          },
-          "labelFilter": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "channel": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 140
           }
         },
         "required": [],

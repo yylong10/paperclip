@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { hunkLabel } from "./diff-lines";
@@ -117,8 +118,7 @@ export function TaskChatDiffView({
               type="button"
               className="text-foreground underline-offset-2 hover:underline"
               onClick={() => setShowAll(true)}
-            >
-              Show {hidden} more {hidden === 1 ? "line" : "lines"}
+            >{__uiText("Show")}{hidden} more {hidden === 1 ? "line" : "lines"}
             </button>
           ) : null}
           {truncated && hidden === 0 ? <span>Diff shortened for display.</span> : null}

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCoordinatorWorkspaceEnabled } from "../hooks/useCoordinatorWorkspaceEnabled";
@@ -171,7 +172,7 @@ function ClassicWhatNeedsMe() {
   );
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Decisions" }]);
+    setBreadcrumbs([{ label: __uiText("Decisions") }]);
   }, [setBreadcrumbs]);
 
   // Re-hydrate per-company preferences when the company changes.
@@ -605,7 +606,7 @@ function ClassicWhatNeedsMe() {
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-md" data-classic-decision-history>
           <SheetHeader>
-            <SheetTitle>Decision history</SheetTitle>
+            <SheetTitle>{__uiText("Decision history")}</SheetTitle>
           </SheetHeader>
           <div className="p-4">
             {historyOpen && <DecisionHistoryPanel companyId={selectedCompanyId} agents={agents ?? []} userLabelMap={userLabelMap} />}
@@ -614,11 +615,9 @@ function ClassicWhatNeedsMe() {
       </Sheet>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Decisions</h1>
+          <h1 className="text-xl font-bold">{__uiText("Decisions")}</h1>
           <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
-            <History className="h-4 w-4" />
-            Decision history
-          </Button>
+            <History className="h-4 w-4" />{__uiText("Decision history")}{" "}</Button>
         </div>
         <AttentionViewSwitch value={view} counts={viewCounts} onChange={setView} everyone={everyone} />
         {view === "mine" ? <AttentionUnassignedBanner count={viewCounts.unassigned} onOpen={() => setView("unassigned")} /> : null}
@@ -863,7 +862,7 @@ function ClassicWhatNeedsMe() {
         </Curtain>
 
         <Curtain
-          label="Expired"
+          label={__uiText("Expired")}
           count={decisionHistoryCount(expiredDecisions?.length)}
           open={expiredOpen}
           onToggle={() => setExpiredOpen((prev) => !prev)}
@@ -924,7 +923,7 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">· {count}{" "}{__uiText("pending")}</span>
     </div>
   );
 }

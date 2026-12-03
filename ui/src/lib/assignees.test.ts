@@ -20,12 +20,12 @@ describe("assignee selection helpers", () => {
     });
   });
 
-  it("encodes and parses current-user assignees", () => {
+  it("encodes and parses current-user assignees with the default Chinese label", () => {
     const [option] = currentUserAssigneeOption("local-board");
 
     expect(option).toEqual({
       id: "user:local-board",
-      label: "Me",
+      label: "我",
       searchText: "me board human local-board",
     });
     expect(parseAssigneeValue(option.id)).toEqual({

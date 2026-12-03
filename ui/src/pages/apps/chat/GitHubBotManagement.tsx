@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -86,7 +87,7 @@ export function GitHubRepositoryAccess({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">Repositories</h2>
+        <h2 className="text-base font-semibold">{__uiText("Repositories")}</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -133,7 +134,7 @@ export function GitHubRepositoryAccess({
       {listView.kind === "error" && (
         <QueryErrorState error={list.error} action="load repositories" onRetry={listView.retry} retrying={listView.isFetching} />
       )}
-      <div ref={scroller} role="region" aria-label="Repositories" tabIndex={0}
+      <div ref={scroller} role="region" aria-label={__uiText("Repositories")} tabIndex={0}
         className="max-h-96 overflow-y-auto overscroll-contain border-y border-border">
         <div className="divide-y divide-border">
         {rows.map((resource) => (
@@ -148,7 +149,7 @@ export function GitHubRepositoryAccess({
               description={
                 resource.availability === "available"
                   ? undefined
-                  : "Unavailable on GitHub. Update the App’s installation access, then refresh."
+                  : __uiText("Unavailable on GitHub. Update the App’s installation access, then refresh.")
               }
               onChange={(enabled) => onChange(resource.id, enabled)}
             />
@@ -337,7 +338,7 @@ export function GitHubBotManagement({
       </fieldset>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
       {notice && (
@@ -357,9 +358,7 @@ export function GitHubBotManagement({
               setEditorVersion((value) => value + 1);
               setError("");
             }}
-          >
-            Discard changes
-          </Button>
+          >{__uiText("Discard changes")}{" "}</Button>
           <Button
             disabled={pending || !scoreValid}
             onClick={() =>
@@ -380,7 +379,7 @@ export function GitHubBotManagement({
               })
             }
           >
-            {pending ? "Saving…" : "Save changes"}
+            {pending ? __uiText("Saving…") : __uiText("Save changes")}
           </Button>
         </div>
       )}
@@ -530,7 +529,7 @@ export function GitHubReviewList({
     );
   return (
     <ul
-      aria-label="Reviews"
+      aria-label={__uiText("Reviews")}
       className="divide-y divide-border border-y border-border"
     >
       {orderedGitHubReviews(reviews).map((review) => (

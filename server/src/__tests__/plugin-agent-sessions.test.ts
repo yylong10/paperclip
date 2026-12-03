@@ -19,8 +19,9 @@ vi.mock("../secrets/provider-registry.js", () => ({ getSecretProvider: () => ({
   resolveVersion: resolveSecretVersion,
 }) }));
 
+const mockCancelRun=vi.hoisted(()=>vi.fn());
 const mockWakeup = vi.hoisted(() => vi.fn());
-const mockHeartbeatService = vi.hoisted(() => vi.fn(() => ({ wakeup: mockWakeup })));
+const mockHeartbeatService = vi.hoisted(() => vi.fn(() => ({ wakeup: mockWakeup,cancelRun:mockCancelRun })));
 
 vi.mock("../services/heartbeat.js", () => ({
   heartbeatService: mockHeartbeatService,
@@ -254,4 +255,18 @@ describe("plugin agent sessions", () => {
 
     services.dispose();
   });
+});
+
+describe('plugin session background cancellation',()=>{
+ function fixture(hasSession=true){
+  const captured:any[]=[];let call=0;
+  const db={select:()=>{const index=call++;const query:any={from:()=>query,where:(condition:any)=>{captured.push(condition);return query;},then:(resolve:any)=>Promise.resolve(index===0?(hasSession?[{id:'session-1',agentId:'agent-1'}]:[]):[{id:'run-1'},{id:'run-2'}]).then(resolve)};return query;}};
+  const service=buildHostServices(db as never,'plugin-id','paperclip.gateway',createEventBusStub());return {service,captured};
+ }
+ it('cancels every active run of the scoped session without a browser',async()=>{mockCancelRun.mockReset().mockResolvedValue({});const {service,captured}=fixture();try{const result=await service.agentSessions.cancelRun({sessionId:'session-1',companyId:'company-1',reason:'停止讨论'});expect(result.cancelledRunIds).toEqual(['run-1','run-2']);expect(mockCancelRun.mock.calls).toEqual([['run-1','停止讨论'],['run-2','停止讨论']]);
+ const {PgDialect}=await import('drizzle-orm/pg-core');const query=new PgDialect().sqlToQuery(captured[1]);expect(query.sql).toContain('company_id');expect(query.sql).toContain('agent_id');expect(query.sql).toContain('pluginKey');expect(query.sql).toContain('sessionId');expect(query.params).toEqual(expect.arrayContaining(['company-1','agent-1','paperclip.gateway','session-1','queued','running']));
+ }finally{service.dispose();}});
+ it('rejects a session outside the selected company or plugin',async()=>{mockCancelRun.mockReset();const {service,captured}=fixture(false);try{await expect(service.agentSessions.cancelRun({sessionId:'foreign',companyId:'other'})).rejects.toThrow('Session not found');expect(mockCancelRun).not.toHaveBeenCalled();const {PgDialect}=await import('drizzle-orm/pg-core');const query=new PgDialect().sqlToQuery(captured[0]);expect(query.params).toEqual(expect.arrayContaining(['foreign','other','plugin:paperclip.gateway:session:%']));}finally{service.dispose();}});
+ it('does not report success when host cancellation fails',async()=>{mockCancelRun.mockReset().mockRejectedValue(Error('cancel failed'));const {service}=fixture();try{await expect(service.agentSessions.cancelRun({sessionId:'session-1',companyId:'company-1'})).rejects.toThrow('cancel failed');}finally{service.dispose();}});
+ it('rejects disposed host services',async()=>{const {service}=fixture();service.dispose();await expect(service.agentSessions.cancelRun({sessionId:'session-1',companyId:'company-1'})).rejects.toThrow('disposed');});
 });

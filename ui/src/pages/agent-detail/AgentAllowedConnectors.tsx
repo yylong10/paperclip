@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -42,11 +43,11 @@ export function AgentAllowedConnectors({ agentId, companyId }: { agentId: string
 
   return (
     <AgentPanel
-      title="Allowed connectors"
-      aria-label="Allowed connectors"
+      title={__uiText("Allowed connectors")}
+      aria-label={__uiText("Allowed connectors")}
       action={
         <Button variant="ghost" size="icon-xs" asChild>
-          <Link to="/apps?source=installed" aria-label="Manage connectors" title="Manage connectors">
+          <Link to="/apps?source=installed" aria-label={__uiText("Manage connectors")} title={__uiText("Manage connectors")}>
             <ArrowUpRight className="size-4" />
           </Link>
         </Button>
@@ -58,7 +59,7 @@ export function AgentAllowedConnectors({ agentId, companyId }: { agentId: string
         ) : failed ? (
           <p role="alert" className="text-xs text-destructive">Couldn’t load this agent’s connectors.</p>
         ) : apps.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No connectors are allowed yet.</p>
+          <p className="text-xs text-muted-foreground">{__uiText("No connectors are allowed yet.")}</p>
         ) : (
           <ul aria-label="Connectors" className="flex max-h-(--agent-detail-logo-rows-h) flex-wrap gap-3 overflow-hidden">
             {apps.slice(0, SHOWN_LOGOS).map((app) => (

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { cn } from "@/lib/utils";
 import { DIRECTION_IDS, KIT_KEYS, KIT_META, type DirectionId } from "../kit";
 import { LAB_VIEWS, type LabState, type LabTheme, type LabView } from "../lab-state";
@@ -55,7 +56,7 @@ const KIT_OPTIONS: Option<DirectionId | "all">[] = DIRECTION_IDS.map((id) => ({
 }));
 // Overview first; the vocabulary sheet (`s=kinds`) is URL-only.
 const VIEW_OPTIONS: Option<LabView>[] = [
-  { value: "board", label: "Overview", hint: "The kit's four surfaces on one sheet" },
+  { value: "board", label: __uiText("Overview"), hint: "The kit's four surfaces on one sheet" },
   { value: "thread", label: "Task-thread" },
   { value: "panel", label: "Right-panel" },
   { value: "gallery", label: "Tab-gallery" },
@@ -87,7 +88,7 @@ export function LabToolbar({ state, onChange }: { state: LabState; onChange: (pa
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented label="Kit" options={KIT_OPTIONS} value={state.direction} onChange={(direction) => onChange({ direction })} />
         <div className="ml-auto flex items-center gap-4">
-          <Segmented label="Theme" options={THEME_OPTIONS} value={state.theme} onChange={(theme) => onChange({ theme })} />
+          <Segmented label={__uiText("Theme")} options={THEME_OPTIONS} value={state.theme} onChange={(theme) => onChange({ theme })} />
           <span className="flex items-center gap-1.5">
             <span>animation</span>
             <Segmented label="Animation" options={ANIM_OPTIONS} value={state.anim ? "on" : "off"} onChange={(value) => onChange({ anim: value === "on" })} />

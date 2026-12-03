@@ -320,4 +320,25 @@ describe("ACPX settlement sequence", () => {
       savedId: "staged_runtime",
     } satisfies ReuseDecision);
   });
+  it("verified fault: candidate and error reporter exceptions still release resources", async () => {
+    const order: string[] = [];
+    const report = await settleAcpRun(ledgerWith(["acp_runtime", "staging_lease"]), null, baseSteps(order, {
+      reuseCandidate: () => { throw Error("candidate fault"); },
+      recordError: () => { throw Error("reporter fault"); },
+    }));
+    expect(order).toEqual(["end_session", "settle_reuse", "stop_transport", "sync_back", "release_staging_lease"]);
+    expect(report.records.every(r => r.disposition === "finalized")).toBe(true);
+  });
+  it.each(["host", "sandbox"] as const)("verified fault: failed %s save discards without duplicate close", async kind => {
+    const order: string[] = []; let closes=0;
+    const savedId = kind === "host" ? "acp_runtime" : "staged_runtime";
+    const report = await settleAcpRun(ledgerWith(["acp_runtime", "staged_runtime", "staging_lease"]), null, baseSteps(order, {
+      reuseCandidate: () => ({kind,causePermitsSave:true,liveRunScopedCredentials:[]}),
+      endSession: (_s,d) => {if (!(d.kind === "save" && d.savedId === "acp_runtime")) closes++;},
+      settleReuse: (_s,d) => {if(d.kind === "save")throw Error("store fault"); order.push("discarded");},
+    }));
+    expect(closes).toBe(1);expect(order).toContain("discarded");expect(order.at(-1)).toBe("release_staging_lease");
+    expect(report.records.find(r=>r.id===savedId)?.disposition).toBe("finalized");
+  });
+
 });

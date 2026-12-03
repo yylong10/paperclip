@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import { Clock, X } from "lucide-react";
 import type { Issue, IssueWorkProduct } from "@paperclipai/shared";
@@ -239,7 +240,7 @@ function CheckNowButton({
       onClick={onCheckNow}
       disabled={checkingNow}
     >
-      {checkingNow ? "Checking…" : reviewRequested ? "Check status" : "Check now"}
+      {checkingNow ? __uiText("Checking…") : reviewRequested ? "Check status" : "Check now"}
     </Button>
   );
 }
@@ -272,7 +273,7 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
           <AlertDialogTitle>Cancel monitor?</AlertDialogTitle>
           <AlertDialogDescription>This removes the scheduled monitor check. The agent will no longer resume from this monitor. You can send a message to continue the task.</AlertDialogDescription>
         </AlertDialogHeader>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-destructive">{__uiText(error)}</p> : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Keep monitor</AlertDialogCancel>
           <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? "Cancelling…" : "Cancel monitor"}</Button>
@@ -328,7 +329,7 @@ export function IssueMonitorBanner({
       <div className="flex flex-col gap-2">
         {copy.pullRequestReview ? <IssuePullRequestLinks products={reviews} /> : null}
         <span>{copy.bannerMeta.join("  ·  ")}</span>
-        {checkError ? <p role="alert">{checkError}</p> : null}
+        {checkError ? <p role="alert">{__uiText(checkError)}</p> : null}
       </div>
     </InlineBanner>
   );
@@ -382,7 +383,7 @@ export function IssueMonitorComposerStrip({
             : "Sending a reply wakes the agent now — before the scheduled check."}
         </p>
       ) : null}
-      {checkError ? <p role="alert" className="text-sm text-destructive">{checkError}</p> : null}
+      {checkError ? <p role="alert" className="text-sm text-destructive">{__uiText(checkError)}</p> : null}
     </div>
   );
 }

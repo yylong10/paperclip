@@ -658,3 +658,7 @@ tests are the source of truth.
 | Small integration API contracts | [integration-api-notes.md](integration-api-notes.md) |
 | Private tasks and projects | [ISSUE-PRIVACY.md](ISSUE-PRIVACY.md) |
 | Agent deliverables | [AGENT-ARTIFACTS.md](AGENT-ARTIFACTS.md) |
+
+## Local Windows tray launcher
+
+This local installation uses `Start-Paperclip.cmd` and `_local-run/launch-app.ps1` to start the loopback service, attach the singleton `_local-run/tray.ps1` monitor, and open the browser app window. The tray menu supports opening the UI, starting, stopping, restarting, and exiting with a graceful service stop. Closing the browser window keeps the service alive. No login-startup entry is installed. The existing stop-request/shutdown path is reused; restart waits for the supervisor to exit before launching a new one. Local logs live in the private data directory. Stopping interrupts in-flight work.

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { connectionIntentsApi } from "@/api/connection-intents";
 import { useAwsRoleSetupStep } from "./useAwsRoleSetupStep";
 import { readOAuthWindowFailureDetails, readOAuthWindowOutcome } from "@/lib/oauthWindowOutcome";
@@ -645,16 +646,16 @@ export function ConnectionSetupFlow(props: ConnectionSetupFlowProps = {}) {
   const existingView = useQueryView(existing);
   const provider = source || existing.data?.config?.sourceTemplateKey;
   const method = searchParams.get("method") || existing.data?.config?.connectionMethodKey;
-  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">Loading connection…</p>;
-  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>Could not load this connection. Your saved access and credentials have not changed.</p><Button variant="outline" onClick={() => void existing.refetch()}>Try again</Button></div>;
+  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">{__uiText("Loading connection…")}</p>;
+  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>Could not load this connection. Your saved access and credentials have not changed.</p><Button variant="outline" onClick={() => void existing.refetch()}>{__uiText("Try again")}</Button></div>;
   if (gatedDefinitions.length) {
-    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">Loading connection settings…</p>;
+    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">{__uiText("Loading connection settings…")}</p>;
     if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">Could not load connector availability. Refresh to try again.</p>;
     const disabled = gatedDefinitions.find(app => !availability.enabled(app));
     if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{disabled.name} is not available on this instance.</p>;
   }
   if (isMemoryConnectorId(provider) && !(existing.data && existing.data.status !== "draft" && existing.data.config?.sourceTemplateKey === provider)) {
-    if (!memory.loaded) return <p className="p-6 text-sm text-muted-foreground">Loading connection settings…</p>;
+    if (!memory.loaded) return <p className="p-6 text-sm text-muted-foreground">{__uiText("Loading connection settings…")}</p>;
     if (!memory.enabled) return <p role="status" className="p-6 text-sm text-muted-foreground">Enable memory connectors in Settings → Experimental to set up this connection.</p>;
   }
   if (!props.byoOnly && (props.credentialSource ?? "paperclip_vault") === "paperclip_vault"
@@ -865,7 +866,7 @@ function StandardConnectionSetupFlow({
     try {
       await toolsApi.cancelFirstSignIn(connectionId);
     } catch (error) {
-      pushToast({ title: "Couldn’t cancel sign-in", body: `${describeError(error).body} Click Cancel to try again.`, tone: "error" });
+      pushToast({ title: __uiText("Couldn’t cancel sign-in"), body: `${describeError(error).body} Click Cancel to try again.`, tone: "error" });
       return false;
     } finally {
       setCancellingSignIn(false);
@@ -932,7 +933,7 @@ function StandardConnectionSetupFlow({
     const popup = oauthPopupRef.current;
     if (!popup || popup.closed) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t open the sign-in window. Open sign-in in a new tab to continue.");
+      setOAuthError(__uiText("Paperclip couldn’t open the sign-in window. Open sign-in in a new tab to continue."));
       onPhaseChange?.("needs_retry");
       return;
     }
@@ -955,7 +956,7 @@ function StandardConnectionSetupFlow({
     const timer = window.setInterval(() => {
       if (!oauthPopupRef.current?.closed) return;
       setOAuthPhase("error");
-      setOAuthError("The sign-in window closed. If authorization did not finish, try again.");
+      setOAuthError(__uiText("The sign-in window closed. If authorization did not finish, try again."));
       setAuthorizationFallbackUrl(null);
       onPhaseChange?.("needs_retry");
     }, 1_000);
@@ -1068,7 +1069,7 @@ function StandardConnectionSetupFlow({
         setDialogOAuthConnectionId(null);
         setAuthorizationFallbackUrl(null);
         setOAuthPhase("error");
-        setOAuthError("The sign-in window closed. Try again to finish connecting.");
+        setOAuthError(__uiText("The sign-in window closed. Try again to finish connecting."));
         return;
       }
       const outcome = readOAuthWindowOutcome(popup, dialogOAuthConnectionId);
@@ -1098,7 +1099,7 @@ function StandardConnectionSetupFlow({
         if (!cancelled) {
           setDialogOAuthConnectionId(null);
           setOAuthPhase("error");
-          setOAuthError("Could not confirm the connection. Try again.");
+          setOAuthError(__uiText("Could not confirm the connection. Try again."));
         }
       } finally { checking = false; }
     }, 1000);
@@ -1188,7 +1189,7 @@ function StandardConnectionSetupFlow({
   useEffect(() => {
     if (host !== "page") return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: __uiText("Plugins"), href: "/apps" },
       { label: vercelConnectMode ? "Vercel Connect" : byoOnly ? "Connect your own tool" : "Connect an app" },
     ]);
     return () => setBreadcrumbs([]);
@@ -1322,7 +1323,7 @@ function StandardConnectionSetupFlow({
     onSuccess: (status) => {
       if (!status.verificationUrl) {
         closeEnrollmentPopup();
-        setConnectorEnrollmentError("Paperclip Cloud did not return an enrollment link. Try again.");
+        setConnectorEnrollmentError(__uiText("Paperclip Cloud did not return an enrollment link. Try again."));
         return;
       }
       openConnectorEnrollment(status.verificationUrl);
@@ -1803,7 +1804,7 @@ function StandardConnectionSetupFlow({
         return;
       }
       pushToast({
-        title: "Couldn’t connect",
+        title: __uiText("Couldn’t connect"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1979,7 +1980,7 @@ function StandardConnectionSetupFlow({
     if (automaticOAuth && directOAuthRetryingRef.current) return;
     if (automaticOAuth && (applicationsView.kind === "error" || connectionsView.kind === "error")) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError(__uiText("Paperclip couldn’t check for an existing connection. Try again."));
       setStep("key");
       return;
     }
@@ -2150,7 +2151,7 @@ function StandardConnectionSetupFlow({
       // rather than stranding them on a half-made connection.
       setAppStep("key");
       pushToast({
-        title: "Couldn’t finish setup",
+        title: __uiText("Couldn’t finish setup"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -2184,12 +2185,8 @@ function StandardConnectionSetupFlow({
                 setOAuthPhase("entry");
               }
             }}
-          >
-            Try again
-          </Button>
-          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
-          </Button>
+          >{__uiText("Try again")}{" "}</Button>
+          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
         </div>
       </div>
     );
@@ -2216,9 +2213,7 @@ function StandardConnectionSetupFlow({
         <p className="mt-2 text-sm text-muted-foreground">
           The saved connection no longer exists or is not available to this organization.
         </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
       </div>
     );
   }
@@ -2236,9 +2231,7 @@ function StandardConnectionSetupFlow({
         <p className="mt-2 text-sm text-muted-foreground">
           This saved draft does not match the requested provider. The connection was not changed.
         </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
       </div>
     );
   }
@@ -2254,12 +2247,10 @@ function StandardConnectionSetupFlow({
         <h2 className="text-lg font-semibold text-foreground">This connection can’t be reconnected</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {!reconnectConnection
-            ? "The retained connection no longer exists or is not available to this organization."
+            ? __uiText("The retained connection no longer exists or is not available to this organization.")
             : "This reconnect link does not match the retained connection's provider."}
         </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
       </div>
     );
   }
@@ -2272,12 +2263,8 @@ function StandardConnectionSetupFlow({
           Paperclip couldn’t load the provider details needed to restore this connection. The retained connection was not changed.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button type="button" onClick={galleryView.retry} disabled={galleryView.isFetching}>
-            Try again
-          </Button>
-          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
-          </Button>
+          <Button type="button" onClick={galleryView.retry} disabled={galleryView.isFetching}>{__uiText("Try again")}{" "}</Button>
+          <Button type="button" variant="outline" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
         </div>
       </div>
     );
@@ -2290,9 +2277,7 @@ function StandardConnectionSetupFlow({
         <p className="mt-2 text-sm text-muted-foreground">
           Paperclip no longer has a supported setup method for this retained connection. The retained connection was not changed.
         </p>
-        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
-        </Button>
+        <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>{__uiText("Back to apps")}{" "}</Button>
       </div>
     );
   }
@@ -2353,13 +2338,13 @@ function StandardConnectionSetupFlow({
           }}
         />
         {existingConnectionError ? (
-          <InlineBanner tone="danger" className="mt-4">{existingConnectionError}</InlineBanner>
+          <InlineBanner tone="danger" className="mt-4">{__uiText(existingConnectionError)}</InlineBanner>
         ) : null}
         <div className="mt-5 flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setShowConnectionChoice(false)}>
             {configuredConnection ? "Review connection setup" : "Connect new"}
           </Button>
-          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button> : null}
+          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>{__uiText("Cancel")}</Button> : null}
         </div>
       </div>
     );
@@ -2583,7 +2568,7 @@ function StandardConnectionSetupFlow({
       oauthPopupRef.current?.close();
       oauthPopupRef.current = null;
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError(__uiText("Paperclip couldn’t check for an existing connection. Try again."));
     } finally {
       if (pendingOAuthLookupRef.current === lookup) {
         if (!isCurrentLookup()) {
@@ -2836,7 +2821,7 @@ function StandardConnectionSetupFlow({
             </Button>
           ) : null}
           <div className="mt-6 flex items-center justify-between gap-3">
-            <Button type="button" variant="ghost" onClick={backToGallery}>Back</Button>
+            <Button type="button" variant="ghost" onClick={backToGallery}>{__uiText("Back")}</Button>
             <Button
               type="button"
               disabled={galleryQuery.isFetching || connectorEnrollmentQuery.isFetching}
@@ -2845,9 +2830,7 @@ function StandardConnectionSetupFlow({
                 void connectorEnrollmentQuery.refetch();
               }}
             >
-              {galleryQuery.isFetching || connectorEnrollmentQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Try again
-            </Button>
+              {galleryQuery.isFetching || connectorEnrollmentQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{__uiText("Try again")}{" "}</Button>
           </div>
         </div>
       ) : step === "key" && entry && showConnectorEnrollmentStep ? (
@@ -2875,7 +2858,7 @@ function StandardConnectionSetupFlow({
 
             {connectorEnrollmentView.kind === "error" || connectorEnrollmentError ? (
               <InlineBanner tone="danger" className="mt-4">
-                {connectorEnrollmentError ?? "Paperclip couldn’t check Cloud registration. Try again."}
+                {connectorEnrollmentError ?? __uiText("Paperclip couldn’t check Cloud registration. Try again.")}
               </InlineBanner>
             ) : null}
 
@@ -2889,9 +2872,7 @@ function StandardConnectionSetupFlow({
             ) : null}
             {connectionDefaults}
             <div className="mt-6 flex items-center justify-between gap-3">
-              <Button type="button" variant="ghost" onClick={backToGallery}>
-                Back
-              </Button>
+              <Button type="button" variant="ghost" onClick={backToGallery}>{__uiText("Back")}{" "}</Button>
               <Button
                 type="button"
                 disabled={connectorEnrollmentQuery.isLoading || startConnectorEnrollment.isPending}
@@ -2906,7 +2887,7 @@ function StandardConnectionSetupFlow({
               >
                 {startConnectorEnrollment.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {connectorEnrollmentQuery.data?.status === "pending"
-                  ? "Continue"
+                  ? __uiText("Continue")
                   : "Connect with Paperclip"}
               </Button>
             </div>
@@ -2976,7 +2957,7 @@ function StandardConnectionSetupFlow({
             if (isGoogleSheetsRobotMethod(entry, connectionMethodKey)) {
               const parsed = parseGoogleSheetIds(googleSheetsLinks);
               if (parsed.invalidCount > 0) {
-                setGoogleSheetsError("That doesn't look like a Google Sheets link.");
+                setGoogleSheetsError(__uiText("That doesn't look like a Google Sheets link."));
                 return;
               }
               if (parsed.ids.length === 0) {
@@ -3254,16 +3235,16 @@ export function OAuthConnectStateScreen({
             <Button type="button" onClick={onRetry} disabled={!settingsValid || cancelling}>
               {phase === "entry"
                 ? resuming ? `Finish with ${serverName}` : `Continue to ${serverName}`
-                : "Try again"}
+                : __uiText("Try again")}
               {phase === "entry" ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
             </Button>
           ) : (
             <Button type="button" disabled>
-              {phase === "redirecting" ? `Opening ${serverName}…` : "Preparing…"}
+              {phase === "redirecting" ? `Opening ${serverName}…` : __uiText("Preparing…")}
             </Button>
           )}
           {authorizationUrl ? <Button variant="outline" asChild><a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>Open sign-in in a new tab</a></Button> : null}
-          <Button type="button" variant="ghost" onClick={onBack} disabled={cancelling}>Back</Button>
+          <Button type="button" variant="ghost" onClick={onBack} disabled={cancelling}>{__uiText("Back")}</Button>
         </div>
       </div>
     </div>
@@ -3315,12 +3296,10 @@ function ZapierConnectStep({
       {defaults}
 
       <div className="mt-6 flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
-        </Button>
+        <Button variant="ghost" onClick={onBack} disabled={submitting}>{__uiText("Back")}{" "}</Button>
         <Button onClick={onConnect} disabled={submitting || !isZapierLink}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {submitting ? "Checking…" : "Check link"}
+          {submitting ? __uiText("Checking…") : "Check link"}
         </Button>
       </div>
     </div>
@@ -3427,7 +3406,7 @@ function GalleryStep({
           </div>
           {vercelConnectAvailability?.available === false ? (
             <InlineBanner tone="danger" compact className="mt-4">
-              {vercelConnectAvailability.reason ?? "Vercel Connect is unavailable on this instance."}
+              {vercelConnectAvailability.reason ?? __uiText("Vercel Connect is unavailable on this instance.")}
             </InlineBanner>
           ) : null}
         </div>
@@ -3478,10 +3457,10 @@ function GalleryStep({
                   <div className="mt-3 text-xs font-semibold text-foreground">
                     {unavailable ? (
                       <span className="text-muted-foreground">
-                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? "Unavailable on this instance."}
+                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? __uiText("Unavailable on this instance.")}
                       </span>
                     ) : oauthBlocked ? (
-                      <span className="text-muted-foreground">Unavailable</span>
+                      <span className="text-muted-foreground">{__uiText("Unavailable")}</span>
                     ) : (
                       <span>Connect →</span>
                     )}
@@ -3543,9 +3522,9 @@ function GalleryStep({
                 }}
               >
                 {matchedEntry.availability?.available === false
-                  ? "Not available"
+                  ? __uiText("Not available")
                   : matchedEntry.slug === "zapier"
-                    ? "Continue"
+                    ? __uiText("Continue")
                     : `Use ${matchedEntry.name}`}
               </Button>
             </div>
@@ -3558,7 +3537,7 @@ function GalleryStep({
               type={zapierSource || matchedEntry?.slug === "zapier" ? "password" : "url"}
               autoComplete="off"
               spellCheck={false}
-              aria-label="MCP server URL"
+              aria-label={__uiText("MCP server URL")}
               value={linkInput}
               onChange={(e) => {
                 linkInputEdited.current = true;
@@ -3571,11 +3550,9 @@ function GalleryStep({
               placeholder={zapierSource ? "https://mcp.zapier.com/api/v1/connect?token=…" : "https://example.com/actions"}
               className="h-10"
             />
-            <Button type="button" variant="outline" onClick={continueWithLink}>
-              Continue
-            </Button>
+            <Button type="button" variant="outline" onClick={continueWithLink}>{__uiText("Continue")}{" "}</Button>
           </div>
-          {linkError && <div className="text-xs text-destructive">{linkError}</div>}
+          {linkError && <div className="text-xs text-destructive">{__uiText(linkError)}</div>}
         </div>
       </div> : null}
 
@@ -3909,19 +3886,17 @@ function KeyStep({
                 ? `${parsed.ids.length} ${parsed.ids.length === 1 ? "sheet" : "sheets"} ready to connect.`
                 : "Paste one link per line. Both .../edit and .../edit#gid=... links work."}
             </div>
-            {googleSheetsError && <div className="mt-2 text-xs text-destructive">{googleSheetsError}</div>}
+            {googleSheetsError && <div className="mt-2 text-xs text-destructive">{__uiText(googleSheetsError)}</div>}
           </div>
         </div>
 
         {defaults}
 
         <div className="mt-8 flex items-center justify-between">
-          <Button variant="ghost" onClick={onBack} disabled={submitting}>
-            Back
-          </Button>
+          <Button variant="ghost" onClick={onBack} disabled={submitting}>{__uiText("Back")}{" "}</Button>
           <Button onClick={onConnect} disabled={submitting || !canConnect}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {submitting ? "Checking…" : "Connect"}
+            {submitting ? __uiText("Checking…") : __uiText("Connect")}
           </Button>
         </div>
       </div>
@@ -4015,7 +3990,7 @@ function KeyStep({
 
         {error ? (
           <div role="alert" className="space-y-2">
-            <InlineBanner tone="danger">{error}</InlineBanner>
+            <InlineBanner tone="danger">{__uiText(error)}</InlineBanner>
             {authorizationUrl ? (
               <div>
                 <Button type="button" variant="outline" size="sm" asChild>
@@ -4101,18 +4076,16 @@ function KeyStep({
       {defaults}
 
       <div className="mt-8 flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
-        </Button>
+        <Button variant="ghost" onClick={onBack} disabled={submitting}>{__uiText("Back")}{" "}</Button>
         <Button onClick={onConnect} disabled={submitting || !settingsValid || !hasMethodSelection || !allFilled || !oauthClientFilled || !vercelConnectorFilled || !configFilled || !configRequirementMet}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {submitting
-            ? "Checking…"
+            ? __uiText("Checking…")
             : usingVercel
               ? method?.auth === "oauth" ? "Validate and continue" : "Validate and connect"
               : method?.auth === "oauth"
                 ? entry.slug === "github" ? "Continue to GitHub" : "Continue to sign in"
-                : "Connect"}
+                : __uiText("Connect")}
         </Button>
       </div>
     </div>
@@ -4135,7 +4108,7 @@ function CopyValueButton({ value, ariaLabel }: { value: string; ariaLabel: strin
       onClick={() => void copy(value)}
     >
       {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy"}
+      {copied ? __uiText("Copied") : failed ? __uiText("Copy failed") : __uiText("Copy")}
     </Button>
   );
 }
@@ -4184,8 +4157,7 @@ function OAuthClientFields({
             target="_blank"
             rel="noreferrer"
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
-          >
-            Open {entry.name} app settings
+          >{__uiText("Open")}{" "}{entry.name} app settings
             <ArrowUpRight className="h-3 w-3" />
           </a>
         ) : null}
@@ -4208,29 +4180,25 @@ function OAuthClientFields({
         </div>
       ) : null}
       <div>
-        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-id">
-          Client ID
-        </label>
+        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-id">{__uiText("Client ID")}{" "}</label>
         <Input
           id="curated-oauth-client-id"
           value={clientId}
           onChange={(event) => onClientIdChange(event.target.value)}
           autoComplete="off"
-          placeholder={required ? "Required" : "Optional"}
+          placeholder={required ? __uiText("Required") : __uiText("Optional")}
           className="mt-2 h-11 font-mono"
         />
       </div>
       <div>
-        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-secret">
-          Client secret
-        </label>
+        <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-secret">{__uiText("Client secret")}{" "}</label>
         <Input
           id="curated-oauth-client-secret"
           type="password"
           value={clientSecret}
           onChange={(event) => onClientSecretChange(event.target.value)}
           autoComplete="off"
-          placeholder={method.oauthClientSecretRequired ? "Required" : "Optional for public clients"}
+          placeholder={method.oauthClientSecretRequired ? __uiText("Required") : "Optional for public clients"}
           className="mt-2 h-11 font-mono"
         />
       </div>
@@ -4548,7 +4516,7 @@ export function AccessStepContent({
                   },
                   {
                     value: "all",
-                    title: "Any agent",
+                    title: __uiText("Any agent"),
                     description: githubIdentity
                       ? grantKind === "user"
                         ? "Every agent may use your GitHub when you’re responsible."
@@ -4577,7 +4545,7 @@ export function AccessStepContent({
                     grantKind === "agent" && next.size > 1 ? new Set([[...next].at(-1)!]) : next,
                   )}
                   loading={agentsLoading}
-                  emptyMessage="You cannot edit any agents yet."
+                  emptyMessage={__uiText("You cannot edit any agents yet.")}
                   showSelectionPreview={false}
                 />
               </div>
@@ -4589,9 +4557,7 @@ export function AccessStepContent({
       {/* Mobile stacks actions full-width with the primary action first in
           reading order; desktop keeps Back on the left. */}
       {hideFooter ? null : <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="ghost" className="w-full sm:w-auto" onClick={onBack} disabled={pending}>
-          Back
-        </Button>
+        <Button variant="ghost" className="w-full sm:w-auto" onClick={onBack} disabled={pending}>{__uiText("Back")}{" "}</Button>
         <Button
           className="w-full sm:w-auto"
           onClick={onContinue}
@@ -4690,9 +4656,7 @@ export function ConnectionAccessDefaults({
           variant="link"
           className="h-auto p-0 text-xs font-semibold underline underline-offset-2"
           disabled={disabled}
-        >
-          Change
-        </Button></CollapsibleTrigger>
+        >{__uiText("Change")}{" "}</Button></CollapsibleTrigger>
       </div>
       {(notice ?? []).map((reason) => (
         <p key={reason} className="mt-2 text-xs text-muted-foreground">{reason}</p>
@@ -4743,7 +4707,7 @@ export function accessSummaryLines(input: {
     { label: "Identity", value: identity },
     { label: "Available to", value: availableTo },
     {
-      label: "Actions",
+      label: __uiText("Actions"),
       value: `${input.enabledCount} ${input.enabledCount === 1 ? "action" : "actions"} on`,
     },
   ];
@@ -4800,9 +4764,7 @@ export function ConnectionSetupCompletionScreen({
           {onChangeDefault ? (
             <>
               {" "}
-              <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={onChangeDefault}>
-                Change
-              </button>
+              <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={onChangeDefault}>{__uiText("Change")}{" "}</button>
             </>
           ) : null}
         </p>

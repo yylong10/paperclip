@@ -1,10 +1,9 @@
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+import { HighlightedCode } from "./HighlightedCode";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { PatchLines } from "./PatchLines";
-import {
-  parseJsonSchemaBlock,
-  parseSchemaFenceMeta,
-  SchemaBlockCard,
-  type ParsedFencedSchemaBlock,
-} from "./SchemaBlockCard";
 import { MarkdownWordStreaming, rehypeStreamingWords } from "./MarkdownWordStreaming";
 import { isValidElement, memo, useContext, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +15,7 @@ import { buildDocumentAnnotationHash, parseDocumentAnnotationHash } from "@/lib/
 import Markdown, { defaultUrlTransform, type Components, type Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "../lib/utils";
-import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { MarkdownUrlLink } from "./MarkdownUrlLink";
 import { recognizeLinkPreview, type LinkPreviewState } from "@paperclipai/shared";
 import { Link, useCaseHref } from "@/lib/router";
@@ -151,13 +150,6 @@ interface MarkdownBodyProps {
    * openable, so the markdown re-parses with the new answers.
    */
   resolveWorkspaceFileRef?: WorkspaceFileRefResolver;
-  /**
-   * How session replay treats this text. `customer` (default) always masks.
-   * `work` is for task descriptions, document bodies and artifact contents:
-   * it shows only when the company holds no Google or Slack data
-   * (`ANALYTICS_WORK_CONTENT_CLASS`).
-   */
-  replayContent?: "customer" | "work";
 }
 
 let mermaidLoaderPromise: Promise<typeof import("mermaid").default> | null = null;
@@ -436,9 +428,6 @@ function flattenText(value: ReactNode): string {
   if (value == null) return "";
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (Array.isArray(value)) return value.map((item) => flattenText(item)).join("");
-  if (isValidElement<{ children?: ReactNode }>(value)) {
-    return flattenText(value.props.children);
-  }
   return "";
 }
 
@@ -448,52 +437,6 @@ function extractMermaidSource(children: ReactNode): string | null {
   if (typeof childProps.className !== "string") return null;
   if (!/\blanguage-mermaid\b/i.test(childProps.className)) return null;
   return flattenText(childProps.children).replace(/\n$/, "");
-}
-
-function extractSchemaBlockSource(children: ReactNode): ParsedFencedSchemaBlock | null {
-  const code = Array.isArray(children) ? children.find(isValidElement) : children;
-  if (!isValidElement(code)) return null;
-  const childProps = code.props as {
-    className?: unknown;
-    children?: ReactNode;
-    "data-paperclip-schema-ref"?: unknown;
-  };
-  if (typeof childProps.className !== "string") return null;
-  if (!/\blanguage-json\b/i.test(childProps.className)) return null;
-  const explicitRef =
-    typeof childProps["data-paperclip-schema-ref"] === "string"
-      ? childProps["data-paperclip-schema-ref"]
-      : null;
-  const rawCode = flattenText(childProps.children).replace(/\n$/, "");
-  return parseJsonSchemaBlock(rawCode, explicitRef);
-}
-
-function remarkSchemaCodeBlocks() {
-  return (tree: MarkdownAstNode) => {
-    const visit = (node: MarkdownAstNode) => {
-      if (
-        node.type === "code" &&
-        typeof node.lang === "string" &&
-        node.lang.toLowerCase() === "json"
-      ) {
-        const parsedMeta = parseSchemaFenceMeta(node.meta);
-        if (parsedMeta) {
-          node.data = {
-            ...node.data,
-            hProperties: {
-              ...node.data?.hProperties,
-              "data-paperclip-schema-ref": parsedMeta.ref,
-            },
-          };
-        }
-      }
-      if (!node.children) return;
-      for (const child of node.children) {
-        visit(child);
-      }
-    };
-    visit(tree);
-  };
 }
 
 function safeMarkdownUrlTransform(url: string): string {
@@ -507,8 +450,6 @@ function safeMarkdownUrlTransform(url: string): string {
 type MarkdownAstNode = {
   type?: string;
   value?: string;
-  lang?: string | null;
-  meta?: string | null;
   children?: MarkdownAstNode[];
   url?: string;
   title?: string | null;
@@ -729,7 +670,7 @@ function CodeBlock({
             : null),
         }}
       >
-        {patchText !== null ? <code className="language-diff"><PatchLines text={patchText} /></code> : children}
+        {patchText !== null ? <code className="language-diff"><PatchLines text={patchText} /></code> : isValidElement<{ className?: string; children?: ReactNode }>(code) ? <HighlightedCode language={code.props.className?.replace(/^language-/, "") ?? ""} text={flattenText(code.props.children)} /> : children}
       </pre>
       <div
         className="paperclip-markdown-codeblock-actions"
@@ -739,8 +680,8 @@ function CodeBlock({
         <button
           type="button"
           onClick={() => setWrapLines((value) => !value)}
-          aria-label={wrapLabel}
-          title={wrapLabel}
+          aria-label={__uiText(wrapLabel)}
+          title={__uiText(wrapLabel)}
           className="paperclip-markdown-codeblock-action paperclip-markdown-codeblock-wrap"
           style={wrapLines
             ? {
@@ -757,8 +698,8 @@ function CodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="Copy code"
-          title={copyLabel}
+          aria-label={__uiText("Copy code")}
+          title={__uiText(copyLabel)}
           className="paperclip-markdown-codeblock-action paperclip-markdown-codeblock-copy"
           style={codeBlockActionStyle}
           data-copied={copied || undefined}
@@ -769,7 +710,7 @@ function CodeBlock({
           ) : (
             <Copy aria-hidden="true" className="h-3.5 w-3.5" />
           )}
-          <span className="paperclip-markdown-codeblock-action-label">{copyLabel}</span>
+          <span className="paperclip-markdown-codeblock-action-label">{__uiText(copyLabel)}</span>
         </button>
       </div>
     </div>
@@ -848,7 +789,6 @@ function MarkdownBodyImpl({
   onImageClick,
   mediaMode = "render",
   resolveWorkspaceFileRef,
-  replayContent = "customer",
 }: MarkdownBodyProps) {
   const { theme } = useTheme();
   const coordinator = useCoordinatorPresentation();
@@ -889,11 +829,7 @@ function MarkdownBodyImpl({
   // parent re-renders frequently (see PAP-10767). Memoize both so re-renders
   // that don't change the inputs are cheap and non-destructive.
   const remarkPlugins = useMemo<NonNullable<Options["remarkPlugins"]>>(() => {
-    const plugins: NonNullable<Options["remarkPlugins"]> = [
-      remarkGfm,
-      remarkDropHtmlComments,
-      remarkSchemaCodeBlocks,
-    ];
+    const plugins: NonNullable<Options["remarkPlugins"]> = [remarkGfm, remarkMath, remarkDropHtmlComments];
     if (enableWikiLinks) {
       plugins.push(createRemarkWikiLinks({ wikiLinkRoot, resolveWikiLinkHref }));
     }
@@ -932,7 +868,7 @@ function MarkdownBodyImpl({
       <div
         className="paperclip-markdown-table-scroll max-w-full overflow-x-auto"
         role="region"
-        aria-label="Scrollable table"
+        aria-label="可横向滚动的表格"
         tabIndex={0}
       >
         <table {...tableProps} style={tableStyle as React.CSSProperties | undefined}>
@@ -954,10 +890,6 @@ function MarkdownBodyImpl({
       const mermaidSource = extractMermaidSource(preChildren);
       if (mermaidSource && mediaMode === "render") {
         return <MermaidDiagramBlock source={mermaidSource} darkMode={theme === "dark"} />;
-      }
-      const schemaBlock = mediaMode === "render" ? extractSchemaBlockSource(preChildren) : null;
-      if (schemaBlock) {
-        return <SchemaBlockCard block={schemaBlock.block} rawJson={schemaBlock.rawJson} />;
       }
       return <CodeBlock preProps={preProps}>{preChildren}</CodeBlock>;
     },
@@ -1119,16 +1051,15 @@ function MarkdownBodyImpl({
       className={cn(
         "paperclip-markdown prose prose-sm min-w-0 max-w-full break-words overflow-hidden",
         theme === "dark" && "prose-invert",
-        // Customer content always masks in session replay; work content masks
-        // unless the company holds no Google or Slack data. Autocapture skips both.
-        replayContent === "work" ? ANALYTICS_WORK_CONTENT_CLASS : ANALYTICS_MASK_CLASS,
+        // Customer content: masked in session replay, skipped by autocapture.
+        ANALYTICS_MASK_CLASS,
         className,
       )}
       style={mergeWrapStyle(style)}
     >
       <Markdown
         remarkPlugins={remarkPlugins}
-        rehypePlugins={streamWords ? [rehypeStreamingWords] : undefined}
+        rehypePlugins={streamWords ? [[rehypeKatex, { trust: false, strict: "warn", throwOnError: false, maxExpand: 1000 }], rehypeStreamingWords] : [[rehypeKatex, { trust: false, strict: "warn", throwOnError: false, maxExpand: 1000 }]]}
         components={components}
         urlTransform={documentIssueId ? scopedUrlTransform : safeMarkdownUrlTransform}
       >

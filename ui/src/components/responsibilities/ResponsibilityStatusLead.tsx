@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   RESPONSIBILITY_STATUS_REPORT_LABEL,
@@ -103,7 +104,7 @@ export function ResponsibilityStatusBlock({
         <p className="text-sm text-foreground" data-agent-status-message="">{current.message}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>{describeStatusAuthor(current, agentsById, now, responsibility.ownerUserId)}</span>
-          {current.outOfDate ? <StaleFlag label="Out of date" /> : null}
+          {current.outOfDate ? <StaleFlag label={__uiText("Out of date")} /> : null}
         </p>
         {editable && reporterName ? (
           <div className="flex flex-wrap items-center gap-2">

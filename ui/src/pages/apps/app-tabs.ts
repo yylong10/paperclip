@@ -1,8 +1,9 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Inbox, ShieldCheck } from "lucide-react";
 
 export const APP_TABS = [
-  { key: "permissions", label: "Permissions", icon: ShieldCheck },
-  { key: "review", label: "Review", icon: Inbox },
+  { key: "permissions", label: __uiText("Permissions"), icon: ShieldCheck },
+  { key: "review", label: __uiText("Review"), icon: Inbox },
 ] as const;
 
 export type AppTabKey = (typeof APP_TABS)[number]["key"];

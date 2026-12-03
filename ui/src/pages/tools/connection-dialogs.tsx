@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Stethoscope, Trash2, Vault } from "lucide-react";
@@ -247,7 +248,7 @@ export function AddConnectionDialog({
     },
     onError: (err) =>
       pushToast({
-        title: "Probe failed",
+        title: __uiText("Probe failed"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -263,7 +264,7 @@ export function AddConnectionDialog({
     },
     onError: (err) =>
       pushToast({
-        title: "Activation failed",
+        title: __uiText("Activation failed"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -303,7 +304,7 @@ export function AddConnectionDialog({
           {step === 1 && !locked ? (
             <>
               <div className="space-y-1.5">
-                <Label>Application</Label>
+                <Label>{__uiText("Application")}</Label>
                 <Select value={applicationMode} onValueChange={(v) => setApplicationMode(v as "existing" | "new")}>
                   <SelectTrigger>
                     <SelectValue />
@@ -358,7 +359,7 @@ export function AddConnectionDialog({
               ) : null}
 
               <div className="space-y-1.5">
-                <Label htmlFor="conn-name">Connection name</Label>
+                <Label htmlFor="conn-name">{__uiText("Connection name")}</Label>
                 <Input
                   id="conn-name"
                   value={name}
@@ -369,7 +370,7 @@ export function AddConnectionDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label>Transport</Label>
+                <Label>{__uiText("Transport")}</Label>
                 <Select
                   value={transport}
                   onValueChange={(v) => setTransport(v as "mcp_remote" | "local_stdio")}
@@ -468,11 +469,9 @@ export function AddConnectionDialog({
                         onChange={(e) => setPendingHeader(e.target.value)}
                         placeholder="Header"
                         className="w-32"
-                        aria-label="Header name"
+                        aria-label={__uiText("Header name")}
                       />
-                      <Button type="button" size="sm" variant="outline" onClick={addCred} disabled={!pendingSecretId}>
-                        Add
-                      </Button>
+                      <Button type="button" size="sm" variant="outline" onClick={addCred} disabled={!pendingSecretId}>{__uiText("Add")}{" "}</Button>
                     </div>
                     {pendingSecretId ? (
                       <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
@@ -544,18 +543,12 @@ export function AddConnectionDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={onClose}>{__uiText("Cancel")}{" "}</Button>
           {step === 1 && !locked ? (
-            <Button disabled={!appChoiceValid} onClick={() => setStep(2)}>
-              Continue
-            </Button>
+            <Button disabled={!appChoiceValid} onClick={() => setStep(2)}>{__uiText("Continue")}{" "}</Button>
           ) : !locked ? (
             <>
-              <Button variant="outline" onClick={() => setStep(1)}>
-                Back
-              </Button>
+              <Button variant="outline" onClick={() => setStep(1)}>{__uiText("Back")}{" "}</Button>
               <Button disabled={!canCreate} onClick={() => create.mutate()}>
                 {create.isPending ? "Creating draft…" : "Create & probe"}
               </Button>

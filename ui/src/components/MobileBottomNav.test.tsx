@@ -73,4 +73,15 @@ describe("MobileBottomNav", () => {
     expect(badge?.className).toContain("left-3");
     expect(badge?.className).not.toContain("-right-2");
   });
+  it("opens global navigation from More without creating a task", () => {
+    const onMore = vi.fn();
+    root = createRoot(container);
+    flushSync(() => root!.render(<MemoryRouter><MobileBottomNav visible onMore={onMore} /></MemoryRouter>));
+    const more = container.querySelector<HTMLButtonElement>('button[aria-label="更多"]');
+    expect(more).not.toBeNull();
+    flushSync(() => more!.click());
+    expect(onMore).toHaveBeenCalledTimes(1);
+    expect(container.querySelectorAll('a')).toHaveLength(3);
+  });
+
 });

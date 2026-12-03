@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidePanelFrame, SidePanelWindowControls } from "@/components/side-panel/SidePanelFrame";
@@ -20,9 +21,9 @@ export const TASK_DETAIL_PANE_WIDTH = 434;
 
 // TaskSidePanel.tsx:280,562 — every tab is closable, Properties included.
 const TABS: SidePanelTabItem[] = [
-  { id: "properties", type: "properties", label: "Properties", closable: true },
-  { id: "subtasks", type: "subtasks", label: "Tasks", closable: true },
-  { id: "artifacts", type: "artifacts", label: "Artifacts", closable: true },
+  { id: "properties", type: "properties", label: __uiText("Properties"), closable: true },
+  { id: "subtasks", type: "subtasks", label: __uiText("Tasks"), closable: true },
+  { id: "artifacts", type: "artifacts", label: __uiText("Artifacts"), closable: true },
 ];
 
 const noop = () => {};

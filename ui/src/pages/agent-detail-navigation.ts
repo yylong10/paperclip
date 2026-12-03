@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { auditSectionHref, type AuditSection } from "./audit/audit-navigation";
 
 export type AgentAuditView = Extract<AuditSection, "activity" | "runs" | "costs" | "budgets">;
@@ -24,23 +25,23 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
   items: ReadonlyArray<{ value: AgentLocalDetailView; label: string }>;
 }> = [
   {
-    label: "Agent",
+    label: __uiText("Agent"),
     items: [
-      { value: "overview", label: "Overview" },
-      { value: "instructions", label: "Identity" },
-      { value: "runtime", label: "Harness / Runtime" },
-      { value: "secrets", label: "Secrets & variables" },
-      { value: "permissions", label: "Permissions / Trust" },
-      { value: "advanced", label: "Advanced" },
+      { value: "overview", label: __uiText("Overview") },
+      { value: "instructions", label: __uiText("Identity") },
+      { value: "runtime", label: __uiText("Harness / Runtime") },
+      { value: "secrets", label: __uiText("Secrets & variables") },
+      { value: "permissions", label: __uiText("Permissions / Trust") },
+      { value: "advanced", label: __uiText("Advanced") },
     ],
   },
   {
-    label: "Audit",
+    label: __uiText("Audit"),
     items: [
-      { value: "activity", label: "Activity" },
-      { value: "runs", label: "Runs" },
-      { value: "costs", label: "Costs" },
-      { value: "budgets", label: "Budgets" },
+      { value: "activity", label: __uiText("Activity") },
+      { value: "runs", label: __uiText("Runs") },
+      { value: "costs", label: __uiText("Costs") },
+      { value: "budgets", label: __uiText("Budgets") },
     ],
   },
 ] as const;

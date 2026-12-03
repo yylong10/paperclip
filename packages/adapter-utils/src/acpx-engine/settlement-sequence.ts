@@ -140,30 +140,42 @@ export async function settleAcpRun(
   const slots = makeSlots(entries);
 
   // The reuse decision is pure and runs before any close.
-  const candidate = steps.reuseCandidate(slots, cause);
-  const decision = decideReuse(candidate);
+  let decision: ReuseDecision = decideReuse(null);
 
   const runStep = async (name: string, run: () => Promise<void> | void): Promise<void> => {
     try {
       await run();
     } catch (error) {
       // The Phase 3 error policy: record the step error and let later steps run.
-      await steps.recordError(name, error);
+      // Reporting failure must not prevent resource teardown.
+      try { await steps.recordError(name, error); } catch { /* preserve cleanup progress */ }
+      throw error;
     }
   };
 
   try {
-    await runStep("end_session", () => steps.endSession(slots, decision));
-    await runStep("settle_reuse", () => steps.settleReuse(slots, decision));
-    await runStep("stop_transport", () => steps.stopTransport(slots));
-    await runStep("sync_back", () => steps.syncBack(slots));
+    await runStep("reuse_candidate", () => { decision = decideReuse(steps.reuseCandidate(slots, cause)); }).catch(() => {});
+    await runStep("end_session", () => steps.endSession(slots, decision)).catch(() => {});
+    try {
+      await runStep("settle_reuse", () => steps.settleReuse(slots, decision));
+    } catch {
+      if (decision.kind === "save") {
+        const runtimeWasKeptOpen = decision.savedId === "acp_runtime";
+        decision = { kind: "discard", reason: "reuse transfer failed" };
+        // The save path left the candidate open; revoke any partial store entry and close it.
+        if (runtimeWasKeptOpen) await runStep("end_session_fallback", () => steps.endSession(slots, decision)).catch(() => {});
+        await runStep("discard_reuse_fallback", () => steps.settleReuse(slots, decision)).catch(() => {});
+      }
+    }
+    await runStep("stop_transport", () => steps.stopTransport(slots)).catch(() => {});
+    await runStep("sync_back", () => steps.syncBack(slots)).catch(() => {});
   } finally {
     // The staging lease release runs in a `finally`, so an earlier step fault
     // never strands the lease.
     try {
       steps.releaseStagingLease(slots);
     } catch (error) {
-      await steps.recordError("release_staging_lease", error);
+      try { await steps.recordError("release_staging_lease", error); } catch { /* cleanup already attempted */ }
     }
   }
 

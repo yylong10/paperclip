@@ -12,7 +12,7 @@ export function rehypeStreamingWords() {
   return (tree: WordNode) => {
     const visit = (node: WordNode) => {
       // Code renderers consume text directly and own their own syntax markup.
-      if (!node.children || node.tagName === "pre" || node.tagName === "code") return;
+      if (!node.children || node.tagName === "pre" || node.tagName === "code" || node.tagName === "math" || (Array.isArray(node.properties?.className) && node.properties.className.includes("katex"))) return;
       node.children = node.children.flatMap(child => {
         if (child.type !== "text" || !child.value) { visit(child); return [child]; }
         return (child.value.match(/\s+|\S+/gu) ?? []).map(value => /\S/u.test(value) ? {

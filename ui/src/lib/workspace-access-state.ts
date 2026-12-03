@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type {
   WorkspaceOperation,
   WorkspaceReadiness,
@@ -75,7 +76,7 @@ function timestampMs(value: Date | string | null | undefined): number | null {
 function failedRepairNotice(repair: WorkspaceOperation): WorkspaceAccessNotice {
   const phase = typeof repair.metadata?.repairPhase === "string" ? repair.metadata.repairPhase : null;
   return {
-    title: "Repair failed",
+    title: __uiText("Repair failed"),
     description: phase
       ? `The repair stopped during ${phase}. The pre-repair backup was kept.`
       : "The repair stopped before the workspace became usable. The pre-repair backup was kept.",
@@ -88,7 +89,7 @@ function failedProvisionNotice(provision: WorkspaceOperation): WorkspaceAccessNo
     ? provision.metadata.seedFailurePhase
     : null;
   return {
-    title: "Database provisioning failed",
+    title: __uiText("Database provisioning failed"),
     description: phase
       ? `The earlier clone attempt failed during ${phase}. The workspace later became usable.`
       : "An earlier clone attempt failed, but the workspace later became usable.",
@@ -219,11 +220,11 @@ export function resolveWorkspaceAccessState(input: {
       : null;
     return {
       state: "failed",
-      title: "Database provisioning failed",
+      title: __uiText("Database provisioning failed"),
       description: seedPhase
         ? `The clone failed during ${seedPhase}. Repairing replaces only the isolated database.`
         : "The clone did not finish, so this workspace has no usable database yet.",
-      action: { kind: "repair", label: "Repair workspace" },
+      action: { kind: "repair", label: __uiText("Repair workspace") },
       handoffAvailable,
     };
   }
@@ -253,7 +254,7 @@ export function resolveWorkspaceAccessState(input: {
         ].join(" "),
         action: validating
           ? { kind: "wait", label: "Validating" }
-          : { kind: "repair", label: "Repair workspace" },
+          : { kind: "repair", label: __uiText("Repair workspace") },
         handoffAvailable,
       };
     }
@@ -284,7 +285,7 @@ export function resolveWorkspaceAccessState(input: {
   if (servingService) {
     return {
       state: "ready",
-      title: "Ready",
+      title: __uiText("Ready"),
       description: "Opening the workspace signs you in to the cloned board without a password.",
       action: { kind: "open", label: "Open workspace" },
       handoffAvailable,
@@ -301,7 +302,7 @@ export function resolveWorkspaceAccessState(input: {
       title: "Workspace is degraded",
       description: cause
         ?? "The runtime is up but did not report a usable database, so Paperclip will not publish it as ready.",
-      action: { kind: "repair", label: "Repair workspace" },
+      action: { kind: "repair", label: __uiText("Repair workspace") },
       handoffAvailable,
     };
   }

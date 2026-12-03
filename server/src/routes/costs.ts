@@ -1,3 +1,4 @@
+import { localQuotaBoard } from "../services/local-quota.js";
 import { importProviderDailyCosts } from "../services/provider-billing-import.js";
 import { subscriptionPriceSchema, mergeSubscriptionsSchema } from "@paperclipai/shared";
 import { subscriptionService } from "../services/subscriptions.js";
@@ -327,6 +328,16 @@ export function costRoutes(
     if (!(await assertCompanyCostReadAllowed(req, res, companyId))) return;
     const rows = await costs.windowSpend(companyId);
     res.json(rows);
+  });
+
+  router.get("/companies/:companyId/costs/local-quota", async (req, res) => {
+    const companyId = req.params.companyId as string;
+    assertCompanyAccess(req, companyId);
+    assertBoard(req);
+    if (!(await assertCompanyCostReadAllowed(req, res, companyId))) return;
+    if (!(await companies.getById(companyId))) { res.status(404).json({ error: "Company not found" }); return; }
+    const rows = await agentService(db).list(companyId);
+    res.json(await localQuotaBoard(companyId, getActorInfo(req).actorId, rows, req.query.refresh === "true"));
   });
 
   router.get("/companies/:companyId/costs/quota-windows", async (req, res) => {

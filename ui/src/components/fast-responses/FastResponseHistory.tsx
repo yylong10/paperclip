@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useQuery } from "@tanstack/react-query";
 import { fastResponsesApi } from "@/api/fast-responses";
 import { DecisionHistoryTable } from "@/components/decision-models/DecisionHistory";
@@ -36,9 +37,7 @@ export function FastResponseHistory({
         <p className="text-sm text-destructive">
           Could not load fast responses.
         </p>
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          Try again
-        </Button>
+        <Button variant="outline" onClick={() => void query.refetch()}>{__uiText("Try again")}{" "}</Button>
       </div>
     );
   return <DecisionHistoryTable entries={query.data ?? []} fastResponse fastResponsesEnabled={enabled} />;

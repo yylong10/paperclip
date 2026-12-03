@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type {
   AttentionDetailImage,
   AttentionFeed,
@@ -54,18 +55,18 @@ interface SourceMeta {
 }
 
 const SOURCE_META: Record<AttentionSourceKind, SourceMeta> = {
-  approval: { label: "Approval" },
+  approval: { label: __uiText("Approval") },
   decision: { label: "Decision" },
   issue_thread_interaction: { label: "Decision requested" },
   join_request: { label: "Join request" },
   recovery_action: { label: "Recovery" },
   // Read compatibility for persisted decisions from the retired feature.
-  productivity_review: { label: "Task" },
+  productivity_review: { label: __uiText("Task") },
   blocker_attention: { label: "Blocked dependency" },
-  review: { label: "Review" },
-  failed_run: { label: "Failed run" },
-  budget_alert: { label: "Budget" },
-  agent_error_alert: { label: "Agent error" },
+  review: { label: __uiText("Review") },
+  failed_run: { label: __uiText("Failed run") },
+  budget_alert: { label: __uiText("Budget") },
+  agent_error_alert: { label: __uiText("Agent error") },
 };
 
 export function sourceMeta(kind: AttentionSourceKind): SourceMeta {
@@ -80,10 +81,10 @@ interface SeverityStyle {
 }
 
 const SEVERITY_STYLE: Record<AttentionSeverity, SeverityStyle> = {
-  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "Critical" },
-  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "High" },
-  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium" },
-  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "Low" },
+  critical: { accent: "bg-red-500", dot: "bg-red-500", label: __uiText("Critical") },
+  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: __uiText("High") },
+  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: __uiText("Medium") },
+  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: __uiText("Low") },
 };
 
 export function severityStyle(severity: AttentionSeverity): SeverityStyle {
@@ -378,7 +379,7 @@ export function buildDeskShelves(items: AttentionItem[], now: number): DeskShelf
   const shelves: DeskShelf[] = [];
   if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
   if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "New today", items: newToday });
-  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "Earlier", items: earlier });
+  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: __uiText("Earlier"), items: earlier });
   return shelves;
 }
 
@@ -909,7 +910,7 @@ export function groupAttentionItems(
         ? { key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label }
         : item.project
           ? { key: `project:${item.project.id}`, label: item.project.name }
-          : { key: `project:${NO_GROUP_SENTINEL}`, label: "No project" };
+          : { key: `project:${NO_GROUP_SENTINEL}`, label: __uiText("No project") };
     const existing = groups.get(resolved.key);
     const ts = attentionActivityTimestamp(item);
     if (existing) {

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Issue } from "@paperclipai/shared";
@@ -68,7 +69,7 @@ export function useTaskArchiveAction(companyId: string | null, userId: string | 
           tone: "success",
           ttlMs: 8000,
           action: {
-            label: "Undo",
+            label: __uiText("Undo"),
             onClick: () => {
               if (account.isCurrentAccount()) void submit({ ...input, archive: false });
             },

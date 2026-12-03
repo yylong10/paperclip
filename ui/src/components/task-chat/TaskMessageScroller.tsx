@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { readThreadScrollAnchor, threadScrollAnchorDelta, type ThreadScrollAnchor } from "./scroll-anchor";
 import { cn } from "@/lib/utils";
@@ -377,7 +378,7 @@ export function TaskMessageScroller({ children, contentKey, className, scrolling
           <div role="status" className="flex h-8 items-center justify-center gap-2 text-xs text-muted-foreground" data-testid="chat-history-status">
             {scrollingHistory.error ? <>
               <span>Earlier messages couldn’t load.</span>
-              <button type="button" className="underline underline-offset-4" onClick={() => scrollingHistory.load()}>Retry</button>
+              <button type="button" className="underline underline-offset-4" onClick={() => scrollingHistory.load()}>{__uiText("Retry")}</button>
             </> : scrollingHistory.loading ? "Loading earlier messages…" : "Scroll up for earlier messages"}
           </div>
         ) : null}

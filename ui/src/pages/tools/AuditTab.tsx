@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, ScrollText } from "lucide-react";
@@ -34,29 +35,29 @@ const ALL = "__all";
 
 /** Outcome chip vocabulary (spec §4C / §5): Allowed · Blocked · Asked first · Failed · Waiting. */
 const OUTCOME_META: Record<ToolAuditOutcome, { label: string; status: string }> = {
-  allowed: { label: "Allowed", status: "allowed" },
-  blocked: { label: "Blocked", status: "denied" },
+  allowed: { label: __uiText("Allowed"), status: "allowed" },
+  blocked: { label: __uiText("Blocked"), status: "denied" },
   asked_first: { label: "Asked first", status: "require-approval" },
-  waiting: { label: "Waiting", status: "deferred" },
-  failed: { label: "Failed", status: "failed" },
-  unknown: { label: "Recorded", status: "unchecked" },
+  waiting: { label: __uiText("Waiting"), status: "deferred" },
+  failed: { label: __uiText("Failed"), status: "failed" },
+  unknown: { label: __uiText("Recorded"), status: "unchecked" },
 };
 
 const OUTCOME_FILTERS: { value: string; label: string }[] = [
   { value: ALL, label: "All outcomes" },
-  { value: "allowed", label: "Allowed" },
-  { value: "blocked", label: "Blocked" },
+  { value: "allowed", label: __uiText("Allowed") },
+  { value: "blocked", label: __uiText("Blocked") },
   { value: "asked_first", label: "Asked first" },
-  { value: "waiting", label: "Waiting" },
-  { value: "failed", label: "Failed" },
+  { value: "waiting", label: __uiText("Waiting") },
+  { value: "failed", label: __uiText("Failed") },
 ];
 
 const WINDOW_FILTERS: { value: ToolAuditWindow; label: string }[] = [
-  { value: "all", label: "All time" },
+  { value: "all", label: __uiText("All time") },
   { value: "1h", label: "Last 1 hour" },
   { value: "24h", label: "Last 24 hours" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
+  { value: "7d", label: __uiText("Last 7 days") },
+  { value: "30d", label: __uiText("Last 30 days") },
 ];
 
 function detailString(details: Record<string, unknown> | null, key: string): string | undefined {
@@ -266,9 +267,7 @@ function ActivityRow({
               </Link>
             ) : null}
             {runId && agentId ? (
-              <Link to={`/agents/${agentId}/runs/${runId}`} className="text-primary hover:underline">
-                View run
-              </Link>
+              <Link to={`/agents/${agentId}/runs/${runId}`} className="text-primary hover:underline">{__uiText("View run")}{" "}</Link>
             ) : null}
           </div>
 
@@ -278,16 +277,14 @@ function ActivityRow({
               onClick={() => setDetailsOpen((v) => !v)}
               className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
-              {detailsOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              Details
-            </button>
+              {detailsOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}{__uiText("Details")}{" "}</button>
             {detailsOpen ? (
               <div className="mt-2 space-y-1.5 text-xs">
                 {rawTool ? <DetailFact label="Action name" value={rawTool} mono /> : null}
                 <DetailFact label="Reason code" value={reasonCode} mono />
                 <DetailFact label="Actor type" value={event.actorType ?? "—"} />
                 {runId ? <DetailFact label="Run ID" value={runId} mono /> : null}
-                {transport ? <DetailFact label="Type" value={auditTransportLabel(transport)} /> : null}
+                {transport ? <DetailFact label={__uiText("Type")} value={auditTransportLabel(transport)} /> : null}
                 {requestMethod && endpoint ? <DetailFact label="HTTP request" value={`${requestMethod} ${endpoint}`} mono /> : null}
                 {mcpMethod ? <DetailFact label="MCP method" value={mcpMethod} mono /> : null}
                 {requestId ? <DetailFact label="Request ID" value={requestId} mono /> : null}
@@ -304,7 +301,7 @@ function ActivityRow({
                       const connectionName = detailString(connection, "name") ?? "Unnamed connection";
                       return connectionId ? (
                         <div key={connectionId} className="flex gap-2">
-                          <span className="shrink-0 text-muted-foreground">Not installed</span>
+                          <span className="shrink-0 text-muted-foreground">{__uiText("Not installed")}</span>
                           <Link to={`/apps/${connectionId}/permissions`} className={cn("font-medium text-primary hover:underline", ANALYTICS_MASK_CLASS)}>
                             {connectionName}
                           </Link>
@@ -405,7 +402,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
   return (
     <div className="space-y-4">
       <ToolsPageHeader
-        title="Activity"
+        title={__uiText("Activity")}
         description="What your agents actually did with your apps, newest first. Each line is one decision — allowed, blocked, asked first, waiting, or failed."
       />
 
@@ -460,9 +457,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
           className="max-w-xs"
         />
         {hasActiveFilters ? (
-          <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
-          </Button>
+          <Button variant="ghost" size="sm" onClick={clearFilters}>{__uiText("Clear filters")}{" "}</Button>
         ) : null}
       </div>
 
@@ -486,9 +481,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
                   Try a wider time window or different filters.
                 </p>
               </div>
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                Clear filters
-              </Button>
+              <Button variant="outline" size="sm" onClick={clearFilters}>{__uiText("Clear filters")}{" "}</Button>
             </CardContent>
           </Card>
         ) : (
@@ -524,7 +517,7 @@ export function AuditTab({ companyId }: { companyId: string }) {
             onClick={() => activity.fetchNextPage()}
             disabled={activity.isFetchingNextPage}
           >
-            {activity.isFetchingNextPage ? "Loading…" : "Load more"}
+            {activity.isFetchingNextPage ? __uiText("Loading…") : __uiText("Load more")}
           </Button>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -336,8 +337,7 @@ export function DecisionCard({
         <div className="flex shrink-0 items-center gap-1.5">
           {open && hasCancelTree && (
             <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-wide", BADGE.destructive)}>
-              <ShieldAlert className="h-3 w-3" aria-hidden /> Destructive
-            </span>
+              <ShieldAlert className="h-3 w-3" aria-hidden />{" "}{__uiText("Destructive")}{" "}</span>
           )}
           <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-(length:--text-micro) font-semibold uppercase tracking-wide", BADGE[tone])}>
             {badgeLabel}
@@ -523,8 +523,7 @@ export function DecisionCard({
                         This issue and every sub-issue beneath it will be cancelled.
                       </p>
                     )}
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      Type <span className="font-mono font-medium text-foreground">{confirmToken}</span> to confirm.
+                    <p className="mt-2 text-xs text-muted-foreground">{__uiText("Type")}{" "}<span className="font-mono font-medium text-foreground">{confirmToken}</span> to confirm.
                     </p>
                     <Input
                       value={confirmText}
@@ -542,9 +541,7 @@ export function DecisionCard({
                           setConfirmOptionId(null);
                           setConfirmText("");
                         }}
-                      >
-                        Cancel
-                      </Button>
+                      >{__uiText("Cancel")}{" "}</Button>
                       <Button
                         variant="destructive"
                         size="sm"
@@ -561,7 +558,7 @@ export function DecisionCard({
             );
           })}
 
-          {errorMessage && <p className="text-xs text-rose-600 dark:text-rose-400">{errorMessage}</p>}
+          {errorMessage && <p className="text-xs text-rose-600 dark:text-rose-400">{__uiText(errorMessage)}</p>}
         </div>
       )}
 

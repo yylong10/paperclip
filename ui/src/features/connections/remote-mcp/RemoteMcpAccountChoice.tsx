@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Button } from "@/components/ui/button";
 import { InlineBanner } from "@/components/InlineBanner";
 import { ConnectionChoiceList } from "../ConnectionChoiceList";
@@ -53,7 +54,7 @@ export function RemoteMcpAccountChoice({
       />
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
@@ -61,9 +62,7 @@ export function RemoteMcpAccountChoice({
           variant="ghost"
           disabled={Boolean(pendingId)}
           onClick={onCancel}
-        >
-          Cancel
-        </Button>
+        >{__uiText("Cancel")}{" "}</Button>
         <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>
           Connect new
         </Button>

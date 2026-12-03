@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, KeyRound, Plus } from "lucide-react";
@@ -73,9 +74,9 @@ function ExpiryValue({ token }: { token: ToolMcpGatewayToken }) {
   const expiresAt = toDate(token.expiresAt);
   if (!expiresAt) return <>No expiry</>;
   if (expiresAt.getTime() <= Date.now()) {
-    return <><span className="font-medium text-foreground">Expired</span> <RelativeTime value={token.expiresAt} /></>;
+    return <><span className="font-medium text-foreground">{__uiText("Expired")}</span> <RelativeTime value={token.expiresAt} /></>;
   }
-  return <>Expires <RelativeTime value={token.expiresAt} /></>;
+  return <>{__uiText("Expires")}{" "}<RelativeTime value={token.expiresAt} /></>;
 }
 
 export function TokensPanel({
@@ -191,10 +192,10 @@ export function TokensPanel({
   async function copyToken(value: string) {
     try {
       await copyTextToClipboard(value);
-      pushToast({ title: "Copied", body: "Access token", tone: "success" });
+      pushToast({ title: __uiText("Copied"), body: "Access token", tone: "success" });
     } catch (error) {
       pushToast({
-        title: "Copy failed",
+        title: __uiText("Copy failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -245,7 +246,7 @@ export function TokensPanel({
               <span className="text-xs text-muted-foreground">Also used as the client label.</span>
             </label>
             <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Expires</span>
+              <span className="text-xs font-medium text-muted-foreground">{__uiText("Expires")}</span>
               <Input type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} required />
             </label>
           </div>
@@ -258,9 +259,7 @@ export function TokensPanel({
             />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setMinting(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setMinting(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button type="submit" size="sm" disabled={createMutation.isPending || !name.trim()}>
               {createMutation.isPending ? "Issuing…" : "Issue token"}
             </Button>
@@ -306,9 +305,7 @@ export function TokensPanel({
                 It is now available in Client snippets for a copy-ready configuration.
               </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setCreated(null)} aria-label="Dismiss new token">
-              Dismiss
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setCreated(null)} aria-label="Dismiss new token">{__uiText("Dismiss")}{" "}</Button>
           </div>
           <div className="flex items-center gap-2">
             <code className={cn("min-w-0 flex-1 truncate rounded bg-muted px-3 py-2 font-mono text-xs text-foreground", ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -316,11 +313,9 @@ export function TokensPanel({
             </code>
             {revealed ? (
               <Button variant="outline" size="sm" onClick={() => void copyToken(created.token)}>
-                <Copy className="mr-1 h-3.5 w-3.5" />
-                Copy
-              </Button>
+                <Copy className="mr-1 h-3.5 w-3.5" />{__uiText("Copy")}{" "}</Button>
             ) : (
-              <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>Show</Button>
+              <Button variant="outline" size="sm" onClick={() => setRevealed(true)}>{__uiText("Show")}</Button>
             )}
           </div>
         </div>
@@ -347,11 +342,11 @@ export function TokensPanel({
                   <thead>
                     <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
                       <th className="px-4 py-2.5">Token</th>
-                      <th className="px-4 py-2.5">Owner</th>
-                      <th className="px-4 py-2.5">Created</th>
-                      <th className="px-4 py-2.5">Last used</th>
+                      <th className="px-4 py-2.5">{__uiText("Owner")}</th>
+                      <th className="px-4 py-2.5">{__uiText("Created")}</th>
+                      <th className="px-4 py-2.5">{__uiText("Last used")}</th>
                       <th className="px-4 py-2.5">Expiry</th>
-                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">{__uiText("Status")}</th>
                       <th className="px-4 py-2.5 text-right" />
                     </tr>
                   </thead>
@@ -378,9 +373,7 @@ export function TokensPanel({
                                 size="sm"
                                 className="h-7 px-2 text-xs text-destructive hover:text-destructive"
                                 onClick={() => startRevoke(token)}
-                              >
-                                Revoke
-                              </Button>
+                              >{__uiText("Revoke")}{" "}</Button>
                             ) : null}
                           </td>
                         </tr>
@@ -403,9 +396,9 @@ export function TokensPanel({
                         <StatusBadge status={status} />
                       </div>
                       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <TokenField label="Owner" value={token.clientLabel || token.ownerNote || "—"} />
-                        <TokenField label="Created" value={<RelativeTime value={token.createdAt} />} />
-                        <TokenField label="Last used" value={token.lastUsedAt ? <RelativeTime value={token.lastUsedAt} /> : "—"} />
+                        <TokenField label={__uiText("Owner")} value={token.clientLabel || token.ownerNote || "—"} />
+                        <TokenField label={__uiText("Created")} value={<RelativeTime value={token.createdAt} />} />
+                        <TokenField label={__uiText("Last used")} value={token.lastUsedAt ? <RelativeTime value={token.lastUsedAt} /> : "—"} />
                         <TokenField label="Expiry" value={<ExpiryValue token={token} />} />
                       </dl>
                       {status !== "revoked" ? (
@@ -414,9 +407,7 @@ export function TokensPanel({
                           size="sm"
                           className="mt-3 w-full text-xs text-destructive hover:text-destructive"
                           onClick={() => startRevoke(token)}
-                        >
-                          Revoke
-                        </Button>
+                        >{__uiText("Revoke")}{" "}</Button>
                       ) : null}
                     </div>
                   );
@@ -425,8 +416,7 @@ export function TokensPanel({
 
               {pageCount > 1 ? (
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-muted-foreground">
-                    Page {historyPage} of {pageCount} · {tokens.length} tokens
+                  <p className="text-xs text-muted-foreground">{__uiText("Page")}{" "}{historyPage} of {pageCount} · {tokens.length} tokens
                   </p>
                   <div className="flex items-center gap-1">
                     <Button
@@ -480,9 +470,7 @@ export function TokensPanel({
                   setConfirmToken(null);
                   setRevokeName("");
                 }}
-              >
-                Cancel
-              </Button>
+              >{__uiText("Cancel")}{" "}</Button>
               <Button
                 variant="destructive"
                 size="sm"

@@ -161,11 +161,11 @@ describe("plugin Runner probe for Google Antigravity", () => {
       harness: "antigravity",
       credentialIdentity: "google-id",
       accountIdentity: "google-session",
-      writeback: { mode: "live", requiresGoogleGeneration: true },
+      needsWriteback: true,
       credential: {
-        type: "auth-file",
+        type: "provider-env",
         provider: "antigravity",
-        content: signInJson,
+        environment: { [SIGN_IN_ENV]: signInJson },
       },
     }));
     expect(mocks.probe).toHaveBeenCalledWith(expect.objectContaining({

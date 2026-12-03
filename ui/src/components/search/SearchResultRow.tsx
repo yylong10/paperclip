@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "../AgentAvatar";
 import { AgentIdentity } from "../AgentIdentity";
 import { memo, type ComponentType, type SVGProps } from "react";
@@ -17,10 +18,10 @@ type SnippetStyle = {
 };
 
 const SNIPPET_STYLES: Record<string, SnippetStyle> = {
-  comment: { Icon: MessageSquare, label: "Comment" },
+  comment: { Icon: MessageSquare, label: __uiText("Comment") },
   document: { Icon: FileText, label: "Doc" },
-  artifact: { Icon: Paperclip, label: "Artifact" },
-  description: { Icon: Quote, label: "Description" },
+  artifact: { Icon: Paperclip, label: __uiText("Artifact") },
+  description: { Icon: Quote, label: __uiText("Description") },
 };
 
 function snippetStyle(field: string, fallbackLabel: string): SnippetStyle {

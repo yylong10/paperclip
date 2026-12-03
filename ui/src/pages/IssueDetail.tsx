@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { createUuid } from "@/lib/uuid";
 import { invalidateInteractionRecordViews } from "@/lib/attention-record-views";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
@@ -42,9 +43,6 @@ import { EmailThreadProvider } from "../components/EmailMessageCard";
 import { TaskTranscriptAgents } from "../components/task-chat/TaskChatBubble";
 import { EmailTaskActivity } from "../components/EmailTaskActivity";
 import { TaskChatScrollNavigation, taskChatScrollEntry } from "@/components/task-chat/scroll-navigation";
-import { CloudTrialBlockedBanner } from "@/components/CloudTrialBlockedBanner";
-import { useCloudTrialStatus } from "@/hooks/useCloudTrialStatus";
-import { requestCloudTrialConnectModal } from "@/lib/cloud-trial-gate";
 import {
   lazy,
   memo,
@@ -259,7 +257,6 @@ import {
 } from "../lib/issue-output";
 import { IssueSiblingNavigation } from "../components/IssueSiblingNavigation";
 import type { MarkdownExternalReferenceMap } from "../components/MarkdownBody";
-import { StandaloneSchemaBlockList } from "../components/SchemaBlockCard";
 import { IssuesList } from "../components/IssuesList";
 import { IssueReferenceActivitySummary } from "../components/IssueReferenceActivitySummary";
 import { IssueFieldChangeReceipt } from "../components/IssueFieldChangeReceipt";
@@ -780,8 +777,8 @@ function AttributionAvatar({
   via?: string | null;
 }) {
   const accessibleLabel = via
-    ? `${label}: ${actor.name} · via ${via}`
-    : `${label}: ${actor.name}`;
+    ? `${__uiText(label)}: ${actor.name} · via ${via}`
+    : `${__uiText(label)}: ${actor.name}`;
   const testIdLabel = label.toLowerCase();
 
   return (
@@ -809,7 +806,7 @@ function AttributionAvatar({
           )}
           <div className="min-w-0">
             <div className="text-(length:--text-nano) font-medium uppercase leading-none text-background/70">
-              {label}
+              {__uiText(label)}
             </div>
             <div className="max-w-48 truncate text-xs font-medium leading-4 text-background">
               {actor.name}
@@ -1062,9 +1059,7 @@ export function IssueDetailLoadingState({
                   className="border-violet-500/30 bg-violet-500/10 text-(length:--text-nano) text-violet-600 dark:text-violet-400"
                   title={`Routine execution from routine ${headerSeed.originId}`}
                 >
-                  <Repeat className="h-3 w-3" />
-                  Routine
-                </Badge>
+                  <Repeat className="h-3 w-3" />{__uiText("Routine")}{" "}</Badge>
               ) : null}
               {/* Seeded header — same anatomy as the resolved one below, so the
                   eyebrow does not change shape when the real issue arrives. */}
@@ -1077,9 +1072,7 @@ export function IssueDetailLoadingState({
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
-                  <ProjectTile size="xs" />
-                  No project
-                </span>
+                  <ProjectTile size="xs" />{__uiText("No project")}{" "}</span>
               )}
             </>
           ) : (
@@ -1157,14 +1150,7 @@ function InboxMobileToolbar({
         variant="ghost"
         size="icon-sm"
         onClick={() => {
-          // Use browser back when we have real history so the inbox
-          // restores its scroll position. Fall back to a PUSH to
-          // backHref when there's no prior entry (e.g. deep-link).
-          if (preferHistoryBack && window.history.length > 1) {
-            navigate(-1);
-          } else {
-            navigate(backHref);
-          }
+          navigate(backHref);
         }}
         aria-label="Back to inbox"
       >
@@ -1186,7 +1172,7 @@ function InboxMobileToolbar({
 
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="More actions">
+            <Button variant="ghost" size="icon-sm" aria-label={__uiText("More actions")}>
               <MoreVertical className="h-5 w-5" />
             </Button>
           </PopoverTrigger>
@@ -1208,9 +1194,7 @@ function InboxMobileToolbar({
                 setMenuOpen(false);
               }}
             >
-              <SlidersHorizontal className="h-3 w-3" />
-              Properties
-            </button>
+              <SlidersHorizontal className="h-3 w-3" />{__uiText("Properties")}{" "}</button>
             {issueIdProp && (
               <button
                 className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-destructive"
@@ -1747,7 +1731,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
     onError: (error, runId) => {
       const failedRun = resolvedLinkedRuns.find((run) => run.runId === runId);
       pushToast(modelStillUnavailableToast(error, failedRun ? agentMap.get(failedRun.agentId) : undefined) ?? {
-        title: "Run retry failed",
+        title: __uiText("Run retry failed"),
         body: error instanceof Error ? error.message : "Unable to retry run",
         tone: "error",
       });
@@ -2563,7 +2547,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
           return next;
         });
         if (classicTaskInterfaceEnabled) {
-          setClassicQueuedDeliveryError("Couldn’t interrupt. Message is still queued.");
+          setClassicQueuedDeliveryError(__uiText("Couldn’t interrupt. Message is still queued."));
           return;
         }
         await refreshQueueAfterConflict(error);
@@ -2902,7 +2886,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
             footer={grokWork || stopGrokWork.error || classicQueuedDeliveryError ? <>
               {grokWork && <p className="text-xs text-muted-foreground">Runs in Grok Bot · Usage not reported. Stop Paperclip work revokes this session’s authority; remote execution may continue. Open the Grok Bot desktop app to inspect it.</p>}
               {stopGrokWork.error && <p role="alert" className="text-sm text-destructive">{describeError(stopGrokWork.error).body}</p>}
-              {classicQueuedDeliveryError && <p role="status" className="text-sm text-destructive">{classicQueuedDeliveryError}</p>}
+              {classicQueuedDeliveryError && <p role="status" className="text-sm text-destructive">{__uiText(classicQueuedDeliveryError)}</p>}
               {footer}
             </> : footer}
             externalReferences={externalReferences}
@@ -3119,8 +3103,7 @@ function IssueDetailActivityTab({
                   </span>
                 ) : null}
                 {issueCostSummary.hasTokens ? (
-                  <span>
-                    Tokens {formatTokens(issueCostSummary.totalTokens)}
+                  <span>{__uiText("Tokens")}{" "}{formatTokens(issueCostSummary.totalTokens)}
                     {issueCostSummary.cached > 0
                       ? ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)}, cached ${formatTokens(issueCostSummary.cached)})`
                       : ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)})`}
@@ -3152,8 +3135,7 @@ function IssueDetailActivityTab({
                       },
                     )}
                   </span>
-                  <span>
-                    Tokens {formatTokens(issueTreeCostTokens)}
+                  <span>{__uiText("Tokens")}{" "}{formatTokens(issueTreeCostTokens)}
                     {issueTreeCostSummary.cachedInputTokens > 0
                       ? ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)}, cached ${formatTokens(issueTreeCostSummary.cachedInputTokens)})`
                       : ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)})`}
@@ -3764,7 +3746,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const sourceBreadcrumb = useMemo(
     () =>
       readIssueDetailBreadcrumb(issueId, location.state, location.search) ?? {
-        label: "Tasks",
+        label: __uiText("Tasks"),
         href: "/issues",
       },
     [issueId, location.state, location.search],
@@ -3937,7 +3919,6 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     queryFn: () => instanceSettingsApi.getExperimental(),
     enabled: !!issueId,
   });
-  const cloudTrial = useCloudTrialStatus(issue?.companyId ?? selectedCompanyId);
   // Experimental Cases: linkify `PAP-C7` chips in this issue's comment bodies.
   const casesChipsEnabled = instanceExperimentalSettings?.enableCases === true;
   const feedbackDataSharingPreference =
@@ -4349,7 +4330,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       options.push({ id: `agent:${agent.id}`, label: agent.name });
     }
     if (currentUserId) {
-      options.push({ id: `user:${currentUserId}`, label: "Me" });
+      options.push({ id: `user:${currentUserId}`, label: __uiText("Me") });
     }
     return options;
   }, [agents, companyMembers?.users, currentUserId]);
@@ -4613,7 +4594,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           boundLocalInboxArchive(companyId, id);
         }
         pushToast({
-          title: "Undo failed",
+          title: __uiText("Undo failed"),
           body:
             error instanceof Error
               ? error.message
@@ -4755,7 +4736,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Recovery resolution failed",
+        title: __uiText("Recovery resolution failed"),
         body:
           err instanceof Error
             ? err.message
@@ -5128,7 +5109,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Monitor check failed",
+        title: __uiText("Monitor check failed"),
         body:
           err instanceof Error
             ? err.message
@@ -5289,7 +5270,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
+            title: __uiText("Cancel failed"),
             body:
               err instanceof Error
                 ? err.message
@@ -5452,7 +5433,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onError: (err) => {
       if (describeInteractionResolutionFailure(err).kind === "settled") invalidateIssueDetail();
       pushToast({
-        title: "Accept failed",
+        title: __uiText("Accept failed"),
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5482,7 +5463,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onError: (err) => {
       if (describeInteractionResolutionFailure(err).kind === "settled") invalidateIssueDetail();
       pushToast({
-        title: "Reject failed",
+        title: __uiText("Reject failed"),
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5508,7 +5489,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Submit failed",
+        title: __uiText("Submit failed"),
         body: interactionResolutionErrorMessage(err),
         tone: "error",
       });
@@ -5546,7 +5527,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Apply failed",
+        title: __uiText("Apply failed"),
         body:
           err instanceof Error ? err.message : "Unable to apply the verdicts",
         tone: "error",
@@ -5571,7 +5552,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
+        title: __uiText("Cancel failed"),
         body:
           err instanceof Error ? err.message : "Unable to cancel the question",
         tone: "error",
@@ -5598,7 +5579,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Skip failed",
+        title: __uiText("Skip failed"),
         body:
           err instanceof Error ? err.message : "Unable to skip this request",
         tone: "error",
@@ -5727,7 +5708,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           return;
         } catch (err) {
           pushToast({
-            title: "Cancel failed",
+            title: __uiText("Cancel failed"),
             body:
               err instanceof Error
                 ? err.message
@@ -5853,7 +5834,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Cancel failed",
+        title: __uiText("Cancel failed"),
         body:
           err instanceof Error
             ? err.message
@@ -5874,14 +5855,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       invalidateIssueCollections();
       invalidateIssueDocumentAnnotationState();
       pushToast({
-        title: "Comment deleted",
+        title: __uiText("Comment deleted"),
         body: "The thread now shows a deleted-comment marker.",
         tone: "success",
       });
     },
     onError: (err) => {
       pushToast({
-        title: "Delete failed",
+        title: __uiText("Delete failed"),
         body:
           err instanceof Error ? err.message : "Unable to delete the comment",
         tone: "error",
@@ -5982,7 +5963,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         );
       }
       pushToast({
-        title: "Failed to save feedback",
+        title: __uiText("Failed to save feedback"),
         body: err instanceof Error ? err.message : "Unknown error",
         tone: "error",
       });
@@ -6097,10 +6078,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         { replace: true },
       );
       pushToast({
-        title: "Task archived from inbox",
+        title: __uiText("Task archived from inbox"),
         tone: "success",
         action: {
-          label: "Undo",
+          label: __uiText("Undo"),
           onClick: () => {
             void undoInboxArchive(
               id,
@@ -6117,7 +6098,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         restoreIssueToInboxCaches(queryClient, context.previousData, id);
       }
       pushToast({
-        title: "Archive failed",
+        title: __uiText("Archive failed"),
         body:
           err instanceof Error
             ? err.message
@@ -6163,7 +6144,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   }, [breadcrumbParentRef, resolvedIssueDetailState, location.state, location.search]);
   useEffect(() => {
     if (isAgentChatRoute) {
-      setBreadcrumbs([{ label: "Chat" }]);
+      setBreadcrumbs([{ label: "消息" }]);
       return;
     }
     setBreadcrumbs([
@@ -6938,11 +6919,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     try {
       await copyTextToClipboard(md);
       setCopied(true);
-      pushToast({ title: "Copied to clipboard", tone: "success" });
+      pushToast({ title: __uiText("Copied to clipboard"), tone: "success" });
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       pushToast({
-        title: "Copy failed",
+        title: __uiText("Copy failed"),
         body:
           error instanceof Error
             ? error.message
@@ -7403,7 +7384,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Re-issue failed",
+        title: __uiText("Re-issue failed"),
         body:
           err instanceof Error
             ? err.message
@@ -7460,7 +7441,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     },
     onError: (err) => {
       pushToast({
-        title: "Reconcile failed",
+        title: __uiText("Reconcile failed"),
         body:
           err instanceof Error
             ? err.message
@@ -7482,7 +7463,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const handleReconcileForwardRecoveryAction = useCallback(() => {
     if (!reconcileExecutionWorkspaceId) {
       pushToast({
-        title: "Reconcile failed",
+        title: __uiText("Reconcile failed"),
         body: "This task has no execution workspace to reconcile.",
         tone: "error",
       });
@@ -7501,7 +7482,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     (reason: string) => {
       if (!reconcileExecutionWorkspaceId) {
         pushToast({
-          title: "Reconcile failed",
+          title: __uiText("Reconcile failed"),
           body: "This task has no execution workspace to reconcile.",
           tone: "error",
         });
@@ -7524,7 +7505,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   const handleQuarantineRestoreRecoveryAction = useCallback(() => {
     if (!reconcileExecutionWorkspaceId) {
       pushToast({
-        title: "Repair failed",
+        title: __uiText("Repair failed"),
         body: "This task has no execution workspace to repair.",
         tone: "error",
       });
@@ -7749,11 +7730,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       >
         <Paperclip className="h-3.5 w-3.5 mr-1.5" />
         {uploadAttachment.isPending || importMarkdownDocument.isPending ? (
-          "Uploading..."
+          __uiText("Uploading...")
         ) : (
           <>
             <span className="hidden sm:inline">Upload attachment</span>
-            <span className="sm:hidden">Upload</span>
+            <span className="sm:hidden">{__uiText("Upload")}</span>
           </>
         )}
       </Button>
@@ -7913,9 +7894,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
-            </span>
-            Live
-          </Badge>
+            </span>{__uiText("Live")}{" "}</Badge>
         )}
 
         {issue.originKind === "routine_execution" && issue.originId && (
@@ -7924,9 +7903,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 text-(length:--text-nano) font-medium text-violet-600 dark:text-violet-400 shrink-0 hover:bg-violet-500/20 transition-colors"
             title={`Routine execution from routine ${issue.originId}`}
           >
-            <Repeat className="h-3 w-3" />
-            Routine
-          </Link>
+            <Repeat className="h-3 w-3" />{__uiText("Routine")}{" "}</Link>
         )}
 
         {issue.originKind === "task_watchdog" ? (
@@ -7972,9 +7949,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             className="border-amber-500/60 bg-amber-500/15 text-(length:--text-nano) text-amber-700 dark:text-amber-300"
             title="Blocked by parked work — at least one assigned blocker is in backlog and will not wake its assignee."
           >
-            <Flag className="h-3 w-3" />
-            Blocked by parked work
-          </Badge>
+            <Flag className="h-3 w-3" />{__uiText("Blocked by parked work")}{" "}</Badge>
         ) : null}
 
         {/* Project reads as a tile plus a name, matching the project rows in
@@ -8001,9 +7976,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           </Link>
         ) : (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
-            <ProjectTile size="xs" />
-            No project
-          </span>
+            <ProjectTile size="xs" />{__uiText("No project")}{" "}</span>
         )}
 
         <IssueAttributionByline
@@ -8055,7 +8028,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               variant="ghost"
               size="icon-xs"
               onClick={() => setMobilePropsOpen(true)}
-              title="Properties"
+              title={__uiText("Properties")}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -8133,8 +8106,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               size="icon-xs"
               className="md:hidden shrink-0"
               onClick={() => setMobilePropsOpen(true)}
-              aria-label="Properties"
-              title="Properties"
+              aria-label={__uiText("Properties")}
+              title={__uiText("Properties")}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -8187,9 +8160,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                         setMoreOpen(false);
                       }}
                     >
-                      <Plus className="h-3 w-3" />
-                      Add subtask
-                    </button>
+                      <Plus className="h-3 w-3" />{__uiText("Add subtask")}{" "}</button>
                     <button
                       className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent/50"
                       onClick={() => {
@@ -8314,37 +8285,30 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       />
 
       {taskChatShellEnabled ? null : (
-        <>
-          <InlineEditor
-            value={issue.description ?? ""}
-            onSave={(description) => updateIssue.mutateAsync({ description })}
-            draftKey={`issue:${issue.id}:description`}
-            readCurrentValue={async () => (await issuesApi.getCore(issue.id, { cache: "no-store", fresh: true })).description ?? ""}
-            as="p"
-            className="text-sm leading-7 text-foreground"
-            placeholder="Add a description..."
-            multiline
-            foldable
-            replayContent="work"
-            mentions={mentionOptions}
-            externalReferences={
-              externalObjectsState.isEnabled
-                ? externalObjectsState.markdownReferences
-                : undefined
-            }
-            imageUploadHandler={async (file) => {
-              const attachment = await uploadAttachment.mutateAsync(file);
-              return attachment.contentPath;
-            }}
-            onDropFile={async (file) => {
-              await uploadAttachment.mutateAsync(file);
-            }}
-          />
-          <StandaloneSchemaBlockList
-            markdown={issue.description}
-            schemaBlocks={issue.schemaBlocks}
-          />
-        </>
+        <InlineEditor
+          value={issue.description ?? ""}
+          onSave={(description) => updateIssue.mutateAsync({ description })}
+          draftKey={`issue:${issue.id}:description`}
+          readCurrentValue={async () => (await issuesApi.getCore(issue.id, { cache: "no-store", fresh: true })).description ?? ""}
+          as="p"
+          className="text-sm leading-7 text-foreground"
+          placeholder={__uiText("Add a description...")}
+          multiline
+          foldable
+          mentions={mentionOptions}
+          externalReferences={
+            externalObjectsState.isEnabled
+              ? externalObjectsState.markdownReferences
+              : undefined
+          }
+          imageUploadHandler={async (file) => {
+            const attachment = await uploadAttachment.mutateAsync(file);
+            return attachment.contentPath;
+          }}
+          onDropFile={async (file) => {
+            await uploadAttachment.mutateAsync(file);
+          }}
+        />
       )}
     </div>
   );
@@ -8425,7 +8389,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           {error && coreIssueQuery.data && !isTransientError(error) ? (
             <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
               Some task details could not be loaded.
-              <Button type="button" variant="ghost" size="sm" onClick={() => void refetchIssueDetail()}>Retry</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => void refetchIssueDetail()}>{__uiText("Retry")}</Button>
             </div>
           ) : null}
           {/* Parent chain breadcrumb (redesign: rendered inside the thread viewport) */}
@@ -8503,9 +8467,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
           {taskChatShellEnabled ? null : showRichSubIssuesSection ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-medium text-muted-foreground">
-                  Sub-tasks
-                </h3>
+                <h3 className="text-sm font-medium text-muted-foreground">{__uiText("Sub-tasks")}{" "}</h3>
               </div>
               <IssuesList
                 issues={childIssues}
@@ -8664,9 +8626,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               return (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-medium text-muted-foreground">
-                      Artifacts
-                    </h3>
+                    <h3 className="text-sm font-medium text-muted-foreground">{__uiText("Artifacts")}{" "}</h3>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {workProductsWithFileRefs.map(({ product, fileRef }) => (
@@ -8702,13 +8662,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                 className={cn("w-full justify-start gap-1", shellSectionClass)}
               >
                 <TabsTrigger value="chat" className="gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  Chat
-                </TabsTrigger>
+                  <MessageSquare className="h-3.5 w-3.5" />{__uiText("Chat")}{" "}</TabsTrigger>
                 <TabsTrigger value="activity" className="gap-1.5">
-                  <ActivityIcon className="h-3.5 w-3.5" />
-                  Activity
-                </TabsTrigger>
+                  <ActivityIcon className="h-3.5 w-3.5" />{__uiText("Activity")}{" "}</TabsTrigger>
                 <TabsTrigger value="related-work" className="gap-1.5">
                   <ListTree className="h-3.5 w-3.5" />
                   Related work
@@ -8783,7 +8739,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                         <Button variant="ghost" size="sm" onClick={() => {
                           void refetchChildIssues();
                           void createdTasksQuery.refetch();
-                        }}>Retry</Button>
+                        }}>{__uiText("Retry")}</Button>
                       </div>
                     )}
                   </>}
@@ -8808,7 +8764,6 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                           onSave: (description) =>
                             updateIssue.mutateAsync({ description }),
                           mentions: mentionOptions,
-                          schemaBlocks: issue.schemaBlocks,
                           externalReferences: externalObjectsState.isEnabled
                             ? externalObjectsState.markdownReferences
                             : undefined,
@@ -8902,27 +8857,16 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   onRefreshLatestComments={refetchLatestComments}
                   composerRef={commentComposerRef}
                   composerAccessory={
-                    <>
-                      {cloudTrial.llmBlocked ? (
-                        <CloudTrialBlockedBanner
-                          gateReason={cloudTrial.gateReason}
-                          heldIssues={cloudTrial.heldIssues}
-                          canMigrate={cloudTrial.status?.canMigrate !== false}
-                          onConnect={requestCloudTrialConnectModal}
-                          className="mb-2"
-                        />
-                      ) : null}
-                      {hasVisibleMonitorSurface(issue) ? (
-                        <IssueMonitorComposerStrip
-                          issue={issue}
-                          hasActiveRun={hasLiveRuns}
-                          workProducts={workProducts}
-                          checkError={checkIssueMonitorNow.error ? describeError(checkIssueMonitorNow.error, { action: "check the monitor" }).body : null}
-                          onCheckNow={() => checkIssueMonitorNow.mutate()}
-                          checkingNow={checkIssueMonitorNow.isPending}
-                        />
-                      ) : null}
-                    </>
+                    hasVisibleMonitorSurface(issue) ? (
+                      <IssueMonitorComposerStrip
+                        issue={issue}
+                        hasActiveRun={hasLiveRuns}
+                        workProducts={workProducts}
+                        checkError={checkIssueMonitorNow.error ? describeError(checkIssueMonitorNow.error, { action: "check the monitor" }).body : null}
+                        onCheckNow={() => checkIssueMonitorNow.mutate()}
+                        checkingNow={checkIssueMonitorNow.isPending}
+                      />
+                    ) : null
                   }
                   footer={
                     !taskChatShellEnabled && siblingNavigation ? (
@@ -8956,15 +8900,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                     } : undefined,
                     resumeHref: !activePauseHold.isRoot ? createIssueDetailPath(activePauseHoldRoot?.identifier ?? activePauseHold.rootIssueId) : undefined,
                   } : null}
-                  composerDisabledReason={
-                    issue.conversationAgentId && !instanceExperimentalSettings?.enableAgentChat
-                      ? "Agent Chat is disabled in Experimental settings."
-                      : cloudTrial.llmBlocked
-                        ? "Connect a model provider to send messages."
-                        : treeControlStateError
-                          ? "Couldn’t check whether this task is paused. Refresh to try again."
-                          : null
-                  }
+                  composerDisabledReason={issue.conversationAgentId && !instanceExperimentalSettings?.enableAgentChat ? "Agent Chat is disabled in Experimental settings." : treeControlStateError ? "Couldn’t check whether this task is paused. Refresh to try again." : null}
                   composerHint={composerHint}
                   queuedCommentReason={queuedCommentReason}
                   onVote={handleCommentVote}
@@ -9276,8 +9212,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   <SheetHeader>
                     <SheetTitle className="text-sm">
                       {documentDeepLink?.documentKey === "plan"
-                        ? "Plan"
-                        : "Properties"}
+                        ? __uiText("Plan")
+                        : __uiText("Properties")}
                     </SheetTitle>
                   </SheetHeader>
                   <ScrollArea className="flex-1 overflow-y-auto">

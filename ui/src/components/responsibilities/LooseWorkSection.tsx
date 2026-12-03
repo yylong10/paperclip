@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -79,7 +80,7 @@ function FileUnderMenu({
       <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
         {groups.map((group) => (
           <DropdownMenuGroup key={group.area?.id ?? "__none__"}>
-            <DropdownMenuLabel>{group.area ? group.area.title : "No area"}</DropdownMenuLabel>
+            <DropdownMenuLabel>{group.area ? group.area.title : __uiText("No area")}</DropdownMenuLabel>
             {group.items.map((responsibility) => (
               <DropdownMenuItem key={responsibility.id} onSelect={() => file.mutate(responsibility)}>
                 {responsibility.title}
@@ -172,7 +173,7 @@ export function LooseWorkSection({
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {loose.projectCount > 0 ? (
         <LooseList
-          title="Projects"
+          title={__uiText("Projects")}
           count={loose.projectCount}
           items={loose.projects}
           render={(project) => {
@@ -198,7 +199,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.openTaskCount > 0 ? (
         <LooseList
-          title="Open tasks"
+          title={__uiText("Open tasks")}
           count={loose.openTaskCount}
           items={loose.tasks}
           note={taskNote}
@@ -221,7 +222,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.routineCount > 0 ? (
         <LooseList
-          title="Routines"
+          title={__uiText("Routines")}
           count={loose.routineCount}
           items={loose.routines}
           render={(routine) => (

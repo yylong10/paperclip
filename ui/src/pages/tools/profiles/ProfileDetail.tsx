@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArchiveRestore, Copy, Pencil, PlugZap, ShieldCheck, Trash2, UserMinus } from "lucide-react";
@@ -166,7 +167,7 @@ export function ProfileDetail({
     onError: (error: unknown) => pushToast({ title: "Could not submit review", body: errorBody(error), tone: "error" }),
   });
 
-  if (data.profiles.isLoading || profilesView.kind === "reconnecting") return <LoadingState label="Loading profile..." />;
+  if (data.profiles.isLoading || profilesView.kind === "reconnecting") return <LoadingState label={__uiText("Loading profile...")} />;
   if (profilesView.kind === "error") {
     return (
       <QueryErrorState
@@ -181,7 +182,7 @@ export function ProfileDetail({
   if (!profile) {
     return (
       <div className="space-y-4">
-        <ToolsPageHeader title="Profile not found" description="This access profile may have been deleted." />
+        <ToolsPageHeader title={__uiText("Profile not found")} description="This access profile may have been deleted." />
         <Button variant="outline" onClick={() => navigate("/apps/advanced/profiles")}>Back to profiles</Button>
       </div>
     );
@@ -198,32 +199,26 @@ export function ProfileDetail({
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={archived} onClick={() => setDialog("edit")}>
-              <Pencil className="mr-1.5 h-4 w-4" />
-              Edit
-            </Button>
+              <Pencil className="mr-1.5 h-4 w-4" />{__uiText("Edit")}{" "}</Button>
             <Button variant="outline" disabled={archived} onClick={() => setDialog("duplicate")}>
               <Copy className="mr-1.5 h-4 w-4" />
               Duplicate
             </Button>
             {archived ? (
               <Button variant="outline" onClick={() => setDialog("restore")}>
-                <ArchiveRestore className="mr-1.5 h-4 w-4" />
-                Restore
-              </Button>
+                <ArchiveRestore className="mr-1.5 h-4 w-4" />{__uiText("Restore")}{" "}</Button>
             ) : (
-              <Button variant="outline" onClick={() => setDialog("archive")}>Archive</Button>
+              <Button variant="outline" onClick={() => setDialog("archive")}>{__uiText("Archive")}</Button>
             )}
             <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDialog("delete")}>
-              <Trash2 className="mr-1.5 h-4 w-4" />
-              Delete
-            </Button>
+              <Trash2 className="mr-1.5 h-4 w-4" />{__uiText("Delete")}{" "}</Button>
           </div>
         }
       />
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <Badge variant={archived ? "outline" : "default"}>{STATUS_LABEL[profile.status]}</Badge>
-        <span className="text-muted-foreground">Updated <RelativeTime value={profile.updatedAt} /></span>
+        <span className="text-muted-foreground">{__uiText("Updated")}{" "}<RelativeTime value={profile.updatedAt} /></span>
         <span className="text-muted-foreground">{allowsLabel(profile.summary)}</span>
       </div>
 
@@ -236,12 +231,8 @@ export function ProfileDetail({
             </p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>
-              Assign
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSearchParams({})}>
-              Dismiss
-            </Button>
+            <Button size="sm" onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>{__uiText("Assign")}{" "}</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSearchParams({})}>{__uiText("Dismiss")}{" "}</Button>
           </div>
         </div>
       ) : null}
@@ -274,9 +265,7 @@ export function ProfileDetail({
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-foreground">Who has it</h2>
-          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>
-            Assign
-          </Button>
+          <Button variant="outline" size="sm" disabled={archived} onClick={() => navigate(`/apps/advanced/profiles/${profile.id}/edit?step=3`)}>{__uiText("Assign")}{" "}</Button>
         </div>
         <Assignments
           profile={profile}
@@ -361,7 +350,7 @@ function NewToolsReviewBanner({
         </p>
         <p className="text-amber-900/80">Choose which ones this profile should allow.</p>
       </div>
-      <Button size="sm" onClick={onReview}>Review</Button>
+      <Button size="sm" onClick={onReview}>{__uiText("Review")}</Button>
     </div>
   );
 }
@@ -452,7 +441,7 @@ function NewToolsReviewDialog({
           </div>
         )}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>{__uiText("Cancel")}</Button>
           <Button disabled={pending || loading || tools.length === 0} onClick={onSubmit}>
             Submit review
           </Button>
@@ -478,8 +467,8 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
           <tr className="border-b border-border bg-muted/40 text-left text-xs font-medium text-muted-foreground">
             <th className="px-3 py-2 font-medium">Tool</th>
             <th className="px-3 py-2 font-medium">App</th>
-            <th className="px-3 py-2 font-medium">Capabilities</th>
-            <th className="px-3 py-2 font-medium">Source</th>
+            <th className="px-3 py-2 font-medium">{__uiText("Capabilities")}</th>
+            <th className="px-3 py-2 font-medium">{__uiText("Source")}</th>
           </tr>
         </thead>
         <tbody>
@@ -490,9 +479,7 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
                   <span className="font-medium text-foreground">{row.tool}</span>
                   {row.degraded ? (
                     <a className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" href={`/apps/${row.connectionId}`}>
-                      <PlugZap className="h-3 w-3" />
-                      Reconnect
-                    </a>
+                      <PlugZap className="h-3 w-3" />{__uiText("Reconnect")}{" "}</a>
                   ) : null}
                 </div>
               </td>
@@ -566,9 +553,7 @@ function Assignments({
             </div>
           </div>
           <Button variant="ghost" size="sm" disabled={archived} onClick={() => onRemove(binding)}>
-            <UserMinus className="mr-1.5 h-4 w-4" />
-            Remove
-          </Button>
+            <UserMinus className="mr-1.5 h-4 w-4" />{__uiText("Remove")}{" "}</Button>
         </div>
       ))}
     </div>
@@ -662,17 +647,15 @@ function ProfileDialogs({
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-profile-name">Name</Label>
+              <Label htmlFor="edit-profile-name">{__uiText("Name")}</Label>
               <Input id="edit-profile-name" value={name} onChange={(e) => setName(e.target.value)} />
               {duplicateName ? <p className="text-xs text-destructive">Another profile already uses this name.</p> : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-profile-description">Description</Label>
+              <Label htmlFor="edit-profile-description">{__uiText("Description")}</Label>
               <Textarea id="edit-profile-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
             </div>
-            <button type="button" className="text-sm font-medium text-muted-foreground hover:text-foreground" onClick={() => setAdvancedOpen((v) => !v)}>
-              Advanced
-            </button>
+            <button type="button" className="text-sm font-medium text-muted-foreground hover:text-foreground" onClick={() => setAdvancedOpen((v) => !v)}>{__uiText("Advanced")}{" "}</button>
             {advancedOpen ? (
               <div className="space-y-1.5">
                 <Label htmlFor="edit-profile-key">Identifier</Label>
@@ -681,10 +664,8 @@ function ProfileDialogs({
             ) : null}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button disabled={!name.trim() || duplicateName || pending} onClick={() => onUpdate({ name: name.trim(), description: description.trim() || null, profileKey: profileKey.trim() })}>
-              Save
-            </Button>
+            <Button variant="ghost" onClick={onClose}>{__uiText("Cancel")}</Button>
+            <Button disabled={!name.trim() || duplicateName || pending} onClick={() => onUpdate({ name: name.trim(), description: description.trim() || null, profileKey: profileKey.trim() })}>{__uiText("Save")}{" "}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -701,7 +682,7 @@ function ProfileDialogs({
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="copy-profile-name">Name</Label>
+              <Label htmlFor="copy-profile-name">{__uiText("Name")}</Label>
               <Input id="copy-profile-name" value={copyName} onChange={(e) => setCopyName(e.target.value)} />
               {duplicateCopyName ? <p className="text-xs text-destructive">Another profile already uses this name.</p> : null}
             </div>
@@ -711,7 +692,7 @@ function ProfileDialogs({
             </label>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button variant="ghost" onClick={onClose}>{__uiText("Cancel")}</Button>
             <Button disabled={!copyName.trim() || duplicateCopyName || pending} onClick={() => onDuplicate({ name: copyName.trim(), includeAssignments: copyAssignments })}>
               Duplicate
             </Button>
@@ -759,8 +740,8 @@ function RemoveAssignmentDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={pending} onClick={onConfirm}>Remove</Button>
+          <Button variant="ghost" onClick={onClose}>{__uiText("Cancel")}</Button>
+          <Button disabled={pending} onClick={onConfirm}>{__uiText("Remove")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

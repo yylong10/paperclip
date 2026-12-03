@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -24,8 +25,8 @@ export function AppsReview() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Reviews" },
+      { label: __uiText("Plugins"), href: "/apps" },
+      { label: __uiText("Reviews") },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -38,10 +39,10 @@ export function AppsReview() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-16">
       <header className="flex flex-col gap-3">
         <Button asChild variant="ghost" size="sm" className="-ml-3 h-8 self-start text-muted-foreground">
-          <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />Plugins</Link>
+          <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />{__uiText("Plugins")}</Link>
         </Button>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-8 font-semibold tracking-tight text-foreground">Reviews</h1>
+          <h1 className="text-2xl leading-8 font-semibold tracking-tight text-foreground">{__uiText("Reviews")}</h1>
           {queue.loaded ? (
             <p className="text-sm leading-5 text-muted-foreground">
               {queue.count === 0

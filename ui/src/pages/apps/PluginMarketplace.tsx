@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import {
   BarChart3,
@@ -110,7 +111,7 @@ export function PluginTile({
         ) : null}
         {installed ? <StatusMark state={state} label={statusLabel} /> : null}
       </div>
-      <p className="line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{description}</p>
+      <p className="line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{__uiText(description)}</p>
     </div>
   );
 }
@@ -147,9 +148,9 @@ export const PLUGIN_CATEGORIES: Record<PluginCategoryId, { label: string; icon: 
   ai: { label: "AI models & agents", icon: Bot },
   data: { label: "Data", icon: Database },
   analytics: { label: "Analytics", icon: BarChart3 },
-  content: { label: "Content", icon: FileText },
+  content: { label: __uiText("Content"), icon: FileText },
   commerce: { label: "Commerce", icon: ShoppingBag },
-  other: { label: "Other", icon: LayoutGrid },
+  other: { label: __uiText("Other"), icon: LayoutGrid },
 };
 
 export const pluginCategoryId = (categories: readonly string[] | undefined): PluginCategoryId => {
@@ -166,9 +167,7 @@ export function PluginCategories({ categories, onOpen }: { categories: PluginCat
   if (categories.length === 0) return null;
   return (
     <nav aria-labelledby="plugins-categories-title" className="flex flex-col gap-3">
-      <h2 id="plugins-categories-title" className="text-base font-semibold text-foreground">
-        Categories
-      </h2>
+      <h2 id="plugins-categories-title" className="text-base font-semibold text-foreground">{__uiText("Categories")}{" "}</h2>
       <ul className="-mx-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((id) => {
           const { label, icon: Icon } = PLUGIN_CATEGORIES[id];

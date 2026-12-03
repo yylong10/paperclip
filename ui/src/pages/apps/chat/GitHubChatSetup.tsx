@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -198,7 +199,7 @@ export function GitHubChatSetup() {
   }, [connected, bot, selectedAgent, state, queryClient, navigate]);
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
+      { label: __uiText("Plugins"), href: "/apps" },
       { label: "GitHub Code Review Bot" },
     ]);
     return () => setBreadcrumbs([]);
@@ -315,12 +316,12 @@ export function GitHubChatSetup() {
           ? "Choose agent"
           : identityOnly || state?.state === "identity"
               ? "Connect your account"
-              : reconnect && existing ? "Reconnect GitHub" : "Connect GitHub"}
+              : reconnect && existing ? "Reconnect GitHub" : __uiText("Connect GitHub")}
       </h1>
       <div className={cn("space-y-6", ANALYTICS_MASK_CLASS)}>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       ) : setupReadFailure ? (
         <QueryErrorState
@@ -465,7 +466,7 @@ export function GitHubChatSetup() {
                       setIdentityLinked(false);
                     }}
                   >
-                    <option value="">Choose an account</option>
+                    <option value="">{__uiText("Choose an account")}</option>
                     {accounts.data
                       ?.filter(
                         (account) =>
@@ -603,9 +604,7 @@ export function GitHubChatSetup() {
           <Link
             className="text-sm underline"
             to={`/apps/chat/${bot.id}/settings`}
-          >
-            Connection settings
-          </Link>
+          >{__uiText("Connection settings")}{" "}</Link>
           {footer("Try again", refresh)}
         </>
       ) : (
@@ -639,7 +638,7 @@ export function GitHubChatSetup() {
           </div>
           {accountChoice === "organization" && (
             <div className="space-y-2">
-              <Label htmlFor="github-owner-login">Organization</Label>
+              <Label htmlFor="github-owner-login">{__uiText("Organization")}</Label>
               <Input
                 id="github-owner-login"
                 disabled={busy || !!state?.registration}

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {dependency,root} from './scripts/toolchain.mjs';
+await dependency('esbuild').build({entryPoints:[root+'/src/engine/work-events.ts'],bundle:true,platform:'node',format:'esm',outfile:root+'/dist/work-events-test.mjs'});
+const {refreshLinkedWork,registerWorkEvents}=await import(pathToFileURL(root+'/dist/work-events-test.mjs'));
+const company='11111111-1111-4111-8111-111111111111',issue='22222222-2222-4222-8222-222222222222',room='33333333-3333-4333-8333-333333333333';
+let reads=0;const emitted=[],subscribed=[];
+const ctx={issues:{get:async()=>null},db:{namespace:'test',query:async(sql,args)=>{reads++;assert(args.includes(company));assert(args.includes(issue));return [1,2].map(n=>({id:String(n),company_id:company,room_id:room,issue_id:issue,relation:'linked',by_user_id:'user',created_at:new Date()}));}},streams:{open:()=>{},emit:(_channel,event)=>emitted.push(event)},logger:{warn:()=>{}},events:{on:(name)=>subscribed.push(name)}};
+await refreshLinkedWork(ctx,{companyId:company,entityType:'issue',entityId:issue});assert.equal(emitted.length,1);assert.equal(emitted[0].roomId,room);
+await refreshLinkedWork(ctx,{companyId:company,entityType:'comment',payload:{issueId:issue}});assert.equal(emitted.length,2);
+await refreshLinkedWork(ctx,{companyId:'invalid',entityType:'issue',entityId:issue});assert.equal(reads,2);
+registerWorkEvents(ctx);assert(subscribed.includes('issue.comment.created'));assert(subscribed.includes('issue.updated'));
+console.log('NATIVE_WORK_EVENT_INVALIDATION_PASSED');
+const parent='44444444-4444-4444-8444-444444444444';let parentReads=0;const ancestorEvents=[];
+const ancestorCtx={...ctx,issues:{get:async id=>{parentReads++;return {companyId:company,parentId:id===issue?parent:null};}},db:{namespace:'test',query:async(_sql,args)=>args.includes(parent)?[{id:'p',company_id:company,room_id:room,issue_id:parent,relation:'linked',by_user_id:'user',created_at:new Date()}]:[]},streams:{open:()=>{},emit:(_channel,event)=>ancestorEvents.push(event)}};
+await refreshLinkedWork(ancestorCtx,{companyId:company,entityType:'issue',entityId:issue});assert.equal(ancestorEvents.length,1);assert.equal(parentReads,2);
+ancestorCtx.issues.get=async()=>({companyId:'other-company',parentId:parent});ancestorEvents.length=0;
+await refreshLinkedWork(ancestorCtx,{companyId:company,entityType:'issue',entityId:issue});assert.equal(ancestorEvents.length,0);

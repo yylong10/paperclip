@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ResponsibilityArea } from "@paperclipai/shared";
@@ -89,7 +90,7 @@ export function AddAreaDialog({
             </DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{__uiText("Name")}</span>
             <Input
               autoFocus
               value={title}
@@ -104,11 +105,9 @@ export function AddAreaDialog({
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button type="submit" disabled={!title.trim() || create.isPending}>
-              {create.isPending ? "Adding…" : "Add area"}
+              {create.isPending ? __uiText("Adding…") : "Add area"}
             </Button>
           </DialogFooter>
         </form>
@@ -158,7 +157,7 @@ export function RenameAreaDialog({
             <DialogDescription>Everyone in the company sees the new name.</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{__uiText("Name")}</span>
             <Input autoFocus value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
           </label>
           {rename.error ? (
@@ -167,11 +166,9 @@ export function RenameAreaDialog({
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button type="submit" disabled={!title.trim() || unchanged || rename.isPending}>
-              {rename.isPending ? "Saving…" : "Save name"}
+              {rename.isPending ? __uiText("Saving…") : "Save name"}
             </Button>
           </DialogFooter>
         </form>
@@ -211,7 +208,7 @@ export function ArchiveAreaDialog({
     <AlertDialog open={area !== null} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {area?.title}?</AlertDialogTitle>
+          <AlertDialogTitle>{__uiText("Archive")}{" "}{area?.title}?</AlertDialogTitle>
           <AlertDialogDescription>
             It is archived for everyone in the company, and nothing new can be filed under it.
             {ownedHere > 0

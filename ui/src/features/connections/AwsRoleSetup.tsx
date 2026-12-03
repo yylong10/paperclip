@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, Download, Loader2 } from "lucide-react";
 import type { AwsConnectionSetup } from "@paperclipai/shared";
@@ -151,8 +152,8 @@ export function AwsRoleSetup({
         Paperclip stores no AWS keys: it proves who it is each time it needs access.
       </p>
 
-      {error ? <InlineBanner tone="warning" title="AWS didn’t accept the connection yet">{error}</InlineBanner> : null}
-      {loadError ? <InlineBanner tone="danger" title="Couldn’t load the AWS setup">{loadError}</InlineBanner> : null}
+      {error ? <InlineBanner tone="warning" title="AWS didn’t accept the connection yet">{__uiText(error)}</InlineBanner> : null}
+      {loadError ? <InlineBanner tone="danger" title={__uiText("Couldn’t load the AWS setup")}>{__uiText(loadError)}</InlineBanner> : null}
       {setup?.available === false ? (
         setup.reason === "address_changed" ? (
           <InlineBanner tone="warning" title="Save the connection again">
@@ -184,7 +185,7 @@ export function AwsRoleSetup({
             {agentProgress.error ? (
               <InlineBanner tone="warning" title="Live progress isn’t available">
                 {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
-                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>Try again</Button>
+                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{__uiText("Try again")}</Button>
               </InlineBanner>
             ) : null}
             {promptReady ? (
@@ -311,10 +312,10 @@ export function AwsRoleSetup({
       {beforeFooter}
 
       <div className="flex items-center justify-between pt-3">
-        <Button variant="ghost" onClick={onBack} disabled={testing}>Back</Button>
+        <Button variant="ghost" onClick={onBack} disabled={testing}>{__uiText("Back")}</Button>
         <Button onClick={() => onTest(trimmedArn)} disabled={testing || !ready || !trimmedArn || arnInvalid}>
           {testing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? __uiText("Testing…") : __uiText("Test connection")}
         </Button>
       </div>
     </div>
@@ -414,7 +415,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         await copyTextToClipboard(value).then(() => setCopied(true), () => setCopied(false));
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      {copied ? __uiText("Copied") : __uiText("Copy")}
     </Button>
   );
 }

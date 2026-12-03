@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -308,7 +309,7 @@ export function MakeRoutineDialog({
               <span className="text-muted-foreground">at</span>
               <Input
                 type="time"
-                aria-label="Time"
+                aria-label={__uiText("Time")}
                 className="w-auto"
                 value={time}
                 step={300}
@@ -356,9 +357,7 @@ export function MakeRoutineDialog({
           ) : null}
 
           <DialogFooter className="sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button type="submit" disabled={!canSubmit}>
               {create.isPending ? "Making the routine…" : fresh ? "Make the routine" : "Make it a routine"}
             </Button>

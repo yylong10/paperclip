@@ -1,14 +1,15 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { InlineBanner } from "@/components/InlineBanner";
 import { webhookUrlWarningReason } from "@/lib/webhook-url-warning";
 
 const warnings = {
   loopback: {
-    title: "Other apps can’t reach this localhost URL",
-    message: "This address points back to the machine sending the request. Services such as GitHub can’t use it to reach Paperclip on your computer.",
+    title: __uiText("Other apps can’t reach this localhost URL"),
+    message: __uiText("This address points back to the machine sending the request. Services such as GitHub can’t use it to reach Paperclip on your computer."),
   },
   private: {
     title: "This webhook URL appears to be private",
-    message: "Only senders with access to this network can reach this address. Apps on the public internet, such as GitHub, usually can’t deliver webhooks here.",
+    message: __uiText("Only senders with access to this network can reach this address. Apps on the public internet, such as GitHub, usually can’t deliver webhooks here."),
   },
   tailscale: {
     title: "This Tailscale URL may not be public",

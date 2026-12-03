@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useConnectivity, type ConnectivityStatus } from "@/lib/connectivity";
 
@@ -128,8 +129,8 @@ export function ConnectionStatusMessage({
         data-connection-status={view}
         className="rounded-full border border-border bg-muted px-4 py-1.5 text-center text-sm text-muted-foreground shadow-sm"
       >
-        {message}
-        {pending ? <> {pending}</> : null}
+        {__uiText(message)}
+        {pending ? <> {pendingWrites} 项修改将在连接恢复后发送。</> : null}
       </div>
     </div>
   );

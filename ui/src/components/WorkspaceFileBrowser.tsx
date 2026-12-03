@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   useEffect,
   useId,
@@ -82,7 +83,7 @@ export function describeUnavailable(reason: string): { title: string; body: stri
   if (lower.includes("remote")) {
     return {
       icon: <Cloud aria-hidden="true" className="h-5 w-5 text-muted-foreground" />,
-      title: "Remote workspace preview not supported",
+      title: __uiText("Remote workspace preview not supported"),
       body: "This workspace is hosted remotely and is not available for inline preview yet.",
     };
   }
@@ -102,7 +103,7 @@ export function describeUnavailable(reason: string): { title: string; body: stri
   }
   return {
     icon: <AlertTriangle aria-hidden="true" className="h-5 w-5 text-amber-500" />,
-    title: "Workspace unavailable",
+    title: __uiText("Workspace unavailable"),
     body: "These workspace files can't be browsed right now.",
   };
 }
@@ -1008,7 +1009,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<FolderOpen aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
-        title="No organization selected"
+        title={__uiText("No organization selected")}
         body="Choose an organization before browsing another project workspace."
       />
     );
@@ -1043,7 +1044,7 @@ export function WorkspaceFileBrowser({
     body = (
       <StateMessage
         icon={<AlertTriangle aria-hidden="true" className="h-5 w-5 text-amber-500" />}
-        title={changedFilesTemporarilyUnavailable ? "Changed files temporarily unavailable" : "Couldn't load files"}
+        title={changedFilesTemporarilyUnavailable ? __uiText("Changed files temporarily unavailable") : __uiText("Couldn't load files")}
         body={
           changedFilesTemporarilyUnavailable
             ? "Paperclip is limiting workspace scans to keep the server responsive. Try again in a moment."
@@ -1059,8 +1060,7 @@ export function WorkspaceFileBrowser({
             disabled={!queriesEnabled}
             onClick={() => void listQuery.refetch()}
           >
-            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
-          </Button>
+            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" />{" "}{__uiText("Retry")}{" "}</Button>
         ) : null}
       />
     );

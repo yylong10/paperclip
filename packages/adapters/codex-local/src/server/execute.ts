@@ -692,8 +692,13 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     })).digest("hex");
     // Different authorized versions/assignments get separate homes, including
     // session state. Previously permitted private links cannot survive revocation.
-    configuredCodexHome = path.join(resolveManagedCodexHomeDir(process.env, agent.companyId),
-      connectorSkillDigest ? "connector-runtimes" : "skill-runtimes", agent.id, runtimeSkillDigest);
+    // Windows sandbox helpers use CreateProcessWithLogonW, whose application
+    // path must remain below MAX_PATH. Preserve the complete isolation identity.
+    configuredCodexHome = process.platform === "win32"
+      ? path.join(resolveManagedCodexHomeDir(process.env, agent.companyId), "r",
+        createHash("sha256").update(JSON.stringify([agent.id, runtimeSkillDigest])).digest("hex"))
+      : path.join(resolveManagedCodexHomeDir(process.env, agent.companyId),
+        connectorSkillDigest ? "connector-runtimes" : "skill-runtimes", agent.id, runtimeSkillDigest);
   }
   if (!executionTargetIsRemote) {
     await ensureAbsoluteDirectory(cwd, { createIfMissing: true });
@@ -713,7 +718,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   // holds no credential it does nothing (no random pick). This keeps the change
   // additive: the managed home still symlinks the shared `auth.json`, now at its
   // freshest same-identity copy. The off-switch (default on) skips the vend.
-  if (!useSshHostAuth && !config.managedAiConnection && isCodexAuthCacheEnabled(process.env)) {
+  if (process.env.PAPERCLIP_CODEX_INHERIT_SHARED_AUTH === "1" && !useSshHostAuth && !config.managedAiConnection && isCodexAuthCacheEnabled(process.env)) {
     const sharedHomeAuthPath = path.join(resolveSharedCodexHomeDir(process.env), "auth.json");
     // This caller reads `process.env` directly and holds no separate `env`
     // object, so `selectVendCredential` falls back to its own `process.env`
@@ -928,7 +933,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
                 } : async ({ assetDir, readFile }) => {
                   try { await copyBackCodexAuth({
                     readSandboxAuth: () => readFile(path.posix.join(sshSessionState?.home ?? assetDir, "auth.json")),
-                    hostAuthPath: path.join(config.managedAiConnection ? effectiveCodexHome : resolveSharedCodexHomeDir(process.env), "auth.json"),
+                    hostAuthPath: path.join((config.managedAiConnection || process.env.PAPERCLIP_CODEX_INHERIT_SHARED_AUTH !== "1") ? effectiveCodexHome : resolveSharedCodexHomeDir(process.env), "auth.json"),
                     log: (line) => onLog("stdout", `${line}\n`),
                     // Additive cache write (sandbox to host): also cache the
                     // sandbox subscription credential in its per-identity slot,
@@ -1803,3 +1808,4 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     await preparedRuntimeConfig.cleanup();
   }
 }
+

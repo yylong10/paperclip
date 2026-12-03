@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -120,7 +121,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
+    setBreadcrumbs([{ label: __uiText("Dashboard") }]);
   }, [setBreadcrumbs]);
 
   const overviewQuery = useQuery({
@@ -194,7 +195,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
                   query={search}
                   onQueryChange={setSearch}
                   label="Search your dashboard"
-                  placeholder="Search"
+                  placeholder={__uiText("Search")}
                   inputType="search"
                 />
                 <ToolbarFilterPopover
@@ -207,7 +208,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
                   triggerDataAttr="data-outline-v2-filter"
                 >
                   <div className="task-filters-grid">
-                    <FilterGroup title="Routines" optionsKey="routines">
+                    <FilterGroup title={__uiText("Routines")} optionsKey="routines">
                       <FilterRow
                         label="Has routines"
                         checked={routineFilter === "has_routines"}
@@ -227,7 +228,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
           ) : null
         ) : (
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{__uiText("Dashboard")}</h1>
             {view === "full" ? (
               <>
                 <p className="text-sm text-muted-foreground">What you own, whether each one is meeting its bar, and the work underneath.</p>
@@ -238,9 +239,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
         )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {visiting ? (
-            <Button variant="ghost" onClick={leave} data-dashboard-back="">
-              Back
-            </Button>
+            <Button variant="ghost" onClick={leave} data-dashboard-back="">{__uiText("Back")}{" "}</Button>
           ) : null}
           {view === "outline_v2" ? (
             // The page's one primary action, last in the row after search.

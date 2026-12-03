@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 // token-extraction: allowlisted — intentional one-off decoration (DECISION-SHEET.md B1
 // user ruling). The bg-[...gradient...] / shadow-[...] literals in this demo/UX-lab page
 // are deliberate one-off decoration, reverted from --gradient-extract-*/--shadow-extract-*
@@ -26,7 +27,7 @@ import {
 const inviteRoleOptions = [
   {
     value: "viewer",
-    label: "Viewer",
+    label: __uiText("Viewer"),
     description: "Can view organization work and follow along.",
     gets: "View-only organization membership.",
   },
@@ -38,13 +39,13 @@ const inviteRoleOptions = [
   },
   {
     value: "admin",
-    label: "Admin",
+    label: __uiText("Admin"),
     description: "Recommended for operators who need to invite people, create agents, and approve joins.",
     gets: "Can create agents, invite users, assign tasks, and approve join requests.",
   },
   {
     value: "owner",
-    label: "Owner",
+    label: __uiText("Owner"),
     description: "Full organization access, including membership management.",
     gets: "Everything in Admin, plus managing members.",
   },
@@ -210,8 +211,8 @@ function InviteSummaryPanel({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <MetaCard label="Organization" value="Acme Robotics" />
-        <MetaCard label="Invited by" value="Board User" />
+        <MetaCard label={__uiText("Organization")} value="Acme Robotics" />
+        <MetaCard label={__uiText("Invited by")} value="Board User" />
         <MetaCard label="Requested access" value={requestedAccess} />
         <MetaCard label="Invite expires" value="Mar 7, 2027" />
       </div>
@@ -224,8 +225,7 @@ function InviteSummaryPanel({
       ) : null}
 
       {signedInLabel ? (
-        <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">
-          Signed in as <span className="font-medium">{signedInLabel}</span>.
+        <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">{__uiText("Signed in as")}{" "}<span className="font-medium">{signedInLabel}</span>.
         </div>
       ) : null}
     </>
@@ -291,16 +291,16 @@ function InlineAuthPreview({
       <form className="space-y-4">
         {mode === "sign_up" ? (
           <label className="block text-sm">
-            <span className="mb-1 block text-zinc-400">Name</span>
+            <span className="mb-1 block text-zinc-400">{__uiText("Name")}</span>
             <input name="name" className={fieldClassName} defaultValue="Jane Example" readOnly />
           </label>
         ) : null}
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-400">Email</span>
+          <span className="mb-1 block text-zinc-400">{__uiText("Email")}</span>
           <input name="email" type="email" className={fieldClassName} defaultValue="jane@example.com" readOnly />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-400">Password</span>
+          <span className="mb-1 block text-zinc-400">{__uiText("Password")}</span>
           <input name="password" type="password" className={fieldClassName} defaultValue="supersecret" readOnly />
         </label>
         {feedback ? (
@@ -332,11 +332,11 @@ function AgentRequestPreview() {
         </p>
       </div>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Agent name</span>
+        <span className="mb-1 block text-zinc-400">{__uiText("Agent name")}</span>
         <input className={fieldClassName} defaultValue="Acme Ops Agent" readOnly />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Adapter type</span>
+        <span className="mb-1 block text-zinc-400">{__uiText("Adapter type")}</span>
         <select className={fieldClassName} defaultValue="codex_local" disabled>
           <option value="codex_local">Codex</option>
           <option value="claude_local">Claude Code</option>
@@ -344,7 +344,7 @@ function AgentRequestPreview() {
         </select>
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Capabilities</span>
+        <span className="mb-1 block text-zinc-400">{__uiText("Capabilities")}</span>
         <textarea
           className={fieldClassName}
           rows={4}
@@ -380,7 +380,7 @@ function AcceptInvitePreview({
               : "This will grant or complete your access to Acme Robotics."}
         </p>
       </div>
-      {error ? <p className="text-xs text-red-400">{error}</p> : null}
+      {error ? <p className="text-xs text-red-400">{__uiText(error)}</p> : null}
       {autoAccept ? (
         <div className="text-sm text-zinc-400">Submitting request...</div>
       ) : (
@@ -462,17 +462,17 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
               <span className="text-sm font-medium">Paperclip</span>
             </div>
             <h3 className="text-xl font-semibold">
-              {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+              {mode === "sign_in" ? __uiText("Sign in to Paperclip") : __uiText("Create your Paperclip account")}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {mode === "sign_in"
-                ? "Use your email and password to access this instance."
-                : "Create an account for this instance. Email confirmation is not required in v1."}
+                ? __uiText("Use your email and password to access this instance.")
+                : __uiText("Create an account for this instance. Email confirmation is not required in v1.")}
             </p>
             <div className="mt-6 space-y-4">
               {mode === "sign_up" ? (
                 <label className="block">
-                  <span className="mb-1 block text-xs text-muted-foreground">Name</span>
+                  <span className="mb-1 block text-xs text-muted-foreground">{__uiText("Name")}</span>
                   <input
                     className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                     defaultValue="Jane Example"
@@ -481,7 +481,7 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
                 </label>
               ) : null}
               <label className="block">
-                <span className="mb-1 block text-xs text-muted-foreground">Email</span>
+                <span className="mb-1 block text-xs text-muted-foreground">{__uiText("Email")}</span>
                 <input
                   className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                   defaultValue="jane@example.com"
@@ -489,22 +489,22 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs text-muted-foreground">Password</span>
+                <span className="mb-1 block text-xs text-muted-foreground">{__uiText("Password")}</span>
                 <input
                   className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                   defaultValue="supersecret"
                   readOnly
                 />
               </label>
-              {error ? <p className="text-xs text-destructive">{error}</p> : null}
+              {error ? <p className="text-xs text-destructive">{__uiText(error)}</p> : null}
               <Button type="button" className="w-full">
-                {mode === "sign_in" ? "Sign In" : "Create Account"}
+                {mode === "sign_in" ? __uiText("Sign In") : __uiText("Create Account")}
               </Button>
             </div>
             <div className="mt-5 text-sm text-muted-foreground">
-              {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
+              {mode === "sign_in" ? __uiText("Need an account?") : __uiText("Already have an account?")}{" "}
               <span className="font-medium text-foreground underline underline-offset-2">
-                {mode === "sign_in" ? "Create one" : "Sign in"}
+                {mode === "sign_in" ? __uiText("Create one") : __uiText("Sign in")}
               </span>
             </div>
           </div>
@@ -560,9 +560,7 @@ function CompanyInvitesPreview() {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium">{option.label}</span>
                       {option.value === "operator" ? (
-                        <Badge variant="outline" className="border-border text-muted-foreground">
-                          Default
-                        </Badge>
+                        <Badge variant="outline" className="border-border text-muted-foreground">{__uiText("Default")}{" "}</Badge>
                       ) : null}
                     </span>
                     <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
@@ -591,9 +589,7 @@ function CompanyInvitesPreview() {
                 </div>
               </div>
               <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
-                <Check className="h-3.5 w-3.5" />
-                Copied
-              </div>
+                <Check className="h-3.5 w-3.5" />{__uiText("Copied")}{" "}</div>
             </div>
             <button
               type="button"
@@ -631,11 +627,11 @@ function CompanyInvitesPreview() {
               <thead>
                 <tr className="border-b border-border">
                   <th className="px-5 py-3 font-medium text-muted-foreground">State</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Role</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Invited by</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Created</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{__uiText("Role")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{__uiText("Invited by")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{__uiText("Created")}</th>
                   <th className="px-5 py-3 font-medium text-muted-foreground">Join request</th>
-                  <th className="px-5 py-3 text-right font-medium text-muted-foreground">Action</th>
+                  <th className="px-5 py-3 text-right font-medium text-muted-foreground">{__uiText("Action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -663,9 +659,7 @@ function CompanyInvitesPreview() {
                     </td>
                     <td className="px-5 py-3 text-right align-top">
                       {invite.action === "Revoke" ? (
-                        <Button type="button" size="sm" variant="outline">
-                          Revoke
-                        </Button>
+                        <Button type="button" size="sm" variant="outline">{__uiText("Revoke")}{" "}</Button>
                       ) : (
                         <span className="text-xs text-muted-foreground">Inactive</span>
                       )}
@@ -767,13 +761,13 @@ export function InviteUxLab() {
           />
           <StatusCard
             icon={<KeyRound className="h-4 w-4" />}
-            title="Invalid invite token"
+            title={__uiText("Invalid invite token")}
             body="The token is missing entirely, so the page short-circuits before any invite lookup."
             tone="error"
           />
           <StatusCard
             icon={<Link2 className="h-4 w-4" />}
-            title="Invite not available"
+            title={__uiText("Invite not available")}
             body="Used for expired, revoked, already-consumed, or otherwise missing invites."
             tone="warn"
           />
@@ -888,7 +882,7 @@ export function InviteUxLab() {
         <div className="grid gap-5 xl:grid-cols-3">
           <InviteResultPreview
             title="Request to join Acme Robotics"
-            description="Board User must approve your request to join."
+            description={__uiText("Board User must approve your request to join.")}
             claimSecret="pcp_claim_secret_demo"
             onboardingTextUrl="/api/invites/pcp_invite_test/onboarding.txt"
           />

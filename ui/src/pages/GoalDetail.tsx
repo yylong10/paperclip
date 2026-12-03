@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useEffect, useState } from "react";
 import { useParams } from "@/lib/router";
@@ -42,8 +43,8 @@ export function GoalPropertiesToggleButton({
         panelVisible ? "opacity-0 pointer-events-none w-0 overflow-hidden" : "opacity-100",
       )}
       onClick={onShowProperties}
-      aria-label="Show properties"
-      title="Show properties"
+      aria-label={__uiText("Show properties")}
+      title={__uiText("Show properties")}
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -120,7 +121,7 @@ export function GoalDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Goals", href: "/goals" },
+      { label: __uiText("Goals"), href: "/goals" },
       { label: goal?.title ?? goalId ?? "Goal" }
     ]);
   }, [setBreadcrumbs, goal, goalId]);
@@ -157,8 +158,8 @@ export function GoalDetail() {
               size="icon-xs"
               className="inline-flex md:hidden shrink-0"
               onClick={() => setMobilePropsOpen(true)}
-              aria-label="Properties"
-              title="Properties"
+              aria-label={__uiText("Properties")}
+              title={__uiText("Properties")}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -181,7 +182,7 @@ export function GoalDetail() {
           onSave={(description) => updateGoal.mutate({ description })}
           as="p"
           className="text-sm text-muted-foreground"
-          placeholder="Add a description..."
+          placeholder={__uiText("Add a description...")}
           multiline
           imageUploadHandler={async (file) => {
             const asset = await uploadImage.mutateAsync(file);
@@ -244,7 +245,7 @@ export function GoalDetail() {
           data-testid="mobile-goal-properties-sheet"
         >
           <SheetHeader>
-            <SheetTitle className="text-sm">Properties</SheetTitle>
+            <SheetTitle className="text-sm">{__uiText("Properties")}</SheetTitle>
           </SheetHeader>
           <ScrollArea className="flex-1 overflow-y-auto">
             <div className="px-4 pb-4">

@@ -1,3 +1,7 @@
+import { AppContextMenu } from "../AppContextMenu";
+import { presentMessage } from "@/lib/message-presentation";
+import { MessageRawDetails } from "../MessageBody";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { CoordinatorRelativeTime } from "@/components/coordinator/CoordinatorRelativeTime";
 import { useAgentChatRead } from "@/hooks/useAgentChatRead";
 import { Link } from "@/lib/router";
@@ -46,8 +50,6 @@ import {
 import { TaskChatBubbleActions } from "./TaskChatBubbleActions";
 import { TaskChatSystemNotice } from "./TaskChatSystemNotice";
 import { RunFileCardsContext } from "./RunFileCardsContext";
-import { ActorProfileIdentity, CommentKvLabelsBar } from "../CommentStructuredMeta";
-import { StandaloneSchemaBlockList } from "../SchemaBlockCard";
 import type { TaskChatMessageItem } from "./task-chat-model";
 import { safeNavigableUrl } from "@/lib/safe-url";
 
@@ -228,8 +230,9 @@ function TaskChatBubbleContent({
   );
   // Non-image file references ("[name](/api/attachments/…/content)") render as
   // attachment chips under the bubble; link-only lines leave the body text.
+  const presentation = presentMessage(item.text, { author: item.author, sourceChannel: item.sourceChannel });
   const { refs: linkedRefs, text: bodyWithoutAttachmentLinks } =
-    extractAttachmentRefs(item.text);
+    extractAttachmentRefs(presentation.text);
   const embeddedImageRefs = extractImageRefs(bodyWithoutAttachmentLinks);
   const bodyText = stripStandaloneImageEmbeds(bodyWithoutAttachmentLinks);
   const hydratedLinkedRefs = hydrateAttachmentRefs(linkedRefs, attachments);
@@ -273,7 +276,8 @@ function TaskChatBubbleContent({
       ? -1
       : Math.max(0, mediaRefs.findIndex((ref) => ref.url === lightboxSrc));
   return (
-    <div
+    <AppContextMenu text={presentation.text}><div
+      tabIndex={0}
       data-conversation-message={isHuman ? "human" : "agent"}
       ref={readRef}
       className={cn(
@@ -283,14 +287,9 @@ function TaskChatBubbleContent({
       )}
     >
       {beforeTurn ? <div className="w-full pb-1">{beforeTurn}</div> : null}
-      {item.chatMessage && <Link to={`/issues/${item.chatMessage.sourceTaskIdentifier}`} className="px-1 text-xs text-muted-foreground underline underline-offset-4">
-        From {item.chatMessage.sourceTaskIdentifier}
+      {item.chatMessage && <Link to={`/issues/${item.chatMessage.sourceTaskIdentifier}`} className="px-1 text-xs text-muted-foreground underline underline-offset-4">{__uiText("From")}{item.chatMessage.sourceTaskIdentifier}
       </Link>}
-      {isHuman && !item.isCurrentUser && item.actorProfileAttribution ? (
-        <span className="px-1" data-testid="task-chat-human-identity" data-author-user-id={item.authorUserId}>
-          <ActorProfileIdentity attribution={item.actorProfileAttribution} />
-        </span>
-      ) : isHuman && !item.isCurrentUser && item.authorName ? (
+      {isHuman && !item.isCurrentUser && item.authorName ? (
         <span className="px-1 text-sm font-semibold text-foreground" data-testid="task-chat-human-identity" data-author-user-id={item.authorUserId}>
           <Identity name={item.authorName} avatarUrl={paperclipHumanAvatarUrl(item.authorAvatarUrl)} size="default" className="gap-2" />
         </span>
@@ -332,15 +331,9 @@ function TaskChatBubbleContent({
           >
             {bodyText}
           </MarkdownBody>
-          <StandaloneSchemaBlockList markdown={item.text} schemaBlocks={item.schemaBlocks} />
-          <CommentKvLabelsBar kvLabels={item.kvLabels} />
-        </div>
-      ) : item.schemaBlocks?.length || (item.kvLabels && Object.keys(item.kvLabels).length > 0) ? (
-        <div className="w-full px-1 py-1">
-          <StandaloneSchemaBlockList markdown={item.text} schemaBlocks={item.schemaBlocks} />
-          <CommentKvLabelsBar kvLabels={item.kvLabels} />
         </div>
       ) : null}
+      <MessageRawDetails raw={presentation.raw} />
       {!artifactsV1 && imageRefs.length > 0 ? (
         <div
           className="flex max-w-(--pct-85) flex-col gap-2"
@@ -458,7 +451,7 @@ function TaskChatBubbleContent({
       {coordinator && recordedTimestamp && attachedTurn ? <span className="px-1 text-(length:--text-micro) text-muted-foreground"><CoordinatorRelativeTime value={recordedTimestamp!} /></span> : null}
       {item.optimistic ? (
         <span className="flex items-center gap-1 px-1 text-(length:--text-micro) text-muted-foreground">
-          <span>{item.optimistic === "queued" ? "Queued" : "Sending…"}</span>
+          <span>{item.optimistic === "queued" ? __uiText("Queued") : __uiText("Sending…")}</span>
           {item.optimistic === "queued" ? queuedAction : null}
         </span>
       ) : attachedTurn ? (
@@ -536,6 +529,6 @@ function TaskChatBubbleContent({
           }}
         />
       ) : null}
-    </div>
+    </div></AppContextMenu>
   );
 }

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -17,18 +18,18 @@ const explanations: Record<CostDataQualityReason, { label: string; description: 
   },
   missing_model: {
     label: "Model not reported",
-    description: "Token usage was recorded without a model, so Paperclip cannot estimate its cost. Select an explicit model in the agent’s configuration for future runs. Changing settings will not reprice this past run.",
+    description: __uiText("Token usage was recorded without a model, so Paperclip cannot estimate its cost. Select an explicit model in the agent’s configuration for future runs. Changing settings will not reprice this past run."),
   },
   missing_price: {
-    label: "Cost unavailable",
-    description: "The provider did not supply a reliable price for this usage. There is no action required for this past entry. New API runs with complete usage and a supported model are estimated automatically.",
+    label: __uiText("Cost unavailable"),
+    description: __uiText("The provider did not supply a reliable price for this usage. There is no action required for this past entry. New API runs with complete usage and a supported model are estimated automatically."),
   },
   waiting_for_receipt: {
     label: "Receiving usage",
     description: "This run has stopped. Paperclip is waiting for its final usage data and will record it automatically. You do not need to rerun the agent.",
   },
   receipt_unavailable: {
-    label: "Final usage unavailable",
+    label: __uiText("Final usage unavailable"),
     description: "This run stopped without final usage data. Its cost remains unresolved for budget checks. Paperclip will record a late receipt if one arrives; rerunning the agent will not recover this usage.",
   },
   retryable: {
@@ -68,8 +69,8 @@ export function CostDataQualityNotice({ companyId, from, to, reportKey, unpriced
     },
   });
   const label = unavailableCount > 0
-    ? `${unavailableCount} run ${unavailableCount === 1 ? "cost" : "costs"} unavailable`
-    : `${unknownBillingCount} billing ${unknownBillingCount === 1 ? "type" : "types"} unknown`;
+    ? `${unavailableCount} 次运行的费用不可用`
+    : `${unknownBillingCount} 条用量的计费类别未知`;
 
   const groups = new Map<string | null, {
     agent: { id?: string; name: string; appearance?: CostDataQualityItem["agentAppearance"] };
@@ -99,7 +100,7 @@ export function CostDataQualityNotice({ companyId, from, to, reportKey, unpriced
         <Badge variant="outline" className="font-normal text-muted-foreground">{explanation.label}</Badge>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <time dateTime={item.occurredAt}>{formatDateTime(item.occurredAt)}</time>
-          {item.runId && item.agentId && <Link className="text-primary underline underline-offset-4 hover:text-primary/80" to={`/agents/${item.agentId}/runs/${item.runId}`}>View run</Link>}
+          {item.runId && item.agentId && <Link className="text-primary underline underline-offset-4 hover:text-primary/80" to={`/agents/${item.agentId}/runs/${item.runId}`}>{__uiText("View run")}</Link>}
           {item.reason === "retryable" && item.runId && data?.canRetry && <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs font-normal underline hover:text-primary/80" disabled={retry.isPending}
             onClick={() => { retry.reset(); retry.mutate(item.runId!); }}>Retry cost recording</Button>}
         </div>

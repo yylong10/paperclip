@@ -2,7 +2,7 @@ import { TaskChatExpansionState, useTaskChatExpansion } from "./expansion-state"
 import { useContext, useEffect, type ReactNode } from "react";
 import { Brain, ChevronRight, CircleEllipsis } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MarkdownBody } from "@/components/MarkdownBody";
+import { MessageBody as MarkdownBody } from "@/components/MessageBody";
 import type { TaskChatActivityPhaseItem } from "./task-chat-model";
 import { protocolActivityPresentation } from "./task-chat-activity-presentation";
 import { toolTaxonomy, type ToolIcon } from "./tool-taxonomy";
@@ -85,7 +85,7 @@ export function TaskChatActivityPhase({
           data-testid="task-chat-phase-interstitial"
           data-conversation-text={item.interstitial.channel === "final" ? "final" : "progress"}
         >
-          <MarkdownBody softBreaks linkIssueReferences>
+          <MarkdownBody>
             {item.interstitial.text}
           </MarkdownBody>
         </div>

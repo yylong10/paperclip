@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import type { Issue, RoutineDetail, RoutineTrigger } from "@paperclipai/shared";
 import {
@@ -176,7 +177,7 @@ function ScheduleRow({
           <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>
             {describeScheduleTrigger(trigger)}
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : "Paused"}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : __uiText("Paused")}</span>
         </button>
       </PopoverTrigger>
       {/* Wider when Pause/Resume joins Remove and Save, so the footer stays on one row. */}
@@ -206,7 +207,7 @@ function ScheduleRow({
                   onSetPaused(trigger.enabled);
                 }}
               >
-                {trigger.enabled ? "Pause" : "Resume"}
+                {trigger.enabled ? __uiText("Pause") : __uiText("Resume")}
               </Button>
             ) : null}
           </div>
@@ -277,7 +278,7 @@ function StaticTriggerRow({
     <>
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>{title}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : "Paused"}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : __uiText("Paused")}</span>
     </>
   );
   if (!onSetPaused && !onRemove) {
@@ -302,9 +303,7 @@ function StaticTriggerRow({
                 setOpen(false);
                 onRemove();
               }}
-            >
-              Remove
-            </Button>
+            >{__uiText("Remove")}{" "}</Button>
           ) : <span />}
           {onSetPaused ? (
             <Button
@@ -315,7 +314,7 @@ function StaticTriggerRow({
                 onSetPaused(trigger.enabled);
               }}
             >
-              {trigger.enabled ? "Pause" : "Resume"}
+              {trigger.enabled ? __uiText("Pause") : __uiText("Resume")}
             </Button>
           ) : null}
         </div>
@@ -355,7 +354,7 @@ function Instructions({
 
   return (
     <Field
-      label="Instructions"
+      label={__uiText("Instructions")}
       action={empty ? null : (
         <div className="flex items-center gap-1">
           {commentCount > 0 ? (
@@ -407,7 +406,7 @@ function Instructions({
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
             >
-              {expanded ? "Show less" : "Show all"}
+              {expanded ? __uiText("Show less") : __uiText("Show all")}
               <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")} />
             </Button>
           ) : null}
@@ -468,13 +467,12 @@ export function RoutinePage({
           <h1 className="text-xl font-semibold text-balance">{routine.title}</h1>
           {routine.managedByPlugin ? (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Managed by {routine.managedByPlugin.pluginDisplayName}
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{__uiText("Managed by")}{" "}{routine.managedByPlugin.pluginDisplayName}
             </p>
           ) : null}
         </div>
 
-        <Field label="Status">
+        <Field label={__uiText("Status")}>
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <ToggleSwitch
               checked={state === "active"}
@@ -541,7 +539,7 @@ export function RoutinePage({
               <p key={trigger.id} role="status" className="flex min-w-0 items-center gap-2 py-1.5 text-sm text-muted-foreground">
                 <span className="min-w-0 flex-1 truncate">{triggerTitle(trigger)} removed.</span>
                 {onRestoreTrigger ? (
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreTrigger(trigger)}>Undo</Button>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreTrigger(trigger)}>{__uiText("Undo")}</Button>
                 ) : null}
               </p>
             ))}
@@ -551,7 +549,7 @@ export function RoutinePage({
           </div>
         </Field>
 
-        <Field label="Default agent">
+        <Field label={__uiText("Default agent")}>
           {agent ? (
             <Link
               to={`/agents/${agent.urlKey ?? agent.id}`}
@@ -561,7 +559,7 @@ export function RoutinePage({
               <span className="truncate">{agent.name}</span>
             </Link>
           ) : (
-            <Button variant="outline" size="sm" className="w-fit" onClick={onEdit}>Choose an agent</Button>
+            <Button variant="outline" size="sm" className="w-fit" onClick={onEdit}>{__uiText("Choose an agent")}</Button>
           )}
         </Field>
 
@@ -576,7 +574,7 @@ export function RoutinePage({
           )}
         </Field>
 
-        <Field label="Project">
+        <Field label={__uiText("Project")}>
           {project ? (
             <Link
               to={`/projects/${project.id}`}
@@ -586,14 +584,14 @@ export function RoutinePage({
               <span className="truncate">{project.name}</span>
             </Link>
           ) : (
-            <p className="py-1.5 text-sm text-muted-foreground">No project</p>
+            <p className="py-1.5 text-sm text-muted-foreground">{__uiText("No project")}</p>
           )}
         </Field>
 
         {responsibilities ? (
           <Field label="Responsibility">
             {responsibilities.length === 0 ? (
-              <p className="py-1.5 text-sm text-muted-foreground">None</p>
+              <p className="py-1.5 text-sm text-muted-foreground">{__uiText("None")}</p>
             ) : (
               <ul className="flex min-w-0 flex-col">
                 {responsibilities.map((responsibility) => (
@@ -626,8 +624,8 @@ export function RoutinePage({
                     {variable.defaultValue != null && variable.defaultValue !== ""
                       ? `Usually ${String(variable.defaultValue)}`
                       : variable.required
-                        ? "Required"
-                        : "Optional"}
+                        ? __uiText("Required")
+                        : __uiText("Optional")}
                   </span>
                 </li>
               ))}
@@ -636,7 +634,7 @@ export function RoutinePage({
         ) : null}
 
         {secretNames.length > 0 ? (
-          <Field label="Secrets">
+          <Field label={__uiText("Secrets")}>
             <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5 py-1.5">
               {secretNames.map((name) => (
                 <li key={name} className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
@@ -667,11 +665,11 @@ export function RoutinePage({
           renderBody={renderInstructionsBody}
         />
 
-        <Field label="History">
+        <Field label={__uiText("History")}>
           {historyError && history.length === 0 ? (
             historyError
           ) : historyLoading ? (
-            <p className="py-1.5 text-sm text-muted-foreground" role="status">Loading tasks…</p>
+            <p className="py-1.5 text-sm text-muted-foreground" role="status">{__uiText("Loading tasks…")}</p>
           ) : history.length === 0 ? (
             <p className="py-1.5 text-sm text-muted-foreground">
               {state === "active" && nextRun
@@ -690,7 +688,7 @@ export function RoutinePage({
               disabled={loadingMoreHistory}
               onClick={onLoadMoreHistory}
             >
-              {loadingMoreHistory ? "Loading…" : "Load more"}
+              {loadingMoreHistory ? __uiText("Loading…") : __uiText("Load more")}
             </Button>
           ) : null}
           {skippedRunCount > 0 ? (

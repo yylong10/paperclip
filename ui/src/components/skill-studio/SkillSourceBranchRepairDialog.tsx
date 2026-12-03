@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { RepositoryBranchSelect, type RepositoryBranch } from '@/components/RepositoryBranchSelect';
@@ -36,9 +37,9 @@ export function SkillSourceBranchRepairDialog({ repository, currentBranch, branc
       <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); if (branch && !pending) void save(); }}>
         <RepositoryBranchSelect value={branch} branches={branches} loading={loading} error={loadError} disabled={pending}
           onChange={value => { setBranch(value); setError(null); }} onRetry={onRetry} />
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{__uiText(error)}</p>}
         <div className="flex items-center justify-between gap-3">
-          <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>{__uiText("Cancel")}</Button>
           <Button type="submit" disabled={!branch || pending}>{pending && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />}{pending ? 'Changing branch…' : 'Change branch'}</Button>
         </div>
       </form>

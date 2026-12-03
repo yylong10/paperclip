@@ -1,6 +1,7 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowLeft, Layers, Package } from "lucide-react";
+import { ArrowLeft, Layers, PackageCheck } from "lucide-react";
 import type { To } from "react-router-dom";
 import {
   artifactsApi,
@@ -219,16 +220,16 @@ export function Artifacts() {
   useEffect(() => {
     if (viewingSelectedStack && selectedGroup) {
       setBreadcrumbs([
-        { label: "Artifacts", href: "/artifacts" },
+        { label: __uiText("Artifacts"), href: "/artifacts" },
         { label: `${selectedGroup.issue.identifier} · ${selectedGroup.title}` },
       ]);
     } else {
-      setBreadcrumbs([{ label: "Artifacts" }]);
+      setBreadcrumbs([{ label: __uiText("Artifacts") }]);
     }
   }, [setBreadcrumbs, viewingSelectedStack, selectedGroup]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Package} message="Select an organization to view artifacts." />;
+    return <EmptyState icon={PackageCheck} message="Select an organization to view artifacts." />;
   }
 
   const showGroupCards = viewingStackList;
@@ -289,7 +290,7 @@ export function Artifacts() {
           retrying={artifactsView.isFetching}
         />
       ) : items.length === 0 ? (
-        <EmptyState icon={showGroupCards ? Layers : Package} message={emptyMessage}
+        <EmptyState icon={showGroupCards ? Layers : PackageCheck} message={emptyMessage}
           graphic={<ArtifactEmptyGraphic stack={showGroupCards} kind={kind === "all" ? "file" : kind === "text" ? "code" : kind} />} />
       ) : v1 ? (
         <>

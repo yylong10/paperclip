@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/ui-text";
 import type { DeploymentExposure, DeploymentMode } from "@paperclipai/shared";
 import { Badge } from "@/components/ui/badge";
 
@@ -15,5 +16,5 @@ export function ModeBadge({
       ? "Local trusted"
       : `Authenticated ${deploymentExposure ?? "private"}`;
 
-  return <Badge variant="outline">{label}</Badge>;
+  return <Badge variant="outline">{uiText(label)}</Badge>;
 }

@@ -1,19 +1,20 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
   FileCode2,
   Fingerprint,
-  Gauge,
+  Wallet,
   History,
   KeyRound,
-  Library,
-  MessageSquare,
+  WandSparkles,
+  MessagesSquare,
   PlayCircle,
   ReceiptText,
   Settings2,
   ShieldCheck,
-  Sparkles,
+  LayoutDashboard,
   Wrench,
 } from "lucide-react";
 import { useAgentEnvironmentSlots } from "@/plugins/useAgentEnvironmentSlots";
@@ -32,13 +33,13 @@ import {
 } from "@/pages/agent-detail-navigation";
 
 const localIcons = {
-  overview: Sparkles,
+  overview: LayoutDashboard,
   instructions: Fingerprint,
-  skills: Library,
+  skills: WandSparkles,
   runtime: Settings2,
   secrets: KeyRound,
   tools: Wrench,
-  channels: MessageSquare,
+  channels: MessagesSquare,
   permissions: ShieldCheck,
   "api-keys": KeyRound,
   revisions: History,
@@ -46,8 +47,8 @@ const localIcons = {
   activity: Activity,
   runs: PlayCircle,
   costs: ReceiptText,
-  budgets: Gauge,
-} satisfies Record<AgentLocalDetailView, typeof Sparkles>;
+  budgets: Wallet,
+} satisfies Record<AgentLocalDetailView, typeof LayoutDashboard>;
 
 interface AgentContextualNavigationProps {
   agentRef: string;
@@ -86,7 +87,7 @@ function useAgentContextualNavigation({
   const groups = useMemo<MobileContextualNavGroup[]>(() => {
     const result: MobileContextualNavGroup[] = [];
     for (const section of AGENT_DETAIL_NAVIGATION) {
-      if (section.label === "Audit" && pluginTabs.length > 0) {
+      if (section.label === __uiText("Audit") && pluginTabs.length > 0) {
         result.push({
           key: "Apps",
           items: pluginTabs.map((slot) => ({
@@ -162,3 +163,4 @@ export function AgentContextualMobileNav(props: AgentContextualNavigationProps) 
     />
   );
 }
+

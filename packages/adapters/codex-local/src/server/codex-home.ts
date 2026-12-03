@@ -249,7 +249,8 @@ async function isExpectedSymlink(target: string, source: string): Promise<boolea
 
 async function createExpectedSymlink(target: string, source: string): Promise<void> {
   try {
-    await fs.symlink(source, target);
+    const sourceStat = process.platform === "win32" ? await fs.stat(source) : null;
+    await fs.symlink(source, target, sourceStat?.isDirectory() ? "junction" : undefined);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "EEXIST" && await isExpectedSymlink(target, source)) return;
@@ -664,6 +665,9 @@ export async function seedManagedCodexHome(
   const apiKey = nonEmpty(options.apiKey ?? undefined);
 
   const sourceHome = resolveSharedCodexHomeDir(env);
+  // Local hardening: bind/login in this home; host credentials are opt-in.
+  // Windows file symlinks may require privileges; do not copy rotating tokens.
+  const inheritSharedAuth = env.PAPERCLIP_CODEX_INHERIT_SHARED_AUTH === "1";
   const seedFromShared = path.resolve(sourceHome) !== path.resolve(targetHome);
 
   // A per-identity credential-store entry is not a seedable home: its
@@ -708,7 +712,7 @@ export async function seedManagedCodexHome(
   // deleting it would silently sign the company out right after a successful
   // device login.
   let keepPromotedAuth = false;
-  if (!apiKey && seedFromShared && !credentialStoreEntry) {
+  if (!apiKey && seedFromShared && inheritSharedAuth && !credentialStoreEntry) {
     const authPath = path.join(targetHome, "auth.json");
     const existing = await fs.lstat(authPath).catch(() => null);
     if (existing && !existing.isSymbolicLink()) {
@@ -774,7 +778,7 @@ export async function seedManagedCodexHome(
   }
 
   if (seedFromShared) {
-    for (const name of SYMLINKED_SHARED_FILES) {
+    for (const name of inheritSharedAuth ? SYMLINKED_SHARED_FILES : []) {
       // The kept promoted credential is authoritative for this home; the shared
       // symlink would silently swap the account back to the host login. A
       // credential-store entry's auth.json is authoritative unconditionally.
@@ -784,7 +788,11 @@ export async function seedManagedCodexHome(
       await ensureSymlink(path.join(targetHome, name), source);
     }
 
-    for (const name of COPIED_SHARED_FILES) {
+    // Local hardening: importing user MCP, exporters, and instructions is opt-in.
+    // Existing managed files are preserved; this does not sanitize older homes.
+    const sharedConfigFiles = env.PAPERCLIP_CODEX_INHERIT_SHARED_CONFIG === "1"
+      ? COPIED_SHARED_FILES : [];
+    for (const name of sharedConfigFiles) {
       const source = path.join(sourceHome, name);
       if (!(await pathExists(source))) continue;
       await ensureCopiedFile(path.join(targetHome, name), source);
@@ -978,6 +986,7 @@ export async function evaluateCodexCredentialReadiness(
 
   const ready =
     (await codexHomeHasUsableAuth(effectiveHome)) ||
-    (await codexHomeHasUsableAuth(sharedSourceHome));
+    (env.PAPERCLIP_CODEX_INHERIT_SHARED_AUTH === "1" && await codexHomeHasUsableAuth(sharedSourceHome));
   return { managed: true, authMode: "subscription", ready, effectiveHome, sharedSourceHome };
 }
+

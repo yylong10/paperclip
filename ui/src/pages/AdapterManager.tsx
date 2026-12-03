@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 /**
  * @fileoverview Adapter Manager page — install, view, and manage external adapters.
  *
@@ -77,7 +78,7 @@ function AdapterRow({
                   external adapter ever provides one. */}
               {adapter.label && adapter.label !== adapter.type ? adapter.label : getAdapterLabel(adapter.type)}
             </span>
-            <Badge variant="outline">{adapter.source === "external" ? "External" : "Built-in"}</Badge>
+            <Badge variant="outline">{adapter.source === "external" ? __uiText("External") : __uiText("Built-in")}</Badge>
             {adapter.source === "external" && (
               adapter.isLocalPath
                 ? <span title="Installed from local path"><FolderOpen className="h-4 w-4 text-amber-500" /></span>
@@ -219,7 +220,7 @@ function ReinstallDialog({
             <span className="font-mono">{adapter?.packageName}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Current</span>
+            <span className="text-muted-foreground">{__uiText("Current")}</span>
             <span className="font-mono">
               {adapter?.version ? `v${adapter.version}` : "unknown"}
             </span>
@@ -242,9 +243,7 @@ function ReinstallDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isReinstalling}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={onCancel} disabled={isReinstalling}>{__uiText("Cancel")}{" "}</Button>
           <Button disabled={isReinstalling} onClick={onConfirm}>
             {isReinstalling ? "Reinstalling..." : "Reinstall"}
           </Button>
@@ -270,8 +269,8 @@ export function AdapterManager() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Adapters" },
+      { label: __uiText("Settings"), href: "/company/settings" },
+      { label: __uiText("Adapters") },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -300,7 +299,7 @@ export function AdapterManager() {
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Install failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Install failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -311,7 +310,7 @@ export function AdapterManager() {
       pushToast({ title: "Adapter removed", tone: "success" });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Removal failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Removal failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -322,7 +321,7 @@ export function AdapterManager() {
       invalidate();
     },
     onError: (err: Error) => {
-      pushToast({ title: "Toggle failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Toggle failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -333,7 +332,7 @@ export function AdapterManager() {
       invalidate();
     },
     onError: (err: Error) => {
-      pushToast({ title: "Override toggle failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Override toggle failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -350,7 +349,7 @@ export function AdapterManager() {
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Reload failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Reload failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -367,7 +366,7 @@ export function AdapterManager() {
       });
     },
     onError: (err: Error) => {
-      pushToast({ title: "Reinstall failed", body: err.message, tone: "error" });
+      pushToast({ title: __uiText("Reinstall failed"), body: err.message, tone: "error" });
     },
   });
 
@@ -401,18 +400,14 @@ export function AdapterManager() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Cpu className="h-6 w-6 text-muted-foreground" />
-          <h1 className="text-xl font-semibold">Adapters</h1>
-          <Badge variant="outline" className="text-amber-600 border-amber-400">
-            Alpha
-          </Badge>
+          <h1 className="text-xl font-semibold">{__uiText("Adapters")}</h1>
+          <Badge variant="outline" className="text-amber-600 border-amber-400">{__uiText("Alpha")}{" "}</Badge>
         </div>
 
         <Dialog open={installDialogOpen} onOpenChange={setInstallDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
-              <Plus className="h-4 w-4" />
-              Install Adapter
-            </Button>
+              <Plus className="h-4 w-4" />{__uiText("Install Adapter")}{" "}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -447,9 +442,7 @@ export function AdapterManager() {
                   )}
                   onClick={() => setIsLocalPath(true)}
                 >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  Local path
-                </button>
+                  <FolderOpen className="h-3.5 w-3.5" />{__uiText("Local path")}{" "}</button>
               </div>
 
               {isLocalPath ? (
@@ -495,7 +488,7 @@ export function AdapterManager() {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>{__uiText("Cancel")}</Button>
               <Button
                 onClick={() =>
                   installMutation.mutate({
@@ -506,7 +499,7 @@ export function AdapterManager() {
                 }
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : "Install"}
+                {installMutation.isPending ? "Installing..." : __uiText("Install")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -518,11 +511,8 @@ export function AdapterManager() {
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">External adapters are alpha.</p>
-            <p className="text-muted-foreground">
-              The adapter plugin system is under active development. APIs and storage format may change.
-              Use the power icon to hide adapters from agent menus without removing them.
-            </p>
+            <p className="font-medium text-foreground">{__uiText("External adapters are alpha.")}</p>
+            <p className="text-muted-foreground">{__uiText("The adapter plugin system is under active development. APIs and storage format may change. Use the power icon to hide adapters from agent menus without removing them.")}{" "}</p>
           </div>
         </div>
       </div>
@@ -531,17 +521,15 @@ export function AdapterManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">External Adapters</h2>
+          <h2 className="text-base font-semibold">{__uiText("External Adapters")}</h2>
         </div>
 
         {externalAdapters.length === 0 ? (
           <Card className="bg-muted/30">
             <CardContent className="flex flex-col items-center justify-center py-10">
               <Cpu className="h-10 w-10 text-muted-foreground mb-4" />
-              <p className="text-sm font-medium">No external adapters installed</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Install an adapter package to extend model support.
-              </p>
+              <p className="text-sm font-medium">{__uiText("No external adapters installed")}</p>
+              <p className="text-xs text-muted-foreground mt-1">{__uiText("Install an adapter package to extend model support.")}{" "}</p>
             </CardContent>
           </Card>
         ) : (
@@ -588,7 +576,7 @@ export function AdapterManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Built-in Adapters</h2>
+          <h2 className="text-base font-semibold">{__uiText("Built-in Adapters")}</h2>
         </div>
 
         {builtinAdapters.length === 0 && overriddenBuiltins.length === 0 ? (
@@ -650,11 +638,10 @@ export function AdapterManager() {
               {removeType && adapters?.find((a) => a.type === removeType)?.packageName && (
                 <> npm packages will be cleaned up from disk.</>
               )}
-              {" "}This action cannot be undone.
-            </DialogDescription>
+              {" "}{__uiText("This action cannot be undone.")}{" "}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRemoveType(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRemoveType(null)}>{__uiText("Cancel")}</Button>
             <Button
               variant="destructive"
               disabled={removeMutation.isPending}
@@ -666,7 +653,7 @@ export function AdapterManager() {
                 }
               }}
             >
-              {removeMutation.isPending ? "Removing..." : "Remove"}
+              {removeMutation.isPending ? __uiText("Removing...") : __uiText("Remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

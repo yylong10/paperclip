@@ -70,6 +70,7 @@ export interface ClaudeLoginResult {
 }
 
 export interface OrgNode {
+  departmentHead?: boolean;
   id: string;
   name: string;
   role: string;

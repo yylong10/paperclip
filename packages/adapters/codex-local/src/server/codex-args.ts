@@ -45,7 +45,8 @@ export function buildCodexExecArgs(
   const fastModeApplied = fastModeRequested && isCodexLocalFastModeSupported(model);
   const { extraArgs, explicitSandbox, bypass } = resolveCodexLocalCliPolicy(record, options);
   const args = ["exec", "--json"];
-  if (!bypass && !explicitSandbox) {
+  const explicitPermissionProfile = extraArgs.some((arg) => arg.startsWith("default_permissions="));
+  if (!bypass && !explicitSandbox && !explicitPermissionProfile) {
     args.push("-c", 'sandbox_mode="workspace-write"');
     args.push("-c", `sandbox_workspace_write.network_access=${options.networkAccess !== false}`);
   }
@@ -84,3 +85,5 @@ export function buildCodexExecArgs(
         : null,
   };
 }
+
+

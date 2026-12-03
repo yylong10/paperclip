@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ResponsibilityArea } from "@paperclipai/shared";
 import { ChevronDown } from "lucide-react";
@@ -50,7 +51,7 @@ export function AreaRadioItems({
         </DropdownMenuRadioItem>
       ))}
       {choices.length > 0 ? <DropdownMenuSeparator /> : null}
-      <DropdownMenuRadioItem value="">No area</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="">{__uiText("No area")}</DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
   );
 }
@@ -76,7 +77,7 @@ export function AreaControl({
             disabled={move.isPending}
             aria-label={area ? `Area: ${area.title}. Move to another area` : "No area. Choose one"}
           >
-            {area ? area.title : <span className="text-muted-foreground">No area</span>}
+            {area ? area.title : <span className="text-muted-foreground">{__uiText("No area")}</span>}
             {area?.status === "archived" ? <span className="text-muted-foreground">(archived)</span> : null}
             <ChevronDown aria-hidden="true" />
           </Button>

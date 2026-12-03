@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AlertCircle, AlertTriangle, ArrowRightLeft, Check, Info, Layers, Loader2, RotateCw, TerminalSquare } from "lucide-react";
 import type { TaskChatProviderActivityItem } from "./task-chat-model";
 import type { ToolIcon } from "./tool-taxonomy";
@@ -100,7 +101,7 @@ export function statusNoticePresentation(
       category: "provider_error",
       icon: AlertCircle,
       tone: "danger",
-      label: "Provider error",
+      label: __uiText("Provider error"),
       detail: summary(item) ?? "The provider reported an error without a message.",
       active: false,
       fatal: true,
@@ -112,7 +113,7 @@ export function statusNoticePresentation(
   switch (category) {
     case "context_compaction":
       if (phase === "failed") {
-        return { category, icon: AlertTriangle, tone: "warning", label: "Context compaction failed", detail: summary(item), active: false, fatal: false };
+        return { category, icon: AlertTriangle, tone: "warning", label: __uiText("Context compaction failed"), detail: summary(item), active: false, fatal: false };
       }
       if (phase === "running" && item.status === "interrupted") {
         return { category, icon: Layers, tone: "neutral", label: "Compaction stopped", active: false, fatal: false };

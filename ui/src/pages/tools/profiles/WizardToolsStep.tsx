@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Plug, Plus, Search, X } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -137,9 +138,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
               setCapabilityFilter(null);
             }}
             className="text-sm font-medium text-primary hover:underline"
-          >
-            Clear search
-          </button>
+          >{__uiText("Clear search")}{" "}</button>
         </div>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
@@ -202,8 +201,7 @@ function AppRow({
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           )}
           <span className="flex flex-col">
-            <span className="text-sm font-medium text-foreground">
-              All {group.name} tools ({group.tools.length})
+            <span className="text-sm font-medium text-foreground">{__uiText("All")}{" "}{group.name} tools ({group.tools.length})
             </span>
             <span className="text-xs text-muted-foreground">
               {state === "indeterminate"
@@ -285,9 +283,7 @@ function NewToolsRadio({
               <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                 {opt.label}
                 {opt.recommended ? (
-                  <Badge variant="outline" className="text-(length:--text-nano)">
-                    Recommended
-                  </Badge>
+                  <Badge variant="outline" className="text-(length:--text-nano)">{__uiText("Recommended")}{" "}</Badge>
                 ) : (
                   <span className="text-xs font-normal text-amber-600">(risky)</span>
                 )}
@@ -407,9 +403,9 @@ function AdvancedRules({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="read">Read-only</SelectItem>
+                <SelectItem value="read">{__uiText("Read-only")}</SelectItem>
                 <SelectItem value="write">Makes changes</SelectItem>
-                <SelectItem value="destructive">Destructive</SelectItem>
+                <SelectItem value="destructive">{__uiText("Destructive")}</SelectItem>
               </SelectContent>
             </Select>
           ) : (

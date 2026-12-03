@@ -1,0 +1,10 @@
+Paperclip 本地增强版
+
+安装或换机：请阅读 README.zh-CN.md。
+启动：双击 Start-Paperclip.cmd，网页与本地服务一起拉起。
+退出：使用系统托盘菜单，或运行 Stop-Paperclip.cmd。
+
+软件与实例数据分开保存。新电脑仅复用软件，账号、模型登录、角色、技能和项目配置在新实例中设置。
+账号密码在界面中设置，不生成默认密码，也不生成明文登录资料文件。
+本机工具位置与端口放在数据目录 desktop.local.json；非默认数据目录可用 paperclip.local.json 指定。
+不要把数据目录、登录凭据、个人记忆或安装依赖上传到 GitHub。

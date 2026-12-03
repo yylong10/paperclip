@@ -10,7 +10,7 @@
  * via the plugin loader, which re-reads the manifest from disk and runs
  * `applyMigrations` (idempotently) before starting the new worker.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const pluginRecord = {
   id: "plugin-1",
@@ -36,6 +36,21 @@ const mockRegistry = vi.hoisted(() => ({
 vi.mock("../services/plugin-registry.js", () => ({
   pluginRegistryService: () => mockRegistry,
 }));
+
+// Catalog hydration is a detached follow-up of restart, not the lifecycle
+// contract under test. Keep it isolated from real DB/catalog dependencies and
+// wait for its completion so it cannot import modules after Vitest teardown.
+const followups = vi.hoisted(() => ({
+  refresh: vi.fn().mockResolvedValue(undefined),
+  complete: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../services/plugin-app-catalog.js", () => ({
+  refreshPluginConnectionCatalogs: followups.refresh,
+}));
+vi.mock("../services/plugin-connector-legacy-access.js", () => ({
+  completeLegacyPluginToolAccess: followups.complete,
+}));
+beforeEach(() => vi.clearAllMocks());
 
 import { pluginLifecycleManager } from "../services/plugin-lifecycle.js";
 import type { PluginLoader } from "../services/plugin-loader.js";
@@ -85,6 +100,10 @@ describe("pluginLifecycleManager.restartWorker", () => {
     lifecycle.on("plugin.worker_started", started);
 
     await lifecycle.restartWorker("plugin-1");
+    await vi.waitFor(() => {
+      expect(followups.refresh).toHaveBeenCalledWith({}, "example.plugin");
+      expect(followups.complete).toHaveBeenCalledWith({}, "example.plugin");
+    });
 
     expect(loader.unloadSingle).toHaveBeenCalledWith("plugin-1", "example.plugin");
     expect(loader.loadSingle).toHaveBeenCalledWith("plugin-1");
@@ -117,6 +136,10 @@ describe("pluginLifecycleManager.restartWorker", () => {
     lifecycle.on("plugin.worker_started", started);
 
     await lifecycle.restartWorker("plugin-1");
+    await vi.waitFor(() => {
+      expect(followups.refresh).toHaveBeenCalledWith({}, "example.plugin");
+      expect(followups.complete).toHaveBeenCalledWith({}, "example.plugin");
+    });
 
     expect(loader.unloadSingle).not.toHaveBeenCalled();
     expect(loader.loadSingle).not.toHaveBeenCalled();

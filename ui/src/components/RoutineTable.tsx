@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { routineColumns, type RoutineColumn } from "@/lib/routine-list-view";
 export type { RoutineColumn } from "@/lib/routine-list-view";
@@ -8,10 +9,10 @@ export function routineColumnGrid(columns: RoutineColumn[], selectMode = false) 
 export function RoutineTable({ columns, children, label, selectMode = false }: { columns: RoutineColumn[]; children: ReactNode; label: string; selectMode?: boolean }) {
   return <div className="max-w-full overflow-x-auto"><div role="table" aria-label={label} className="routine-table">
     <div role="row" className="routine-table-grid px-3 py-2 text-xs text-muted-foreground" style={{ gridTemplateColumns: routineColumnGrid(columns, selectMode) }}>
-      {selectMode ? <span role="columnheader"><span className="sr-only">Select</span></span> : null}
-      <span role="columnheader">Routine</span>
+      {selectMode ? <span role="columnheader"><span className="sr-only">{__uiText("Select")}</span></span> : null}
+      <span role="columnheader">{__uiText("Routine")}</span>
       {columns.map(id => <span role="columnheader" key={id}>{routineColumns.find(column => column.id === id)!.label}</span>)}
-      <span role="columnheader" className="text-right">Actions</span>
+      <span role="columnheader" className="text-right">{__uiText("Actions")}</span>
     </div>
     <div role="rowgroup">{children}</div>
   </div></div>;

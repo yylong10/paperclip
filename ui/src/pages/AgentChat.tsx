@@ -1,3 +1,5 @@
+import { MessageIdentity } from "@/components/MessageIdentity";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { agentChatsApi } from "@/api/agentChats";
@@ -158,9 +160,12 @@ export function AgentChat() {
   return (
     <>
       {greetingError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-        <span>{greetingError}</span>
+        <span>{__uiText(greetingError)}</span>
         <Button variant="outline" size="sm" onClick={() => setGreetingAttempt(attempt => attempt + 1)}>Retry welcome</Button>
       </div>}
+      <div className="message-surface flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="shrink-0"><MessageIdentity agent={agent} /></div>
+      <div className="flex min-h-0 flex-1 flex-col">
       <OnboardingWelcomeContext.Provider value={welcomeIssueId ? {
         runId: welcomeRun?.issueId === welcomeIssueId ? welcomeRun.runId : null,
         animate: location.state?.onboardingWelcome === true
@@ -174,6 +179,8 @@ export function AgentChat() {
           conversation={{ agent, issue: chat.data ?? null, ensureIssue, onReady }}
         />
       </OnboardingWelcomeContext.Provider>
+      </div>
+      </div>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Agent, ResponsibilityDelegationMode, ResponsibilityDelegationResult } from "@paperclipai/shared";
@@ -187,13 +188,13 @@ export function ResponsibilityDelegateDialog({
               <Button variant="ghost" onClick={() => setCreated(null)}>
                 Give another task
               </Button>
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
+              <Button onClick={() => onOpenChange(false)}>{__uiText("Done")}</Button>
             </DialogFooter>
           </div>
         ) : (
           <form className="flex flex-col gap-5" onSubmit={submit}>
             <DialogHeader>
-              <DialogTitle>New task for an agent</DialogTitle>
+              <DialogTitle>{__uiText("New task for an agent")}</DialogTitle>
               <DialogDescription>Creates a task under {responsibility.title} and gives it to the agent.</DialogDescription>
             </DialogHeader>
 
@@ -203,9 +204,9 @@ export function ResponsibilityDelegateDialog({
                 value={effectiveAgentId}
                 groups={groups}
                 onValueChange={(value) => setAgentId(value)}
-                placeholder={agentsQuery.isPending ? "Loading agents…" : "Choose an agent"}
-                searchPlaceholder="Search agents…"
-                emptyMessage="No agents can take this. Add an agent first."
+                placeholder={agentsQuery.isPending ? __uiText("Loading agents…") : __uiText("Choose an agent")}
+                searchPlaceholder={__uiText("Search agents…")}
+                emptyMessage={__uiText("No agents can take this. Add an agent first.")}
                 loading={agentsQuery.isPending}
                 triggerAriaLabel="Agent"
                 disablePortal
@@ -249,7 +250,7 @@ export function ResponsibilityDelegateDialog({
             </label>
             <label className="flex flex-col gap-2 text-sm">
               <span className="font-medium text-foreground">
-                Anything else <span className="font-normal text-muted-foreground">(optional)</span>
+                Anything else <span className="font-normal text-muted-foreground">{__uiText("(optional)")}</span>
               </span>
               <Textarea
                 rows={3}
@@ -266,11 +267,9 @@ export function ResponsibilityDelegateDialog({
             ) : null}
 
             <DialogFooter className="sm:justify-between">
-              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{__uiText("Cancel")}{" "}</Button>
               <Button type="submit" disabled={!title.trim() || !effectiveAgentId || delegate.isPending}>
-                {delegate.isPending ? "Creating task…" : "Create task"}
+                {delegate.isPending ? "Creating task…" : __uiText("Create task")}
               </Button>
             </DialogFooter>
           </form>

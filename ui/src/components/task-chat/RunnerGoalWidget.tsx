@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Loader2, Pause, Play, Pencil, Trash2 } from "lucide-react";
@@ -269,7 +270,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
         </div>
       </div>
       {mutationError ? (
-        <p className="mt-1 text-xs text-destructive" role="alert">{mutationError}</p>
+        <p className="mt-1 text-xs text-destructive" role="alert">{__uiText(mutationError)}</p>
       ) : null}
       <Dialog open={Boolean(control.dialog)} onOpenChange={(open) => {
         if (!open && !control.mutation?.isPending) control.setDialog(null);
@@ -306,11 +307,11 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
                 }}
               />
             </label>
-            {mutationError ? <p className="text-sm text-destructive" role="alert">{mutationError}</p> : null}
+            {mutationError ? <p className="text-sm text-destructive" role="alert">{__uiText(mutationError)}</p> : null}
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={control.mutation?.isPending} onClick={() => control.setDialog(null)}>Cancel</Button>
+              <Button type="button" variant="outline" disabled={control.mutation?.isPending} onClick={() => control.setDialog(null)}>{__uiText("Cancel")}</Button>
               <Button type="submit" disabled={!control.dialog?.objective.trim() || control.mutation?.isPending}>
-                {control.mutation?.isPending ? "Saving…" : control.dialog?.action === "replace" ? "Replace goal" : "Save goal"}
+                {control.mutation?.isPending ? __uiText("Saving…") : control.dialog?.action === "replace" ? "Replace goal" : "Save goal"}
               </Button>
             </DialogFooter>
           </form>

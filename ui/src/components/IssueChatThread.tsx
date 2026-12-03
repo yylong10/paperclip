@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { createUuid } from "@/lib/uuid";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { useCurrentAccountGuard } from "../hooks/useAccountBoundMutation";
@@ -70,6 +71,7 @@ import {
 } from "../hooks/usePaperclipIssueRuntime";
 import { useOptionalToastActions } from "../context/ToastContext";
 import { copyTextToClipboard } from "../lib/clipboard";
+import { AppContextMenu } from "./AppContextMenu";
 import {
   loadDraft,
   loadDraftIfAvailable,
@@ -279,13 +281,6 @@ import {
 } from "./IssueRecoveryActionCard";
 import { SourceTrustBadge } from "./SourceTrustBadge";
 import { CommentAttributionChip } from "./CommentAttributionChip";
-import {
-  ActorProfileIdentity,
-  CommentKvLabelsBar,
-  resolveActorProfileAttribution,
-} from "./CommentStructuredMeta";
-import { StandaloneSchemaBlockList } from "./SchemaBlockCard";
-import type { SchemaBlock } from "@paperclipai/shared";
 import { resolveCommentAttribution } from "../lib/comment-attribution";
 import { safeExternalHttpUrl } from "../lib/safe-url";
 
@@ -863,9 +858,7 @@ export function IssueAssigneePausedNotice({
           actions={
             stillPreparing ? undefined : (
               <Button size="sm" variant="outline" asChild>
-                <Link to={agentUrl(agent)} data-testid="issue-assignee-finish-setup">
-                  Finish setup
-                </Link>
+                <Link to={agentUrl(agent)} data-testid="issue-assignee-finish-setup">{__uiText("Finish setup")}</Link>
               </Button>
             )
           }
@@ -915,7 +908,7 @@ export function IssueAssigneePausedNotice({
               disabled={resuming}
               data-testid="issue-assignee-paused-resume"
             >
-              {resuming ? "Resuming…" : "Resume agent"}
+              {resuming ? __uiText("Resuming…") : __uiText("Resume agent")}
             </Button>
           ) : undefined
         }
@@ -1632,8 +1625,8 @@ function CopyablePreBlock({
           "absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground opacity-0 backdrop-blur-sm transition-opacity hover:text-foreground group-hover/pre:opacity-100",
           copied && "opacity-100",
         )}
-        title="Copy"
-        aria-label="Copy"
+        title={__uiText("Copy")}
+        aria-label={__uiText("Copy")}
         onClick={() => {
           void copyTextToClipboard(children)
             .then(() => {
@@ -1642,7 +1635,7 @@ function CopyablePreBlock({
             })
             .catch((error) => {
               toastActions?.pushToast({
-                title: "Copy failed",
+                title: __uiText("Copy failed"),
                 body:
                   error instanceof Error
                     ? error.message
@@ -1751,9 +1744,7 @@ function IssueChatToolPart({
           <div className="mt-1 space-y-2 pb-1">
             {nonIntentDetails.length > 0 ? (
               <div>
-                <div className="mb-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground/60">
-                  Input
-                </div>
+                <div className="mb-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground/60">{__uiText("Input")}</div>
                 <dl className="space-y-1.5">
                   {nonIntentDetails.map((detail) => (
                     <div key={`${detail.label}:${detail.value}`}>
@@ -1775,9 +1766,7 @@ function IssueChatToolPart({
               </div>
             ) : rawArgsText ? (
               <div>
-                <div className="mb-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground/60">
-                  Input
-                </div>
+                <div className="mb-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground/60">{__uiText("Input")}</div>
                 <CopyablePreBlock className="overflow-x-auto rounded-md bg-accent/30 p-2 text-(length:--text-micro) leading-4 text-foreground/70">
                   {rawArgsText}
                 </CopyablePreBlock>
@@ -1939,7 +1928,7 @@ function IssueChatProviderActivity({
             })}
             {effectiveModel ? (
               <div>
-                <span className="text-muted-foreground">Model</span>{" "}
+                <span className="text-muted-foreground">{__uiText("Model")}</span>{" "}
                 {requestedModel && requestedModel !== effectiveModel
                   ? `${requestedModel} → `
                   : ""}
@@ -2077,7 +2066,6 @@ function IssueChatUserMessage({
     onCancelQueued,
     onDeleteComment,
     currentUserId,
-    userLabelMap,
     userProfileMap,
   } = useContext(IssueChatCtx);
   const custom = message.metadata.custom as Record<string, unknown>;
@@ -2089,15 +2077,6 @@ function IssueChatUserMessage({
     typeof custom.authorName === "string" ? custom.authorName : null;
   const authorUserId =
     typeof custom.authorUserId === "string" ? custom.authorUserId : null;
-  const actorProfile =
-    typeof custom.actorProfile === "string" ? custom.actorProfile : null;
-  const commentKvLabels =
-    custom.kvLabels && typeof custom.kvLabels === "object" && !Array.isArray(custom.kvLabels)
-      ? (custom.kvLabels as Record<string, string>)
-      : null;
-  const commentSchemaBlocks = Array.isArray(custom.schemaBlocks)
-    ? (custom.schemaBlocks as SchemaBlock[])
-    : null;
   const queued =
     custom.queueState === "queued" || custom.clientStatus === "queued";
   const sourceTrust = isSourceTrustMetadata(custom.sourceTrust)
@@ -2126,14 +2105,7 @@ function IssueChatUserMessage({
   } = resolveIssueChatHumanAuthor({
     authorName,
     authorUserId,
-    actorProfile,
     currentUserId,
-    userProfileMap,
-  });
-  const profileAttribution = resolveActorProfileAttribution({
-    actorProfile,
-    authorUserId,
-    userLabelMap,
     userProfileMap,
   });
   const authorAvatar = (
@@ -2169,21 +2141,15 @@ function IssueChatUserMessage({
           isCurrentUser ? "justify-end" : "justify-start",
         )}
       >
-        {profileAttribution ? (
-          <ActorProfileIdentity attribution={profileAttribution} showAvatar={false} />
-        ) : (
-          <span className="text-sm font-medium text-foreground">
-            {resolvedAuthorName}
-          </span>
-        )}
+        <span className="text-sm font-medium text-foreground">
+          {resolvedAuthorName}
+        </span>
         <SourceTrustBadge sourceTrust={sourceTrust} artifactLabel="comment" />
         {followUpRequested ? (
           <Badge
             variant="outline"
             className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)"
-          >
-            Follow-up
-          </Badge>
+          >{__uiText("Follow-up")}</Badge>
         ) : null}
       </div>
       <div
@@ -2220,7 +2186,7 @@ function IssueChatUserMessage({
                 disabled={isInterruptingQueuedRun}
                 onClick={() => void onInterruptQueued(queueTargetRunId)}
               >
-                {isInterruptingQueuedRun ? "Interrupting..." : "Interrupt"}
+                {isInterruptingQueuedRun ? "Interrupting..." : __uiText("Interrupt")}
               </Button>
             ) : null}
             {onCancelQueued ? (
@@ -2229,27 +2195,18 @@ function IssueChatUserMessage({
                 variant="outline"
                 className="h-6 border-amber-300 px-2 text-(length:--text-micro) text-amber-900 hover:bg-amber-100/80 hover:text-amber-950 dark:border-amber-500/40 dark:text-amber-100 dark:hover:bg-amber-500/10"
                 onClick={() => onCancelQueued(commentId)}
-              >
-                Cancel
-              </Button>
+              >{__uiText("Cancel")}</Button>
             ) : null}
           </div>
         ) : null}
         {deleted ? (
-          <div className="text-sm italic text-muted-foreground">
-            Comment deleted
-          </div>
+          <div className="text-sm italic text-muted-foreground">{__uiText("Comment deleted")}</div>
         ) : (
           <div className="min-w-0 max-w-full space-y-3">
             <IssueChatTextParts
               message={message}
               onAccent={isCurrentUser && !queued}
             />
-            <StandaloneSchemaBlockList
-              markdown={getThreadMessageCopyText(message)}
-              schemaBlocks={commentSchemaBlocks}
-            />
-            <CommentKvLabelsBar kvLabels={commentKvLabels} />
           </div>
         )}
       </div>
@@ -2292,8 +2249,8 @@ function IssueChatUserMessage({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy message"
-              aria-label="Copy message"
+              title={__uiText("Copy message")}
+              aria-label={__uiText("Copy message")}
               onClick={() => {
                 const text = message.content
                   .filter(
@@ -2309,7 +2266,7 @@ function IssueChatUserMessage({
                   })
                   .catch((error) => {
                     toastActions?.pushToast({
-                      title: "Copy failed",
+                      title: __uiText("Copy failed"),
                       body:
                         error instanceof Error
                           ? error.message
@@ -2344,7 +2301,7 @@ function IssueChatUserMessage({
 
   return (
     <>
-      <div id={anchorId}>
+      <AppContextMenu disabled={deleted} text={getThreadMessageCopyText(message)} actions={canDeleteComment ? [{ label: "删除消息", icon: Trash2, destructive: true, onSelect: handleDeleteComment }] : []}><div id={anchorId} tabIndex={0}>
         <div
           className={cn(
             "group flex items-end gap-2",
@@ -2363,7 +2320,7 @@ function IssueChatUserMessage({
             </>
           )}
         </div>
-      </div>
+      </div></AppContextMenu>
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
@@ -2376,9 +2333,7 @@ function IssueChatUserMessage({
             <Button
               variant="outline"
               onClick={() => setDeleteDialogOpen(false)}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}</Button>
             <Button variant="destructive" onClick={confirmDeleteComment}>
               Delete comment
             </Button>
@@ -2433,13 +2388,6 @@ function IssueChatAssistantMessage({
   const agentIcon = agentId ? agentMap?.get(agentId)?.icon : undefined;
   const commentId =
     typeof custom.commentId === "string" ? custom.commentId : null;
-  const commentKvLabels =
-    custom.kvLabels && typeof custom.kvLabels === "object" && !Array.isArray(custom.kvLabels)
-      ? (custom.kvLabels as Record<string, string>)
-      : null;
-  const commentSchemaBlocks = Array.isArray(custom.schemaBlocks)
-    ? (custom.schemaBlocks as SchemaBlock[])
-    : null;
   const sourceTrust = isSourceTrustMetadata(custom.sourceTrust)
     ? custom.sourceTrust
     : null;
@@ -2539,8 +2487,8 @@ function IssueChatAssistantMessage({
       <button
         type="button"
         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        title="Copy message"
-        aria-label="Copy message"
+        title={__uiText("Copy message")}
+        aria-label={__uiText("Copy message")}
         onClick={() => {
           void copyTextToClipboard(copyText)
             .then(() => {
@@ -2549,7 +2497,7 @@ function IssueChatAssistantMessage({
             })
             .catch((error) => {
               toastActions?.pushToast({
-                title: "Copy failed",
+                title: __uiText("Copy failed"),
                 body:
                   error instanceof Error
                     ? error.message
@@ -2592,8 +2540,8 @@ function IssueChatAssistantMessage({
             variant="ghost"
             size="icon-xs"
             className="text-muted-foreground hover:text-foreground"
-            title="More actions"
-            aria-label="More actions"
+            title={__uiText("More actions")}
+            aria-label={__uiText("More actions")}
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
@@ -2604,7 +2552,7 @@ function IssueChatAssistantMessage({
             onClick={() => {
               void copyTextToClipboard(copyText).catch((error) => {
                 toastActions?.pushToast({
-                  title: "Copy failed",
+                  title: __uiText("Copy failed"),
                   body:
                     error instanceof Error
                       ? error.message
@@ -2614,9 +2562,7 @@ function IssueChatAssistantMessage({
               });
             }}
           >
-            <Copy className="mr-2 h-3.5 w-3.5" />
-            Copy message
-          </DropdownMenuItem>
+            <Copy className="mr-2 h-3.5 w-3.5" />{__uiText("Copy message")}</DropdownMenuItem>
           {canStopRun && onStopRun && runId ? (
             <DropdownMenuItem
               disabled={isStoppingRun}
@@ -2640,9 +2586,7 @@ function IssueChatAssistantMessage({
           {runHref ? (
             <DropdownMenuItem asChild>
               <Link to={runHref} target="_blank" rel="noreferrer noopener">
-                <Search className="mr-2 h-3.5 w-3.5" />
-                View run
-              </Link>
+                <Search className="mr-2 h-3.5 w-3.5" />{__uiText("View run")}</Link>
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>
@@ -2654,7 +2598,7 @@ function IssueChatAssistantMessage({
   // blue bubble in IssueChatUserMessage). See PAP-95 rev 6.
   if (isGenuineComment) {
     return (
-      <div id={anchorId}>
+      <AppContextMenu disabled={deleted} text={copyText} actions={canStopRun && onStopRun && runId ? [{ label: stopRunLabel, destructive: stopRunVariant !== "pause", icon: stopRunVariant === "pause" ? PauseCircle : Square, disabled: isStoppingRun, onSelect: () => { void onStopRun(runId); } }] : []}><div id={anchorId} tabIndex={0}>
         <div className="group flex flex-col items-start py-1.5">
           {/* Icon + name together in a header ABOVE the bubble (PAP-95 rev 7). */}
           <div className="mb-1 flex items-center gap-1.5 px-1">
@@ -2687,9 +2631,7 @@ function IssueChatAssistantMessage({
               <Badge
                 variant="outline"
                 className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)"
-              >
-                Follow-up
-              </Badge>
+              >{__uiText("Follow-up")}</Badge>
             ) : null}
           </div>
           {/* Canonical conference-room agent bubble (BoardChat.tsx:712). */}
@@ -2703,17 +2645,10 @@ function IssueChatAssistantMessage({
             )}
           >
             {deleted ? (
-              <div className="text-sm italic text-muted-foreground">
-                Comment deleted
-              </div>
+              <div className="text-sm italic text-muted-foreground">{__uiText("Comment deleted")}</div>
             ) : (
               <div className="min-w-0 max-w-full space-y-3">
                 <IssueChatAssistantParts message={message} hasCoT={false} />
-                <StandaloneSchemaBlockList
-                  markdown={copyText}
-                  schemaBlocks={commentSchemaBlocks}
-                />
-                <CommentKvLabelsBar kvLabels={commentKvLabels} />
                 {notices.length > 0 ? (
                   <div className="space-y-2">
                     {notices.map((notice, index) => (
@@ -2731,7 +2666,7 @@ function IssueChatAssistantMessage({
           </div>
           {!deleted ? messageActionBar : null}
         </div>
-      </div>
+      </div></AppContextMenu>
     );
   }
 
@@ -2783,9 +2718,7 @@ function IssueChatAssistantMessage({
                 <Badge
                   variant="outline"
                   className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow)"
-                >
-                  Follow-up
-                </Badge>
+                >{__uiText("Follow-up")}</Badge>
               ) : null}
               {isRunning ? (
                 // Running chip shares the liveness-blue badge recipe with the
@@ -2797,17 +2730,13 @@ function IssueChatAssistantMessage({
                     liveBlueBadge,
                   )}
                 >
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Running
-                </Badge>
+                  <Loader2 className="h-3 w-3 animate-spin" />{__uiText("Running")}</Badge>
               ) : null}
             </div>
           )}
 
           {deleted ? (
-            <div className="rounded-sm bg-muted/40 px-3 py-2 text-sm italic text-muted-foreground">
-              Comment deleted
-            </div>
+            <div className="rounded-sm bg-muted/40 px-3 py-2 text-sm italic text-muted-foreground">{__uiText("Comment deleted")}</div>
           ) : !folded ? (
             <>
               <div className="space-y-3">
@@ -2949,8 +2878,8 @@ function IssueChatFeedbackButtons({
             ? "text-green-600 dark:text-green-400"
             : "text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
-        title="Helpful"
-        aria-label="Helpful"
+        title={__uiText("Helpful")}
+        aria-label={__uiText("Helpful")}
         onClick={handleThumbsUp}
       >
         <ThumbsUp className="h-3.5 w-3.5" />
@@ -2966,8 +2895,8 @@ function IssueChatFeedbackButtons({
                 ? "text-amber-600 dark:text-amber-400"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
-            title="Needs work"
-            aria-label="Needs work"
+            title={__uiText("Needs work")}
+            aria-label={__uiText("Needs work")}
             onClick={handleThumbsDown}
           >
             <ThumbsDown className="h-3.5 w-3.5" />
@@ -2980,7 +2909,7 @@ function IssueChatFeedbackButtons({
           <Textarea
             value={downvoteReason}
             onChange={(event) => setDownvoteReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder={__uiText("Add a short note")}
             className="min-h-20 resize-y bg-background text-sm"
             disabled={isSaving}
           />
@@ -2994,16 +2923,14 @@ function IssueChatFeedbackButtons({
                 setReasonOpen(false);
                 setDownvoteReason("");
               }}
-            >
-              Dismiss
-            </Button>
+            >{__uiText("Dismiss")}</Button>
             <Button
               type="button"
               size="sm"
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : "Save note"}
+              {isSaving ? __uiText("Saving...") : "Save note"}
             </Button>
           </div>
         </PopoverContent>
@@ -3029,11 +2956,10 @@ function IssueChatFeedbackButtons({
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
             <p>This vote is always saved locally.</p>
-            <p>
-              Choose{" "}
-              <span className="font-medium text-foreground">Always allow</span>{" "}
+            <p>{__uiText("Choose")}{" "}
+              <span className="font-medium text-foreground">{__uiText("Always allow")}</span>{" "}
               to share this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">Don't allow</span>{" "}
+              <span className="font-medium text-foreground">{__uiText("Don't allow")}</span>{" "}
               to keep this vote and future votes local.
             </p>
             <p>You can change this later in Settings &gt; General.</p>
@@ -3043,9 +2969,7 @@ function IssueChatFeedbackButtons({
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex text-sm text-foreground underline underline-offset-4"
-              >
-                Read our terms of service
-              </a>
+              >{__uiText("Read our terms of service")}</a>
             ) : null}
           </div>
           <DialogFooter>
@@ -3063,7 +2987,7 @@ function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Don't allow"}
+              {isSaving ? __uiText("Saving...") : __uiText("Don't allow")}
             </Button>
             <Button
               type="button"
@@ -3078,7 +3002,7 @@ function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Always allow"}
+              {isSaving ? __uiText("Saving...") : __uiText("Always allow")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3684,7 +3608,7 @@ function SystemNoticeCommentContent({
       })
       .catch((error) => {
         toastActions?.pushToast({
-          title: "Copy failed",
+          title: __uiText("Copy failed"),
           body:
             error instanceof Error
               ? error.message
@@ -3704,7 +3628,7 @@ function SystemNoticeCommentContent({
       })
       .catch((error) => {
         toastActions?.pushToast({
-          title: "Copy failed",
+          title: __uiText("Copy failed"),
           body:
             error instanceof Error
               ? error.message
@@ -3772,7 +3696,7 @@ function SystemNoticeCommentContent({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy link"
+              title={__uiText("Copy link")}
               aria-label="Copy link to system notice"
               onClick={handleCopyLink}
             >
@@ -3949,9 +3873,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
 
         {statusChange ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-              Status
-            </span>
+            <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">{__uiText("Status")}</span>
             <span className="text-muted-foreground">
               {humanizeValue(statusChange.from)}
             </span>
@@ -3970,9 +3892,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
                 isCurrentUser && "justify-end",
               )}
             >
-              <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-                Assignee
-              </span>
+              <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">{__uiText("Assignee")}</span>
               <AssigneeChip
                 assignee={assigneeChange.from}
                 resolvers={handoffResolvers}
@@ -3995,9 +3915,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
 
         {workspaceChange ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">
-              Workspace
-            </span>
+            <span className="text-(length:--text-nano) font-medium uppercase tracking-wider text-muted-foreground/70">{__uiText("Workspace")}</span>
             <span className="text-muted-foreground">
               {formatTimelineWorkspaceLabel(workspaceChange.from)}
             </span>
@@ -5632,7 +5550,7 @@ const IssueChatComposer = forwardRef<
         readOnly={!!uncertainSubmission}
         value={body}
         onChange={changeBody}
-        placeholder="Reply"
+        placeholder={__uiText("Reply")}
         mentions={mentions}
         onSubmit={handleSubmit}
         submitKey={submitKey}
@@ -5794,7 +5712,7 @@ const IssueChatComposer = forwardRef<
             ref={reassignTriggerRef}
             value={reassignTarget}
             options={reassignOptions}
-            placeholder="Responsible"
+            placeholder={__uiText("Responsible")}
             noneLabel="No responsible"
             searchPlaceholder="Search responsible..."
             emptyMessage="No responsible found."
@@ -5803,7 +5721,7 @@ const IssueChatComposer = forwardRef<
             renderTriggerValue={(option) => {
               if (!option)
                 return (
-                  <span className="text-muted-foreground">Responsible</span>
+                  <span className="text-muted-foreground">{__uiText("Responsible")}</span>
                 );
               const agentId = option.id.startsWith("agent:")
                 ? option.id.slice("agent:".length)
@@ -5842,7 +5760,7 @@ const IssueChatComposer = forwardRef<
             size="icon-sm"
             disabled={stopControl.stopping}
             onClick={() => void stopControl.stop()}
-            aria-label={stopControl.stopping ? "Stopping…" : "Stop"}
+            aria-label={stopControl.stopping ? __uiText("Stopping…") : __uiText("Stop")}
             title="Stop response"
           >
             {stopControl.stopping ? (
@@ -5857,7 +5775,7 @@ const IssueChatComposer = forwardRef<
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
           >
-            {submitting ? "Posting..." : "Send"}
+            {submitting ? "Posting..." : __uiText("Send")}
           </Button>
         )}
       </div>
@@ -5896,9 +5814,7 @@ const IssueChatComposer = forwardRef<
               onClick={() => {
                 focusAssigneeOnDialogCloseRef.current = true;
               }}
-            >
-              Go back
-            </AlertDialogCancel>
+            >{__uiText("Go back")}</AlertDialogCancel>
             <AlertDialogAction
               data-testid="issue-chat-no-assignee-send-anyway"
               onClick={() => {

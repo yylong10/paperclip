@@ -163,11 +163,13 @@ describe("createPluginDevWatcher", () => {
     devWatcher.close();
   });
 
-  it("matches unwatched roots through symbolic links", async () => {
+  it("matches unwatched roots through directory links", async () => {
     const realRoot = makeTempPluginDir();
     const linkParent = makeTempPluginDir();
     const linkedRoot = path.join(linkParent, "catalog");
-    symlinkSync(realRoot, linkedRoot, "dir");
+    // Windows directory junctions exercise the same realpath boundary without
+    // requiring SeCreateSymbolicLinkPrivilege or Developer Mode.
+    symlinkSync(realRoot, linkedRoot, process.platform === "win32" ? "junction" : "dir");
     const bundledDir = path.join(realRoot, "sandbox-providers", "example");
     writePluginPackage(bundledDir);
     installMockFsWatcher();

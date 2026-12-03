@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Archive, MoreHorizontal, Pencil, RefreshCw } from "lucide-react";
@@ -141,10 +142,10 @@ function RecentTasksList({
       recordRecentTask(updated, userId, Date.now());
       await refreshIssueQueries(renameEntry.id);
       setRenameEntry(null);
-      toastActions?.pushToast({ title: "Task renamed", tone: "success" });
+      toastActions?.pushToast({ title: __uiText("Task renamed"), tone: "success" });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task rename failed",
+        title: __uiText("Task rename failed"),
         body: errorMessage(error, "Unable to rename this task."),
         tone: "error",
       });
@@ -162,10 +163,10 @@ function RecentTasksList({
       await queryClient.invalidateQueries({
         queryKey: queryKeys.sidebarBadges(companyId),
       });
-      toastActions?.pushToast({ title: "Task archived from inbox", tone: "success" });
+      toastActions?.pushToast({ title: __uiText("Task archived from inbox"), tone: "success" });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task archive failed",
+        title: __uiText("Task archive failed"),
         body: errorMessage(error, "Unable to archive this task from the inbox."),
         tone: "error",
       });
@@ -200,7 +201,7 @@ function RecentTasksList({
           }
         }
         setRestartWakeRetryPending(restartRetryStorageKey, entry.id, false);
-        toastActions?.pushToast({ title: "Task restarted", tone: "success" });
+        toastActions?.pushToast({ title: __uiText("Task restarted"), tone: "success" });
       } else if (state.activePauseHold) {
         throw new Error("This task is paused by a parent task. Restart it from the pause root.");
       } else if (readRestartWakeRetryIssueIds(restartRetryStorageKey).has(entry.id)) {
@@ -221,14 +222,14 @@ function RecentTasksList({
           }
         }
         setRestartWakeRetryPending(restartRetryStorageKey, entry.id, false);
-        toastActions?.pushToast({ title: "Task restarted", tone: "success" });
+        toastActions?.pushToast({ title: __uiText("Task restarted"), tone: "success" });
       } else {
         await issuesApi.createTreeHold(entry.id, {
           mode: "pause",
           reason: "Paused from Recent Tasks.",
           releasePolicy: { strategy: "manual" },
         });
-        toastActions?.pushToast({ title: "Task paused", tone: "success" });
+        toastActions?.pushToast({ title: __uiText("Task paused"), tone: "success" });
       }
       await queryClient.invalidateQueries({
         queryKey: ["issues", "tree-control-state", entry.id],
@@ -236,7 +237,7 @@ function RecentTasksList({
       await queryClient.invalidateQueries({ queryKey: queryKeys.issues.summaries(companyId) });
     } catch (error) {
       toastActions?.pushToast({
-        title: "Task pause update failed",
+        title: __uiText("Task pause update failed"),
         body: errorMessage(error, "Unable to pause or restart this task."),
         tone: "error",
       });
@@ -252,7 +253,7 @@ function RecentTasksList({
       label={entry.title}
       iconNode={entry.displayStatus === "monitoring" && !liveIssueIds.has(entry.id) ? <StatusIcon {...taskStatusIconProps(entry)} /> : undefined}
       trailing={entry.status === "in_review" && entry.externalConversationState === "waiting"
-        ? <span className="text-xs text-muted-foreground">Idle</span> : undefined}
+        ? <span className="text-xs text-muted-foreground">{__uiText("Idle")}</span> : undefined}
       className="sidebar-action-link pointer-coarse:pr-8"
       liveCount={liveIssueIds.has(entry.id) ? 1 : undefined}
     />
@@ -277,25 +278,19 @@ function RecentTasksList({
           className={RECENT_TASK_MENU_ITEM_CLASS}
           onSelect={() => beginRename(entry)}
         >
-          <Pencil aria-hidden="true" />
-          Rename
-        </DropdownMenuItem>
+          <Pencil aria-hidden="true" />{__uiText("Rename")}{" "}</DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
           disabled={pendingAction !== null}
           onSelect={() => void archiveTask(entry)}
         >
-          <Archive aria-hidden="true" />
-          Archive
-        </DropdownMenuItem>
+          <Archive aria-hidden="true" />{__uiText("Archive")}{" "}</DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
           disabled={pendingAction !== null}
           onSelect={() => void toggleTaskPause(entry)}
         >
-          <RefreshCw aria-hidden="true" />
-          Pause/Restart
-        </DropdownMenuItem>
+          <RefreshCw aria-hidden="true" />{__uiText("Pause/Restart")}{" "}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   </div>
@@ -303,7 +298,7 @@ function RecentTasksList({
 
   return (
     <>
-      <SidebarSection label="Recent Tasks">
+      <SidebarSection label={__uiText("Recent Tasks")}>
         {entries.map(renderTaskRow)}
       </SidebarSection>
 
@@ -316,12 +311,12 @@ function RecentTasksList({
         <DialogContent className="sm:max-w-md">
           <form className="grid gap-4" onSubmit={(event) => void submitRename(event)}>
             <DialogHeader>
-              <DialogTitle>Rename task</DialogTitle>
-              <DialogDescription>Choose a short, clear name for this task.</DialogDescription>
+              <DialogTitle>{__uiText("Rename task")}</DialogTitle>
+              <DialogDescription>{__uiText("Choose a short, clear name for this task.")}</DialogDescription>
             </DialogHeader>
             <Input
               autoFocus
-              aria-label="Task name"
+              aria-label={__uiText("Task name")}
               value={renameValue}
               disabled={pendingAction === "rename"}
               onChange={(event) => setRenameValue(event.target.value)}
@@ -332,14 +327,12 @@ function RecentTasksList({
                 variant="outline"
                 disabled={pendingAction === "rename"}
                 onClick={() => setRenameEntry(null)}
-              >
-                Cancel
-              </Button>
+              >{__uiText("Cancel")}{" "}</Button>
               <Button
                 type="submit"
                 disabled={pendingAction === "rename" || !renameValue.trim()}
               >
-                {pendingAction === "rename" ? "Saving..." : "Save"}
+                {pendingAction === "rename" ? __uiText("Saving...") : __uiText("Save")}
               </Button>
             </DialogFooter>
           </form>

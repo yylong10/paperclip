@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -180,9 +181,7 @@ function PendingProposal({
             <label
               htmlFor={`${fieldId}-name`}
               className="flex min-w-48 flex-1 flex-col gap-1.5 text-sm font-medium"
-            >
-              Name
-              <Input
+            >{__uiText("Name")}{" "}<Input
                 id={`${fieldId}-name`}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -195,9 +194,7 @@ function PendingProposal({
               <label
                 htmlFor={`${fieldId}-vault`}
                 className="flex flex-col gap-1.5 text-sm font-medium"
-              >
-                Stored in
-                <NativeSelect
+              >{__uiText("Stored in")}{" "}<NativeSelect
                   id={`${fieldId}-vault`}
                   value={vaultId}
                   onChange={(event) => setVaultId(event.target.value)}
@@ -219,14 +216,12 @@ function PendingProposal({
             <label
               htmlFor={`${fieldId}-description`}
               className="flex flex-col gap-1.5 text-sm font-medium"
-            >
-              Description
-              <Input
+            >{__uiText("Description")}{" "}<Input
                 id={`${fieldId}-description`}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 disabled={!canDecide || decision.isBusy}
-                placeholder="Optional"
+                placeholder={__uiText("Optional")}
                 className="font-normal"
               />
             </label>
@@ -328,16 +323,14 @@ function PendingProposal({
                 setReason("");
                 decision.clearError();
               }}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}{" "}</Button>
             <Button
               type="submit"
               variant="destructive"
               size="sm"
               disabled={decision.isBusy || !reason.trim()}
             >
-              {decision.rejecting ? "Rejecting…" : "Reject"}
+              {decision.rejecting ? __uiText("Rejecting…") : __uiText("Reject")}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -355,17 +348,15 @@ function PendingProposal({
               decision.clearError();
               setRejecting(true);
             }}
-          >
-            Reject
-          </Button>
+          >{__uiText("Reject")}{" "}</Button>
           <Button size="sm" disabled={decision.isBusy || (isSecret && !secretName)} onClick={approve}>
             {decision.approving
-              ? "Approving…"
+              ? __uiText("Approving…")
               : isSecret
                 ? "Approve and save secret"
                 : alsoSaveSecret
                   ? "Approve access and save secret"
-                  : "Approve access"}
+                  : __uiText("Approve access")}
           </Button>
         </div>
       )}

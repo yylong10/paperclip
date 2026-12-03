@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import type { LabArtifact, LabGroup } from "../../kit";
 import type { SolidAction } from "./actions";
@@ -95,13 +96,13 @@ export function galleryActions(a: LabArtifact): GalleryActions {
   };
   if (isTaskDocument(a)) return { primary, secondary: [] };
   if (a.kind === "link") {
-    return { primary, secondary: [{ id: "preview", label: "Open link in new tab", icon: ExternalLink, href: a.url ?? "#", external: true }] };
+    return { primary, secondary: [{ id: "preview", label: __uiText("Open link in new tab"), icon: ExternalLink, href: a.url ?? "#", external: true }] };
   }
   return {
     primary,
     secondary: [
-      { id: "preview", label: "Open file in new tab", icon: ExternalLink, href: `#file-${a.id}`, external: true },
-      { id: "download", label: "Download file", icon: Download, href: `#download-${a.id}` },
+      { id: "preview", label: __uiText("Open file in new tab"), icon: ExternalLink, href: `#file-${a.id}`, external: true },
+      { id: "download", label: __uiText("Download file"), icon: Download, href: `#download-${a.id}` },
     ],
   };
 }

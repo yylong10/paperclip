@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect } from "react";
 import { useParams } from "@/lib/router";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
@@ -14,8 +15,8 @@ export function ProfileDetailRoute() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Apps", href: "/apps" },
-      { label: "Access profiles", href: advancedTabHref("profiles") },
+      { label: __uiText("Apps"), href: "/apps" },
+      { label: __uiText("Access profiles"), href: advancedTabHref("profiles") },
       { label: "Profile detail" },
     ]);
     return () => setBreadcrumbs([]);

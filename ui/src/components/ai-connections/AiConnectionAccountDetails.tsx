@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useQuery } from "@tanstack/react-query";
 import type { AiManagedConnectionSummary, ConnectionGrant } from "@paperclipai/shared";
 import { aiConnectionsApi } from "@/api/ai-connections";
@@ -30,14 +31,14 @@ export function AiConnectionAccountDetails({ account, grant }: {
       <h3 className="text-sm font-semibold">Connected account</h3>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <dt className="text-muted-foreground">{AI_PROVIDERS[account.provider].name} account</dt>
-        <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{accountLabel ?? "Not available"}</dd>
+        <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{accountLabel ?? __uiText("Not available")}</dd>
         {(isChatGpt || identity.data?.organizationLabel) && <>
-          <dt className="text-muted-foreground">{isChatGpt ? "ChatGPT workspace" : "Organization"}</dt>
-          <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{identity.data?.organizationLabel ?? (identity.isPending && canLookUp ? "Checking…" : "Not available")}</dd>
+          <dt className="text-muted-foreground">{isChatGpt ? "ChatGPT workspace" : __uiText("Organization")}</dt>
+          <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{identity.data?.organizationLabel ?? (identity.isPending && canLookUp ? __uiText("Checking…") : __uiText("Not available"))}</dd>
         </>}
         <dt className="text-muted-foreground">Sign-in method</dt>
         <dd>{aiMethodLabel(account.provider, account.method)}</dd>
-        <dt className="text-muted-foreground">Access</dt>
+        <dt className="text-muted-foreground">{__uiText("Access")}</dt>
         <dd>{account.ownership === "shared" ? "Company shared" : `Personal · ${account.ownerName ?? "Account owner"}`}</dd>
       </dl>
       {canLookUp && identity.isPending && <p role="status" className="text-xs text-muted-foreground">Checking account details…</p>}

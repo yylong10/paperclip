@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Tooltip,
@@ -68,7 +69,7 @@ import { getAdapterLabels } from "../adapters/adapter-display-registry";
 
 export const adapterLabels = getAdapterLabels();
 
-export const roleLabels = AGENT_ROLE_LABELS as Record<string, string>;
+export const roleLabels = Object.fromEntries(Object.entries(AGENT_ROLE_LABELS).map(([key, label]) => [key, __uiText(label)]));
 
 /* ---- Primitive components ---- */
 
@@ -81,7 +82,7 @@ export function HintIcon({ text }: { text: string }) {
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-xs">
-        {text}
+        {__uiText(text)}
       </TooltipContent>
     </Tooltip>
   );
@@ -91,7 +92,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-1">
-        <label className="text-xs text-muted-foreground">{label}</label>
+        <label className="text-xs text-muted-foreground">{__uiText(label)}</label>
         {hint && <HintIcon text={hint} />}
       </div>
       {children}
@@ -115,7 +116,7 @@ export function ToggleField({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-1.5">
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{__uiText(label)}</span>
         {hint && <HintIcon text={hint} />}
       </div>
       {/* Gallery feedback r3: was a hand-rolled h-5 w-9 pill with a bg-green-600
@@ -123,7 +124,7 @@ export function ToggleField({
           canonical ToggleSwitch (status-green on-state), DESIGN.md principle 1. */}
       <ToggleSwitch
         data-testid={toggleTestId}
-        aria-label={label}
+        aria-label={__uiText(label)}
         checked={checked}
         onCheckedChange={onChange}
       />
@@ -158,7 +159,7 @@ export function ToggleWithNumber({
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">{label}</span>
+          <span className="text-xs text-muted-foreground">{__uiText(label)}</span>
           {hint && <HintIcon text={hint} />}
         </div>
         <ToggleSwitch
@@ -389,9 +390,7 @@ export function ChoosePathButton() {
         type="button"
         className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0"
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      >{__uiText("Choose")}{" "}</button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -429,8 +428,8 @@ export function ChoosePathButton() {
             <section className="space-y-1.5">
               <p className="font-medium">Terminal fallback (macOS/Linux)</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Run <code>cd /path/to/folder</code>.</li>
-                <li>Run <code>pwd</code>.</li>
+                <li>{__uiText("Run")}{" "}<code>cd /path/to/folder</code>.</li>
+                <li>{__uiText("Run")}{" "}<code>pwd</code>.</li>
                 <li>Copy the output and paste it into the path input.</li>
               </ol>
             </section>
@@ -453,7 +452,7 @@ export function InlineField({ label, hint, children }: { label: string; hint?: s
   return (
     <div className="flex items-center gap-3">
       <div className="flex items-center gap-1.5 shrink-0">
-        <label className="text-xs text-muted-foreground">{label}</label>
+        <label className="text-xs text-muted-foreground">{__uiText(label)}</label>
         {hint && <HintIcon text={hint} />}
       </div>
       <div className="w-24 ml-auto">{children}</div>

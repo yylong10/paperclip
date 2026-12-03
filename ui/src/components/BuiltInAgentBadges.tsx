@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { brandChipBadge } from "@/lib/status-colors";
@@ -33,7 +34,7 @@ export function BuiltInLifecycleChip({
           : "Needs adapter/model setup before the feature can run"
       }
     >
-      {isPendingApproval ? (compact ? "Approval" : "Pending approval") : compact ? "Setup" : "Needs setup"}
+      {isPendingApproval ? (compact ? __uiText("Approval") : __uiText("Pending approval")) : compact ? __uiText("Setup") : "Needs setup"}
     </Badge>
   );
 }

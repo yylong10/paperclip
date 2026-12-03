@@ -1,3 +1,4 @@
+import { MessageBody } from "@/components/MessageBody";
 /**
  * Plugin bridge initialization.
  *
@@ -136,6 +137,7 @@ function PluginSdkFileTree({
 }
 
 type PluginMarkdownBlockProps = {
+  messageAuthor?: "agent" | "human" | "system";
   content: string;
   className?: string;
   enableWikiLinks?: boolean;
@@ -692,13 +694,14 @@ export function initPluginBridge(
       usePluginToast,
       copyTextToClipboard,
       MarkdownBlock: ({
+        messageAuthor,
         content,
         className,
         enableWikiLinks,
         wikiLinkRoot,
         resolveWikiLinkHref,
       }: PluginMarkdownBlockProps) =>
-        createElement(MarkdownBody, {
+        messageAuthor ? createElement(MessageBody, { author: messageAuthor, children: content }) : createElement(MarkdownBody, {
           className,
           softBreaks: false,
           enableWikiLinks,

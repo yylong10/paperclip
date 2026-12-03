@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CompanySecret, UserSecretDefinition } from "@paperclipai/shared";
@@ -158,7 +159,7 @@ export function SetMyUserSecretDialog({
                     variant="ghost"
                     size="icon-xs"
                     className="absolute right-2 top-2"
-                    aria-label={showValue ? "Hide value" : "Show value"}
+                    aria-label={showValue ? __uiText("Hide value") : __uiText("Show value")}
                     aria-pressed={showValue}
                     onClick={() => setShowValue((current) => !current)}
                   >
@@ -173,18 +174,16 @@ export function SetMyUserSecretDialog({
 
             {error ? (
               <p className="text-xs text-destructive" role="alert">
-                {error}
+                {__uiText(error)}
               </p>
             ) : null}
           </div>
         ) : null}
 
         <DialogFooter className="flex-row items-center justify-between sm:justify-between">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>{__uiText("Cancel")}{" "}</Button>
           <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-            {save.isPending ? "Saving…" : existingSecret ? "Replace value" : "Save value"}
+            {save.isPending ? __uiText("Saving…") : existingSecret ? "Replace value" : "Save value"}
           </Button>
         </DialogFooter>
       </DialogContent>

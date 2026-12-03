@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { memo, useCallback, useMemo, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -204,12 +205,9 @@ function AutomationSummary({
           <span>
             {automations === 1 ? "1 automation running" : `${automations} automations running`}
             <span aria-hidden="true"> · </span>
-            {manualTasks === 1 ? "1 manual task" : `${manualTasks} manual tasks`} in the last {read.recentDays} days
-          </span>
+            {manualTasks === 1 ? "1 manual task" : `${manualTasks} manual tasks`} in the last {read.recentDays}{__uiText("days")}</span>
           {filter.size > 0 ? (
-            <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">
-              Show all
-            </Button>
+            <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">{__uiText("Show all")}{" "}</Button>
           ) : null}
         </p>
       </div>
@@ -325,7 +323,7 @@ function CandidateRow({
         ) : null}
         {error ? (
           <p role="alert" className="text-xs text-destructive">
-            {conversation.error ? "Couldn’t open the conversation." : "Couldn’t accept the offer."} {describeError(error).body}
+            {conversation.error ? __uiText("Couldn’t open the conversation.") : __uiText("Couldn’t accept the offer.")} {describeError(error).body}
           </p>
         ) : null}
       </div>
@@ -336,9 +334,7 @@ function CandidateRow({
               <Repeat aria-hidden="true" />
               {accept.isPending ? "Accepting…" : "Accept"}
             </Button>
-            <Button type="button" size="xs" variant="ghost" disabled={accept.isPending} onClick={() => actions.onSetUpByHand(candidate, responsibilityId)}>
-              Change
-            </Button>
+            <Button type="button" size="xs" variant="ghost" disabled={accept.isPending} onClick={() => actions.onSetUpByHand(candidate, responsibilityId)}>{__uiText("Change")}{" "}</Button>
           </>
         ) : (
           <>
@@ -346,7 +342,7 @@ function CandidateRow({
               type="button"
               size="xs"
               disabled={conversation.isPending || (!candidate.conversation && !candidate.responsibleAgentId)}
-              title={!candidate.conversation && !candidate.responsibleAgentId ? "No agent can take this; set it up by hand" : undefined}
+              title={!candidate.conversation && !candidate.responsibleAgentId ? __uiText("No agent can take this; set it up by hand") : undefined}
               onClick={talk}
               data-automate-with-agent=""
             >
@@ -391,7 +387,7 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         className="text-muted-foreground"
         disabled={change.isPending}
         aria-label={paused ? `Resume ${title}` : `Pause ${title}`}
-        title={paused ? "Resume" : "Pause"}
+        title={paused ? __uiText("Resume") : __uiText("Pause")}
         onClick={() => change.mutate(paused ? "active" : "paused")}
       >
         {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -403,7 +399,7 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         className="text-muted-foreground"
         disabled={change.isPending}
         aria-label={`Remove ${title}`}
-        title="Remove"
+        title={__uiText("Remove")}
         onClick={() => change.mutate("archived")}
       >
         <Trash2 aria-hidden="true" />
@@ -718,7 +714,7 @@ export function DashboardAutomation({ companyId, overview, agents, agentsById, n
             <Repeat aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
             {made}
           </p>
-          <Button type="button" size="icon-xs" variant="ghost" aria-label="Dismiss" onClick={() => setMade(null)}>
+          <Button type="button" size="icon-xs" variant="ghost" aria-label={__uiText("Dismiss")} onClick={() => setMade(null)}>
             <X aria-hidden="true" />
           </Button>
         </div>

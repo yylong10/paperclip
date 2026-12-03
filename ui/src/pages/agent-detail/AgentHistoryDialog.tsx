@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -118,7 +119,7 @@ export function AgentHistoryDialog({
         ) : (
           <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
             <div className={`${agentTableHeadClass} grid-cols-(--agent-detail-history-cols)`}>
-              <span>Configuration</span>
+              <span>{__uiText("Configuration")}</span>
               <span>Team member</span>
               <span>Date configured</span>
               <span aria-hidden />
@@ -149,15 +150,13 @@ export function AgentHistoryDialog({
                   }}
                   disabled={rollback.isPending}
                 >
-                  <RotateCcw />
-                  Restore
-                </Button>
+                  <RotateCcw />{__uiText("Restore")}{" "}</Button>
               </div>
             ))}
           </div>
         )}
         {restoreError && pending === null ? (
-          <p role="alert" className="text-sm text-destructive">{restoreError}</p>
+          <p role="alert" className="text-sm text-destructive">{__uiText(restoreError)}</p>
         ) : null}
       </DialogContent>
       <AlertDialog open={pending !== null} onOpenChange={(next) => (next ? undefined : setPending(null))}>
@@ -188,10 +187,10 @@ export function AgentHistoryDialog({
             </div>
           ) : null}
           {restoreError ? (
-            <p role="alert" className="text-sm text-destructive">{restoreError}</p>
+            <p role="alert" className="text-sm text-destructive">{__uiText(restoreError)}</p>
           ) : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{__uiText("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={rollback.isPending}
               onClick={(event) => {

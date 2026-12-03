@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { Issue, IssueBlockerStalledWakeContext } from "@paperclipai/shared";
 import { useQueries } from "@tanstack/react-query";
 import { AlertTriangle, RotateCcw } from "lucide-react";
@@ -70,7 +71,7 @@ function StalledDependencyRow({ entry, child, readError, isFetching, refetch }: 
         {entry.relation === "child" ? "Child" : "Blocker"}
       </span>
       <Link to={createIssueDetailPath(ref)} className="font-mono text-xs underline-offset-2 hover:underline">
-        {entry.stalledIssueIdentifier ?? "Task"}
+        {entry.stalledIssueIdentifier ?? __uiText("Task")}
       </Link>
       <span className="min-w-0 flex-1 truncate">{entry.stalledIssueTitle}</span>
       {entry.recoveryAction.nextAction ? (
@@ -88,7 +89,7 @@ function StalledDependencyRow({ entry, child, readError, isFetching, refetch }: 
         <span role="alert" className="basis-full text-xs text-destructive">{describeError(retry.error).body}</span>
       ) : null}
       {retry.takingLonger ? (
-        <span role="status" className="basis-full text-xs text-muted-foreground">Taking longer than usual…</span>
+        <span role="status" className="basis-full text-xs text-muted-foreground">{__uiText("Taking longer than usual…")}</span>
       ) : null}
       {canRetry || failed || retry.takingLonger ? (
         <Button
@@ -100,7 +101,7 @@ function StalledDependencyRow({ entry, child, readError, isFetching, refetch }: 
           className="h-7 gap-1 border-amber-300/80 bg-background/80 text-amber-950 shadow-none hover:bg-amber-100 dark:border-amber-500/50 dark:bg-background/40 dark:text-amber-100 dark:hover:bg-amber-500/15"
         >
           <RotateCcw className="h-3 w-3" aria-hidden />
-          {retry.optimistic && !retry.takingLonger ? "Retrying…" : "Retry"}
+          {retry.optimistic && !retry.takingLonger ? __uiText("Retrying…") : __uiText("Retry")}
         </Button>
       ) : null}
     </li>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { ArrowLeft, Layers, Search } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ function TopBar({ open }: { open: LabGroup | null }) {
           <Breadcrumb className="min-w-0 overflow-hidden">
             <BreadcrumbList className="flex-nowrap">
               <BreadcrumbItem className="shrink-0">
-                <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">Artifacts</span>
+                <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">{__uiText("Artifacts")}</span>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem className="min-w-0">
@@ -36,7 +37,7 @@ function TopBar({ open }: { open: LabGroup | null }) {
             </BreadcrumbList>
           </Breadcrumb>
         ) : (
-          <h1 className="text-sm font-semibold uppercase tracking-wider truncate">Artifacts</h1>
+          <h1 className="text-sm font-semibold uppercase tracking-wider truncate">{__uiText("Artifacts")}</h1>
         )}
       </div>
       <SupportButton />

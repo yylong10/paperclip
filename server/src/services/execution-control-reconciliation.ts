@@ -319,21 +319,26 @@ export async function reconcileAbandonedExecutionControl(
           const isCurrentReviewer = (review?.status === "pending" &&
             review.currentParticipant?.type === "agent" && review.currentParticipant.agentId === run.agentId)
             || nativeReviewAssignment?.interaction.status === "pending";
+          // Release only locks owned by the dead run, even after reassignment or closure.
+          // A review run must never clear the primary executor's checkout.
+          if (task && (task.executionRunId === run.id || task.checkoutRunId === run.id)) {
+            await tx.update(issues).set({
+              ...(task.executionRunId === run.id ? { executionRunId: null } : {}),
+              ...(task.checkoutRunId === run.id ? { checkoutRunId: null } : {}),
+              updatedAt: now,
+            }).where(and(eq(issues.id, task.id), eq(issues.companyId, run.companyId)));
+          }
           if (
             !task ||
             (task.assigneeAgentId !== run.agentId && !isCurrentReviewer) ||
             ["done", "cancelled"].includes(task.status) ||
-            (task.executionRunId && task.executionRunId !== run.id) ||
-            (task.checkoutRunId && task.checkoutRunId !== run.id)
+            (!isCurrentReviewer && task.executionRunId && task.executionRunId !== run.id) ||
+            (!isCurrentReviewer && task.checkoutRunId && task.checkoutRunId !== run.id)
           ) {
             if (updatedRun) await preserveNativeFailedWorkspace(tx as unknown as Db, updatedRun);
             return true;
           }
           await notifyNativeStatusReassessment(tx, { companyId: task.companyId, issueId: task.id });
-          await tx
-            .update(issues)
-            .set({ executionRunId: null, checkoutRunId: null, updatedAt: now })
-            .where(eq(issues.id, task.id));
           await issueRecoveryActionService(
             tx as unknown as Db,
           ).upsertSourceScoped({

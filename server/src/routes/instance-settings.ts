@@ -1,3 +1,5 @@
+import { loadConfig } from "../config.js";
+import { resolveTelemetryConfig } from "@paperclipai/shared/telemetry";
 import type { IdleDeadlineOwners } from "../services/idle-deadline-types.js";
 import { verifiedCloudControlClaims, verifiedIdleCapabilities } from "../middleware/cloud-control.js";
 import { trackIdleWork } from "../services/task-admission.js";
@@ -194,6 +196,17 @@ export function instanceSettingsRoutes(
       res.json(updated);
     },
   );
+
+  router.get("/instance/settings/telemetry-status", async (req, res) => {
+    assertBoardOrgAccess(req);
+    const configuredEnabled = loadConfig().telemetryEnabled;
+    res.json({
+      enabled: resolveTelemetryConfig({ enabled: configuredEnabled }).enabled,
+      configuredEnabled,
+      environmentDisabled: process.env.PAPERCLIP_TELEMETRY_DISABLED === "1",
+      doNotTrack: process.env.DO_NOT_TRACK === "1",
+    });
+  });
 
   router.get("/instance/settings/general", async (req, res) => {
     // General settings (e.g. feedbackDataSharingPreference) are readable by any

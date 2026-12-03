@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import type { FeedbackDataSharingPreference, FeedbackVoteValue } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
@@ -123,9 +124,7 @@ export function OutputFeedbackButtons({
           className={cn(visibleVote === "up" && "border-green-600/50 bg-green-500/10 text-green-700")}
           onClick={() => handleVote("up")}
         >
-          <ThumbsUp className="mr-1.5 h-3.5 w-3.5" />
-          Helpful
-        </Button>
+          <ThumbsUp className="mr-1.5 h-3.5 w-3.5" />{__uiText("Helpful")}{" "}</Button>
         <Button
           type="button"
           size="sm"
@@ -134,9 +133,7 @@ export function OutputFeedbackButtons({
           className={cn(visibleVote === "down" && "border-amber-600/50 bg-amber-500/10 text-amber-800")}
           onClick={() => handleVote("down")}
         >
-          <ThumbsDown className="mr-1.5 h-3.5 w-3.5" />
-          Needs work
-        </Button>
+          <ThumbsDown className="mr-1.5 h-3.5 w-3.5" />{__uiText("Needs work")}{" "}</Button>
         {rightSlot ? <div className="ml-auto">{rightSlot}</div> : null}
       </div>
       {collectingDownvoteReason ? (
@@ -145,7 +142,7 @@ export function OutputFeedbackButtons({
           <Textarea
             value={downvoteReason}
             onChange={(event) => setDownvoteReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder={__uiText("Add a short note")}
             className="min-h-20 resize-y bg-background"
             disabled={disabled || isSaving}
           />
@@ -160,9 +157,7 @@ export function OutputFeedbackButtons({
                 setDownvoteReason("");
                 setDownvoteAllowSharing(undefined);
               }}
-            >
-              Dismiss
-            </Button>
+            >{__uiText("Dismiss")}{" "}</Button>
             <Button
               type="button"
               size="sm"
@@ -174,7 +169,7 @@ export function OutputFeedbackButtons({
                 });
               }}
             >
-              {isSaving ? "Saving..." : "Save note"}
+              {isSaving ? __uiText("Saving...") : "Save note"}
             </Button>
           </div>
         </div>
@@ -201,10 +196,9 @@ export function OutputFeedbackButtons({
             <p>
               This vote is always saved locally.
             </p>
-            <p>
-              Choose <span className="font-medium text-foreground">Always allow</span> to share
+            <p>{__uiText("Choose")}{" "}<span className="font-medium text-foreground">{__uiText("Always allow")}</span> to share
               this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">Don't allow</span> to keep this vote
+              <span className="font-medium text-foreground">{__uiText("Don't allow")}</span> to keep this vote
               and future votes local.
             </p>
             <p>
@@ -216,9 +210,7 @@ export function OutputFeedbackButtons({
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex text-sm text-foreground underline underline-offset-4"
-              >
-                Read our terms of service
-              </a>
+              >{__uiText("Read our terms of service")}{" "}</a>
             ) : null}
           </div>
           <DialogFooter>
@@ -238,7 +230,7 @@ export function OutputFeedbackButtons({
                 );
               }}
             >
-              {isSaving ? "Saving..." : "Don't allow"}
+              {isSaving ? __uiText("Saving...") : __uiText("Don't allow")}
             </Button>
             <Button
               type="button"
@@ -258,7 +250,7 @@ export function OutputFeedbackButtons({
                 );
               }}
             >
-              {isSaving ? "Saving..." : "Always allow"}
+              {isSaving ? __uiText("Saving...") : __uiText("Always allow")}
             </Button>
           </DialogFooter>
         </DialogContent>

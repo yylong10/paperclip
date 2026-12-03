@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,7 +68,7 @@ function AuthAttempt({
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-semibold">Connect {info.name}</h3>
+        <h3 className="text-sm font-semibold">{__uiText("Connect")}{" "}{info.name}</h3>
         <p className="text-xs text-muted-foreground">
           {aiMethodLabel(provider, method)}
         </p>
@@ -105,7 +106,7 @@ function AuthAttempt({
                   value={value}
                   onChange={setValue}
                   onSubmit={submit}
-                  placeholder="Enter API key here"
+                  placeholder={__uiText("Enter API key here")}
                   disabled={busy}
                   autoFocus
                 />
@@ -155,13 +156,11 @@ function AuthAttempt({
                 setValue("");
                 onCancel();
               }}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}{" "}</Button>
             {!unsupported &&
               (method === "api_key" ? (
                 <Button disabled={busy || !value.trim()} onClick={submit}>
-                  {busy ? "Connecting…" : "Connect"}
+                  {busy ? __uiText("Connecting…") : __uiText("Connect")}
                 </Button>
               ) : state.phase === "waiting" ? (
                 provider === "anthropic" ? (
@@ -176,10 +175,10 @@ function AuthAttempt({
               ) : (
                 <Button disabled={busy} onClick={onStart}>
                   {busy
-                    ? "Preparing sign-in…"
+                    ? __uiText("Preparing sign-in…")
                     : state.phase === "idle"
-                      ? "Sign in"
-                      : "Try again"}
+                      ? __uiText("Sign in")
+                      : __uiText("Try again")}
                 </Button>
               ))}
           </div>

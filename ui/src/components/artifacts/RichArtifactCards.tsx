@@ -1,6 +1,7 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { isPatchFile } from "@/lib/patch";
 import { PatchLines } from "@/components/PatchLines";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   ArrowRight,
@@ -31,7 +32,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ANALYTICS_MASK_CLASS, ANALYTICS_WORK_CONTENT_CLASS, cutKeepsRedaction } from "@/lib/analytics/privacy";
+import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
 // Renderers contain UI labels only. All artifact-specific content is passed in.
@@ -307,9 +308,9 @@ export function CommitCard(props: CommitCardProps) {
   );
 }
 
-function Markdown({ body, preview = false, replayMask = false }: { body: string; preview?: boolean; replayMask?: boolean }) {
+function Markdown({ body, preview = false }: { body: string; preview?: boolean }) {
   return (
-    <div className={cn("flex flex-col gap-3 text-sm leading-relaxed", replayMask ? ANALYTICS_MASK_CLASS : ANALYTICS_WORK_CONTENT_CLASS)}>
+    <div className={cn("flex flex-col gap-3 text-sm leading-relaxed", ANALYTICS_MASK_CLASS)}>
       <ReactMarkdown
         components={{
           pre: ({ children }) => <pre className={preview
@@ -386,20 +387,13 @@ export interface DocumentCardProps extends ArtifactIdentity {
   expanded?: boolean;
   actions?: ReactNode;
 }
-/** How much of a document the card preview renders. */
-const DOCUMENT_PREVIEW_LENGTH = 4000;
-
 export function DocumentCard(props: DocumentCardProps) {
   const patch = props.patch ?? isPatchFile(props.filename);
-  // The preview cuts the body, and a cut can leave the start of a credential,
-  // too short to match its format. Session replay masks the preview when the
-  // cut changes what the redaction masks before it.
-  const maskPreview = useMemo(() => !cutKeepsRedaction(props.body, DOCUMENT_PREVIEW_LENGTH), [props.body]);
-  const content = (body: string, preview = false, replayMask = false) => patch
-    ? <pre className={cn(preview
+  const content = (body: string, preview = false) => patch
+    ? <pre className={cn(ANALYTICS_MASK_CLASS, preview
       ? "paperclip-patch-preview m-0 min-w-0 overflow-hidden whitespace-pre font-mono text-xs leading-5"
-      : "m-0 min-w-0 whitespace-pre-wrap wrap-anywhere font-mono text-xs leading-5", replayMask ? ANALYTICS_MASK_CLASS : ANALYTICS_WORK_CONTENT_CLASS)}><code><PatchLines text={body} /></code></pre>
-    : <Markdown body={body} preview={preview} replayMask={replayMask} />;
+      : "m-0 min-w-0 whitespace-pre-wrap wrap-anywhere font-mono text-xs leading-5", ANALYTICS_MASK_CLASS)}><code><PatchLines text={body} /></code></pre>
+    : <Markdown body={body} preview={preview} />;
   return (
     <Card>
       {props.body && (
@@ -407,12 +401,12 @@ export function DocumentCard(props: DocumentCardProps) {
           className="max-h-52 overflow-hidden border-b border-border bg-muted/20 p-5"
           inert
         >
-          {content(props.body.slice(0, DOCUMENT_PREVIEW_LENGTH), true, maskPreview)}
+          {content(props.body.slice(0, 4000), true)}
         </div>
       )}
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <FileText className="size-4" /> {patch ? "Patch" : "Markdown"}
+          <FileText className="size-4" /> {patch ? "Patch" : __uiText("Markdown")}
           {props.revision != null && ` · revision ${props.revision}`}
         </span>
         <Identity {...props} />
@@ -432,13 +426,13 @@ export function DocumentCard(props: DocumentCardProps) {
                 aria-expanded={props.expanded}
                 onClick={props.onOpen}
               >
-                {props.expanded ? "Close document" : "Read document"}
+                {props.expanded ? "Close document" : __uiText("Read document")}
               </Button>
             ) : (
               <Viewer
                 title={props.title}
                 description={props.filename}
-                action="Read document"
+                action={__uiText("Read document")}
               >
                 {content(props.body)}
               </Viewer>
@@ -461,7 +455,7 @@ export interface DataCardProps extends ArtifactIdentity {
 function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
   return (
     <div className="overflow-x-auto">
-      <table className={cn("w-full text-left text-xs", ANALYTICS_WORK_CONTENT_CLASS)}>
+      <table className={cn("w-full text-left text-xs", ANALYTICS_MASK_CLASS)}>
         <thead>
           <tr>
             {columns.map((column, i) => (
@@ -598,14 +592,12 @@ export function ImageCard(props: ImageCardProps) {
               variant="outline"
               aria-label={`View image: ${props.title}`}
               onClick={props.onOpen}
-            >
-              View image
-            </Button>
+            >{__uiText("View image")}{" "}</Button>
           ) : (
             <Viewer
               title={props.title}
               description={props.filename}
-              action="View image"
+              action={__uiText("View image")}
             >
               <ImageContent src={props.imageUrl} alt={props.alt} />
             </Viewer>
@@ -637,8 +629,7 @@ export function VideoCard(props: VideoCardProps) {
       />
       <div className="flex flex-col gap-3 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Film className="size-4" /> Video
-          {props.duration && ` · ${props.duration}`}
+          <Film className="size-4" />{" "}{__uiText("Video")}{" "}{props.duration && ` · ${props.duration}`}
         </span>
         <Identity {...props} />
         <span className="break-all font-mono text-xs text-muted-foreground">
@@ -654,11 +645,9 @@ export function VideoCard(props: VideoCardProps) {
               variant="outline"
               aria-label={`Open video: ${props.title}`}
               onClick={props.onOpen}
-            >
-              Open video
-            </Button>
+            >{__uiText("Open video")}{" "}</Button>
           ) : (
-            <SourceLink url={props.videoUrl}>Open video</SourceLink>
+            <SourceLink url={props.videoUrl}>{__uiText("Open video")}</SourceLink>
           )
         }
       />
@@ -690,7 +679,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>Open link</SourceLink>}
+        action={<SourceLink url={props.url}>{__uiText("Open link")}</SourceLink>}
       />
     </Card>
   );
@@ -710,8 +699,7 @@ export function FileCard(props: FileCardProps) {
     <Card>
       <div className="flex flex-col gap-4 p-5">
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <File className="size-4" /> File
-          {props.fileSize && ` · ${props.fileSize}`}
+          <File className="size-4" />{" "}{__uiText("File")}{" "}{props.fileSize && ` · ${props.fileSize}`}
         </span>
         <Identity {...props} />
         <div className="flex flex-col gap-1">
@@ -740,13 +728,11 @@ export function FileCard(props: FileCardProps) {
           <div className="flex flex-wrap items-center gap-2">
             {props.actions}
             {props.openUrl && (
-              <SourceLink url={props.openUrl}>Open file</SourceLink>
+              <SourceLink url={props.openUrl}>{__uiText("Open file")}</SourceLink>
             )}
             {artifactUrl(props.downloadUrl) ? (
               <Button asChild size="sm" variant="outline">
-                <a href={artifactUrl(props.downloadUrl)} download={props.filename}>
-                  Download file
-                </a>
+                <a href={artifactUrl(props.downloadUrl)} download={props.filename}>{__uiText("Download file")}{" "}</a>
               </Button>
             ) : (
               <Button size="sm" variant="outline" disabled>

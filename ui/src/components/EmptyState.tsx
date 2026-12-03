@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/ui-text";
 import { Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -39,8 +40,8 @@ export function EmptyState({
         </div>
         <div className="max-w-md space-y-1.5">
           {title && <p className="text-base font-semibold text-foreground">{title}</p>}
-          <p className="whitespace-pre-line text-sm text-muted-foreground">{message}</p>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+          <p className="whitespace-pre-line text-sm text-muted-foreground">{uiText(message)}</p>
+          {description && <p className="text-sm text-muted-foreground">{uiText(description)}</p>}
         </div>
         {action && onAction && (
           <Button onClick={onAction}>

@@ -1,8 +1,11 @@
+import { AgentConsumptionTable } from "../components/AgentConsumptionTable";
+import { LocalQuotaBoard } from "../components/LocalQuotaBoard";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { FastResponseHistory } from "../components/fast-responses/FastResponseHistory";
 import { DecisionHistory } from "../components/decision-models/DecisionHistory";
 import { SubscriptionCostCard, SubscriptionTokenUsage } from "../components/SubscriptionCostCard";
 import { subscriptionsApi } from "../api/subscriptions";
-import { useSearchParams } from "@/lib/router";
+import { Link, useSearchParams } from "@/lib/router";
 import { CostEstimateLabel } from "../components/CostEstimateLabel";
 import { CostAmount } from "../components/CostAmount";
 import { CostByUserTable } from "../components/CostByUserTable";
@@ -47,7 +50,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const NO_COMPANY = "__none__";
-export type CostsMainTab = "overview" | "budgets" | "providers" | "billers" | "finance" | "decisions" | "fast-responses";
+export type CostsMainTab = "quota" | "overview" | "budgets" | "providers" | "billers" | "finance" | "decisions" | "fast-responses";
 
 export interface CostsProps {
   /** Render inside Audit without a second page-level title or breadcrumb. */
@@ -135,34 +138,34 @@ function FinanceSummaryCard({
   return (
     <Card>
       <CardHeader className="px-5 pt-5 pb-2">
-        <CardTitle className="text-base">Finance ledger</CardTitle>
+        <CardTitle className="text-base">财务流水</CardTitle>
         <CardDescription>
-          Account-level charges that do not map to a single inference request.
+          不对应单次模型请求的账号级费用。
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 px-5 pb-5 pt-2 sm:grid-cols-2 xl:grid-cols-4">
         <MetricTile
-          label="Debits"
+          label={__uiText("Debits")}
           value={formatCents(debitCents)}
-          subtitle={`${eventCount} total event${eventCount === 1 ? "" : "s"} in range`}
+          subtitle={`所选期间共 ${eventCount} 条记录`}
           icon={ArrowUpRight}
         />
         <MetricTile
-          label="Credits"
+          label={__uiText("Credits")}
           value={formatCents(creditCents)}
-          subtitle="Refunds, offsets, and credit returns"
+          subtitle={__uiText("Refunds, offsets, and credit returns")}
           icon={ArrowDownLeft}
         />
         <MetricTile
-          label="Net"
+          label={__uiText("Net")}
           value={formatCents(netCents)}
-          subtitle="Debit minus credit for the selected period"
+          subtitle={__uiText("Debit minus credit for the selected period")}
           icon={ReceiptText}
         />
         <MetricTile
-          label="Estimated"
+          label={__uiText("Estimated")}
           value={formatCents(estimatedDebitCents)}
-          subtitle="Estimated debits that are not yet invoice-authoritative"
+          subtitle={__uiText("Estimated debits that are not yet invoice-authoritative")}
           icon={Coins}
         />
       </CardContent>
@@ -191,7 +194,7 @@ export function Costs({
   const [mainTab, setMainTab] = useState<CostsMainTab>(initialTab);
   const [activeProvider, setActiveProvider] = useState("all");
   const [activeBiller, setActiveBiller] = useState("all");
-  const showSummaryChrome = !(embedded && lockTab && initialTab === "budgets");
+  const showSummaryChrome = mainTab !== "quota" && !(embedded && lockTab && initialTab === "budgets");
 
   const {
     preset,
@@ -206,12 +209,12 @@ export function Costs({
   } = useDateRange();
 
   useEffect(() => {
-    if (!embedded) setBreadcrumbs([{ label: "Costs" }]);
+    if (!embedded) setBreadcrumbs([{ label: __uiText("Costs") }]);
   }, [embedded, setBreadcrumbs]);
 
   useEffect(() => {
     const tab = searchParams.get("tab");
-    setMainTab(!lockTab && tab && ["overview", "providers", "billers", "finance", "budgets", "decisions", "fast-responses"].includes(tab) ? tab as CostsMainTab : initialTab);
+    setMainTab(!lockTab && tab && ["quota", "overview", "providers", "billers", "finance", "budgets", "decisions", "fast-responses"].includes(tab) ? tab as CostsMainTab : initialTab);
   }, [initialTab, lockTab, searchParams]);
 
   const [today, setToday] = useState(() => new Date().toDateString());
@@ -539,7 +542,7 @@ export function Costs({
         value: "all",
         label: (
           <span className="flex items-center gap-1.5">
-            <span>All providers</span>
+            <span>{__uiText("All providers")}</span>
             {providerKeys.length > 0 ? (
               <>
                 <span className="font-mono text-xs text-muted-foreground">{formatTokens(allTokens)}</span>
@@ -571,7 +574,7 @@ export function Costs({
         value: "all",
         label: (
           <span className="flex items-center gap-1.5">
-            <span>All billers</span>
+            <span>{__uiText("All billers")}</span>
             {billerKeys.length > 0 ? (
               <>
                 <span className="font-mono text-xs text-muted-foreground">{formatTokens(allTokens)}</span>
@@ -605,7 +608,7 @@ export function Costs({
   const showOverviewLoading = spendLoading && customReady;
   const overviewError = !spendData && spendError;
   return (
-    <div className="min-w-0 max-w-full space-y-6">
+    <div className="costs-page min-w-0 max-w-full space-y-6">
       {scopedAgentError && (
         <p role="alert" className="text-sm text-destructive">Could not load agent details. Totals below show recorded organization costs.</p>
       )}
@@ -619,13 +622,16 @@ export function Costs({
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
               {embedded ? (
-                <h2 className="text-lg font-semibold text-foreground">Costs</h2>
+                <h2 className="text-lg font-semibold text-foreground">{__uiText("Costs")}</h2>
               ) : (
-                <h1 className="text-3xl font-semibold tracking-tight">Costs</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{__uiText("Costs")}</h1>
               )}
             </div>
 
             <div data-canonical-toolbar="cost-range" role="toolbar" aria-label="Cost date range" className="flex flex-wrap items-center gap-2">
+              <select className="cost-range-select rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="费用时间范围" value={preset} onChange={event => setPreset(event.target.value as typeof preset)}>
+                {PRESET_KEYS.map(key => <option key={key} value={key}>{PRESET_LABELS[key]}</option>)}
+              </select>
               {PRESET_KEYS.map((key) => (
                 <Button
                   key={key}
@@ -663,9 +669,9 @@ export function Costs({
               Finance headline totals are USD only. Other currencies are listed separately; no exchange-rate conversion is applied.
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="cost-summary-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <MetricTile
-              label="API spend"
+              label={__uiText("API spend")}
               value={subscriptions ? subscriptions.api.unpricedEventCount === subscriptions.api.eventCount && subscriptions.api.eventCount > 0 ? "—" : formatCents(Number(subscriptions.api.costCents)) : "—"}
               subtitle={subscriptions ? <div className="space-y-1">
                 <CostEstimateLabel eventCount={subscriptions.api.eventCount} estimatedEventCount={subscriptions.api.estimatedEventCount} />
@@ -675,41 +681,41 @@ export function Costs({
             />
             <SubscriptionCostCard key={companyId} companyId={companyId} report={subscriptions} error={subscriptionError} onChanged={invalidateSubscriptions} />
             <MetricTile
-              label="Budget"
+              label={__uiText("Budget")}
               value={activeBudgetIncidents.length > 0 ? String(activeBudgetIncidents.length) : (
                 spendData?.summary.budgetCents && spendData.summary.budgetCents > 0
                   ? preset === "mtd" ? `${spendData.summary.utilizationPercent}%` : formatCents(spendData.summary.budgetCents)
-                  : "Open"
+                  : "未设上限"
               )}
               subtitle={
                 activeBudgetIncidents.length > 0
                   ? `${budgetData?.pausedAgentCount ?? 0} agents paused · ${budgetData?.pausedProjectCount ?? 0} projects paused`
                   : spendData?.summary.budgetCents && spendData.summary.budgetCents > 0
-                    ? preset === "mtd" ? `${formatCents(spendData.summary.spendCents)} of ${formatCents(spendData.summary.budgetCents)} this month` : "Monthly limit"
-                    : "No monthly cap configured"
+                    ? preset === "mtd" ? `${formatCents(spendData.summary.spendCents)} of ${formatCents(spendData.summary.budgetCents)} this month` : __uiText("Monthly limit")
+                    : __uiText("No monthly cap configured")
               }
               icon={Coins}
             />
             <MetricTile
-              label="Recorded charges"
+              label={__uiText("Recorded charges")}
               value={financeData ? formatCents(financeData.summary.netCents) : "—"}
               subtitle={financeData ? (
                 <>
-                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.debitCents)} debits</span>
-                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.creditCents)} credits</span>
+                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.debitCents)} 支出</span>
+                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.creditCents)} 退款与抵扣</span>
                 </>
-              ) : "Financial data unavailable"}
+              ) : __uiText("Financial data unavailable")}
               icon={ReceiptText}
             />
             <MetricTile
-              label="Finance events"
+              label={__uiText("Finance events")}
               value={financeData ? String(financeData.summary.eventCount) : "—"}
-              subtitle={financeData ? `${formatCents(financeData.summary.estimatedDebitCents)} estimated in range` : "Financial data unavailable"}
+              subtitle={financeData ? `${formatCents(financeData.summary.estimatedDebitCents)}（所选期间估算）` : __uiText("Financial data unavailable")}
               icon={ArrowUpRight}
             />
           </div>
           {subscriptions && Number(subscriptions.subscription.costCents) > 0 && <p className="text-sm text-muted-foreground">Subscription accounts also have {formatCents(Number(subscriptions.subscription.costCents))} in recorded usage charges for this period, separate from monthly fees.</p>}
-          {subscriptions && subscriptions.unknown.eventCount > 0 && <p className="text-sm text-muted-foreground">Other billing usage: {formatTokens(subscriptions.unknown.inputTokens + subscriptions.unknown.cachedInputTokens + subscriptions.unknown.outputTokens)} tokens{Number(subscriptions.unknown.costCents) > 0 ? ` · ${formatCents(Number(subscriptions.unknown.costCents))} in recorded charges` : ""}, included in the inference ledger.</p>}
+          {subscriptions && subscriptions.unknown.eventCount > 0 && <p className="text-sm text-muted-foreground">其他计费用量： {formatTokens(subscriptions.unknown.inputTokens + subscriptions.unknown.cachedInputTokens + subscriptions.unknown.outputTokens)} Token{Number(subscriptions.unknown.costCents) > 0 ? ` · ${formatCents(Number(subscriptions.unknown.costCents))} 已记录费用` : ""}，已计入推理用量记录。</p>}
           {subscriptionError && subscriptions && <p role="status" className="text-sm text-muted-foreground">Showing the last loaded API and subscription usage. Updates will resume automatically.</p>}
           {discoverSubscriptions.error && <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <p>Connected accounts could not be checked. Existing subscription estimates are still shown.</p>
@@ -741,121 +747,43 @@ export function Costs({
         {!lockTab ? (
           <div className="max-w-full overflow-x-auto pb-2">
             <TabsList variant="line" className="justify-start">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              {!hideBudgetsTab ? <TabsTrigger value="budgets">Budgets</TabsTrigger> : null}
-              <TabsTrigger value="providers">Providers</TabsTrigger>
-              <TabsTrigger value="billers">Billers</TabsTrigger>
-              <TabsTrigger value="finance">Finance</TabsTrigger>
-              <TabsTrigger value="decisions">Decisions</TabsTrigger>
-              <TabsTrigger value="fast-responses">Fast responses</TabsTrigger>
+              <TabsTrigger value="quota">额度看板</TabsTrigger>
+              <TabsTrigger value="overview">{__uiText("Overview")}</TabsTrigger>
+              {!hideBudgetsTab ? <TabsTrigger value="budgets">{__uiText("Budgets")}</TabsTrigger> : null}
+              <TabsTrigger value="providers">{__uiText("Providers")}</TabsTrigger>
+              <TabsTrigger value="billers">{__uiText("Billers")}</TabsTrigger>
+              <TabsTrigger value="finance">{__uiText("Finance")}</TabsTrigger>
+              <TabsTrigger value="decisions">{__uiText("Decisions")}</TabsTrigger>
+              <TabsTrigger value="fast-responses">{__uiText("Fast responses")}</TabsTrigger>
             </TabsList>
           </div>
         ) : null}
 
-        <TabsContent value="fast-responses" className="mt-4 min-w-0 max-w-full">{showCustomPrompt ? <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p> : <FastResponseHistory companyId={companyId} from={from} to={to} />}</TabsContent>
-        <TabsContent value="decisions" className="mt-4 min-w-0 max-w-full">{showCustomPrompt ? <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p> : <DecisionHistory companyId={companyId} from={from} to={to} />}</TabsContent>
+        <TabsContent value="quota" className="mt-4 min-w-0 max-w-full">{mainTab === "quota" && selectedCompanyId && <LocalQuotaBoard companyId={selectedCompanyId} />}</TabsContent>
+        <TabsContent value="fast-responses" className="mt-4 min-w-0 max-w-full">{showCustomPrompt ? <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p> : <FastResponseHistory companyId={companyId} from={from} to={to} />}</TabsContent>
+        <TabsContent value="decisions" className="mt-4 min-w-0 max-w-full">{showCustomPrompt ? <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p> : <DecisionHistory companyId={companyId} from={from} to={to} />}</TabsContent>
         <TabsContent value="overview" className="mt-4 min-w-0 max-w-full space-y-4">
           {showCustomPrompt ? (
-            <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+            <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p>
           ) : showOverviewLoading ? (
             <PageSkeleton variant="costs" />
           ) : overviewError ? (
             <p className="text-sm text-destructive">Cost data could not be loaded. Please try again shortly.</p>
           ) : (
             <>
-              <div className="grid min-w-0 gap-4 xl:grid-cols-(--gtc-32)">
+              <div className="grid min-w-0 gap-4">
                 <div className="min-w-0 max-w-full space-y-4">
                   <Card className="gap-3 py-4">
                     <CardHeader className="gap-0 px-5">
-                      <CardTitle className="text-base">By agent</CardTitle>
+                      <CardTitle className="text-base">{__uiText("By agent")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 px-5">
-                      {(spendData?.byAgent.length ?? 0) === 0 ? (
-                        <p className="text-sm text-muted-foreground">No cost events yet.</p>
-                      ) : (
-                        spendData?.byAgent.map((row) => {
-                          const modelRows = agentModelRows.get(row.agentId) ?? [];
-                          const isExpanded = expandedAgents.has(row.agentId);
-                          const hasBreakdown = modelRows.length > 0;
-                          return (
-                            <div key={row.agentId ?? "services"} role="group" aria-label={`${row.agentName ?? row.agentId ?? "Paperclip services"} costs`} className="border border-border px-4 py-3">
-                              <div
-                                className={cn("flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between", hasBreakdown ? "cursor-pointer select-none" : "")}
-                                onClick={() => hasBreakdown && toggleAgent(row.agentId)}
-                              >
-                                <div className="flex min-w-0 items-center gap-2">
-                                  {hasBreakdown ? (
-                                    isExpanded
-                                      ? <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                      : <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                  ) : (
-                                    <span className="h-3 w-3 shrink-0" />
-                                  )}
-                                  {row.agentId ? <AgentIdentity agent={{ id: row.agentId, name: row.agentName ?? row.agentId, appearance: row.agentAppearance }} size="sm" /> : <span className="font-medium">Paperclip services</span>}
-                                  {row.agentStatus === "terminated" ? <StatusBadge status="terminated" /> : null}
-                                </div>
-                                <div className="text-right text-sm tabular-nums">
-                                  <CostAmount costCents={row.costCents} eventCount={row.eventCount} estimatedEventCount={row.estimatedEventCount} />
-                                  <div className="text-xs text-muted-foreground">
-                                    in {formatTokens(row.inputTokens + row.cachedInputTokens)} ({formatTokens(row.cachedInputTokens)} cached) · out {formatTokens(row.outputTokens)}
-                                  </div>
-                                  {(row.apiRunCount > 0 || row.subscriptionRunCount > 0) ? (
-                                    <div className="text-xs text-muted-foreground">
-                                      {"runs: "}
-                                      {row.apiRunCount > 0 ? `${row.apiRunCount} api` : "0 api"}
-                                      {" · "}
-                                      {row.subscriptionRunCount > 0
-                                        ? `${row.subscriptionRunCount} sub`
-                                        : "0 sub"}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-
-                              {isExpanded && modelRows.length > 0 ? (
-                                <div className="mt-3 space-y-2 border-l border-border pl-4">
-                                  {modelRows.map((modelRow) => {
-                                    const sharePct = row.costCents > 0 ? Math.round((modelRow.costCents / row.costCents) * 100) : 0;
-                                    return (
-                                      <div
-                                        key={`${modelRow.provider}:${modelRow.model}:${modelRow.billingType}`}
-                                        className="flex flex-col gap-2 text-xs sm:flex-row sm:items-start sm:justify-between sm:gap-3"
-                                      >
-                                        <div className="min-w-0">
-                                          <div className="truncate font-medium text-foreground">
-                                            {providerDisplayName(modelRow.provider)}
-                                            <span className="mx-1 text-border">/</span>
-                                            <span className="font-mono">{modelRow.model}</span>
-                                          </div>
-                                          <div className="truncate text-muted-foreground">
-                                            {providerDisplayName(modelRow.biller)} · {billingTypeDisplayName(modelRow.billingType)}
-                                          </div>
-                                        </div>
-                                        <div className="text-right tabular-nums">
-                                          <CostAmount
-                                            costCents={modelRow.costCents}
-                                            eventCount={modelRow.eventCount}
-                                            estimatedEventCount={modelRow.estimatedEventCount}
-                                            suffix={<span className="ml-1 font-normal text-muted-foreground">({sharePct}%)</span>}
-                                          />
-                                          <div className="text-muted-foreground">
-                                            {formatTokens(modelRow.inputTokens + modelRow.cachedInputTokens + modelRow.outputTokens)} tok
-                                          </div>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              ) : null}
-                            </div>
-                          );
-                        })
-                      )}
+                      <AgentConsumptionTable rows={spendData?.byAgent ?? []} models={spendData?.byAgentModel ?? []} />
                     </CardContent>
                   </Card>
                   {userSpendError && (
                     <p role="status" className="text-sm text-muted-foreground">
-                      {userSpendData ? "User costs could not be refreshed. Showing the last loaded data." : "User costs could not be loaded. Please try again shortly."}
+                      {userSpendData ? "User costs could not be refreshed. Showing the last loaded data." : __uiText("User costs could not be loaded. Please try again shortly.")}
                     </p>
                   )}
                   {userSpendData && <CostByUserTable report={userSpendData} />}
@@ -864,7 +792,7 @@ export function Costs({
                 <div className="min-w-0 max-w-full space-y-4">
                   <Card className="gap-3 py-4">
                     <CardHeader className="gap-0 px-5">
-                      <CardTitle className="text-base">By project</CardTitle>
+                      <CardTitle className="text-base">{__uiText("By project")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 px-5">
                       {(spendData?.byProject.length ?? 0) === 0 ? (
@@ -875,7 +803,7 @@ export function Costs({
                             key={row.projectId ?? `unattributed-${index}`}
                             className="flex items-center justify-between gap-3 border border-border px-3 py-2 text-sm"
                           >
-                            <span className="truncate">{row.projectName ?? row.projectId ?? "Unattributed"}</span>
+                            <span className="truncate">{row.projectName ?? row.projectId ?? "未归属"}</span>
                             <CostAmount costCents={row.costCents} eventCount={row.eventCount} estimatedEventCount={row.estimatedEventCount} />
                           </div>
                         ))
@@ -915,7 +843,7 @@ export function Costs({
                 />
               ) : (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {financeLoading ? "Loading financial events…" : "Financial events could not be loaded. Please try again shortly."}
+                  {financeLoading ? "Loading financial events…" : __uiText("Financial events could not be loaded. Please try again shortly.")}
                 </p>
               )}
             </>
@@ -930,34 +858,32 @@ export function Costs({
             <>
               <Card className="border-border/70 bg-(image:--gradient-extract-2)">
                 <CardHeader className="px-5 pt-5 pb-3">
-                  <CardTitle className="text-base">Budget control plane</CardTitle>
-                  <CardDescription>
-                    Hard-stop spend limits for agents and projects. Provider subscription quota stays separate and appears under Providers.
-                  </CardDescription>
+                  <CardTitle className="text-base">{__uiText("Budget control plane")}</CardTitle>
+                  <CardDescription>{__uiText("Hard-stop spend limits for agents and projects. Provider subscription quota stays separate and appears under Providers.")}{" "}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-3 px-5 pb-5 pt-0 md:grid-cols-4">
                   <MetricTile
-                    label="Active incidents"
+                    label={__uiText("Active incidents")}
                     value={String(activeBudgetIncidents.length)}
-                    subtitle="Open soft or hard threshold crossings"
+                    subtitle={__uiText("Open soft or hard threshold crossings")}
                     icon={ReceiptText}
                   />
                   <MetricTile
-                    label="Pending approvals"
+                    label={__uiText("Pending approvals")}
                     value={String(budgetData?.pendingApprovalCount ?? 0)}
-                    subtitle="Budget override approvals awaiting board action"
+                    subtitle={__uiText("Budget override approvals awaiting board action")}
                     icon={ArrowUpRight}
                   />
                   <MetricTile
-                    label="Paused agents"
+                    label={__uiText("Paused agents")}
                     value={String(budgetData?.pausedAgentCount ?? 0)}
-                    subtitle="Agent heartbeats blocked by budget"
+                    subtitle={__uiText("Agent heartbeats blocked by budget")}
                     icon={Coins}
                   />
                   <MetricTile
-                    label="Paused projects"
+                    label={__uiText("Paused projects")}
                     value={String(budgetData?.pausedProjectCount ?? 0)}
-                    subtitle="Project execution blocked by budget"
+                    subtitle={__uiText("Project execution blocked by budget")}
                     icon={DollarSign}
                   />
                 </CardContent>
@@ -966,7 +892,7 @@ export function Costs({
               {activeBudgetIncidents.length > 0 ? (
                 <div className="space-y-3">
                   <div>
-                    <h2 className="text-lg font-semibold">Active incidents</h2>
+                    <h2 className="text-lg font-semibold">{__uiText("Active incidents")}</h2>
                     <p className="text-sm text-muted-foreground">
                       Raise the budget or keep a hard stop paused. Dismiss a warning when no action is needed.
                     </p>
@@ -1025,9 +951,7 @@ export function Costs({
 
                 {budgetPolicies.length === 0 ? (
                   <Card>
-                    <CardContent className="px-5 py-8 text-sm text-muted-foreground">
-                      No budget policies yet. Set agent and project budgets from their detail pages, or use the existing organization monthly budget control.
-                    </CardContent>
+                    <CardContent className="px-5 py-8 text-sm text-muted-foreground">{__uiText("No budget policies yet. Set agent and project budgets from their detail pages, or use the existing organization monthly budget control.")}{" "}<div className="mt-3 flex gap-4"><Link to="/agents/all" className="text-primary hover:underline">管理 Agent 预算</Link><Link to="/projects" className="text-primary hover:underline">管理项目预算</Link></div></CardContent>
                   </Card>
                 ) : null}
               </div>
@@ -1037,7 +961,7 @@ export function Costs({
 
         <TabsContent value="providers" className="mt-4 min-w-0 max-w-full space-y-4">
           {showCustomPrompt ? (
-            <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+            <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p>
           ) : (
             <>
               <Tabs className="min-w-0 max-w-full" value={effectiveProvider} onValueChange={setActiveProvider}>
@@ -1098,7 +1022,7 @@ export function Costs({
 
         <TabsContent value="billers" className="mt-4 min-w-0 max-w-full space-y-4">
           {showCustomPrompt ? (
-            <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+            <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p>
           ) : (
             <>
               <Tabs className="min-w-0 max-w-full" value={effectiveBiller} onValueChange={setActiveBiller}>
@@ -1155,11 +1079,11 @@ export function Costs({
           {financeData?.summary.providerReportedCentsExact !== undefined && <p className="text-sm text-muted-foreground">Provider API cost reports: {formatCents(financeData.summary.providerReportedCents ?? 0)}. Report totals overlap invoices and run estimates and are shown separately from recorded charges.</p>}
 
           {showCustomPrompt ? (
-            <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+            <p className="text-sm text-muted-foreground">{__uiText("Select a start and end date to load data.")}</p>
           ) : financeLoading ? (
             <PageSkeleton variant="costs" />
           ) : financeError && !financeData ? (
-            <p className="text-sm text-destructive">Financial events could not be loaded. Please try again shortly.</p>
+            <p className="text-sm text-destructive">{__uiText("Financial events could not be loaded. Please try again shortly.")}</p>
           ) : (
             <>
               <FinanceSummaryCard
@@ -1174,7 +1098,7 @@ export function Costs({
                 <div className="min-w-0 space-y-4">
                   <Card>
                     <CardHeader className="px-5 pt-5 pb-2">
-                      <CardTitle className="text-base">By biller</CardTitle>
+                      <CardTitle className="text-base">{__uiText("By biller")}</CardTitle>
                       <CardDescription>Account-level financial events grouped by who charged or credited them.</CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4 px-5 pb-5 pt-2 md:grid-cols-2">

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { Crown, Loader2 } from "lucide-react";
 import type { AiManagedConnectionSummary } from "@paperclipai/shared";
@@ -40,6 +41,6 @@ export function AiDefaultError({ provider, pending, onRetry }: {
 }) {
   return <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
     <p>Couldn’t change your {provider} default.</p>
-    <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>Retry</Button>
+    <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>{__uiText("Retry")}</Button>
   </div>;
 }

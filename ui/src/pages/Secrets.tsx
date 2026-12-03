@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -811,7 +812,7 @@ export function Secrets() {
   const [newFolderError, setNewFolderError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Secrets" }]);
+    setBreadcrumbs([{ label: __uiText("Secrets") }]);
   }, [setBreadcrumbs]);
 
   const secretsQuery = useQuery({
@@ -1400,7 +1401,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Status update failed",
+        title: __uiText("Status update failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1416,7 +1417,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Status update failed",
+        title: __uiText("Status update failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1433,7 +1434,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Delete failed",
+        title: __uiText("Delete failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1451,7 +1452,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Delete failed",
+        title: __uiText("Delete failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1532,7 +1533,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Disable failed",
+        title: __uiText("Disable failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1552,7 +1553,7 @@ export function Secrets() {
       invalidateAll();
     },
     onError: (error) => {
-      pushToast({ title: "Enable failed", body: describeError(error).body, tone: "error" });
+      pushToast({ title: __uiText("Enable failed"), body: describeError(error).body, tone: "error" });
     },
   });
   const removeVaultMutation = useMutation({
@@ -1568,7 +1569,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Remove failed",
+        title: __uiText("Remove failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1583,7 +1584,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Default update failed",
+        title: __uiText("Default update failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1602,7 +1603,7 @@ export function Secrets() {
     },
     onError: (error) => {
       pushToast({
-        title: "Health check failed",
+        title: __uiText("Health check failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -1735,10 +1736,10 @@ export function Secrets() {
 
   function copyDetailLink() {
     void copyTextToClipboard(window.location.href)
-      .then(() => pushToast({ title: "Link copied", body: "Deep link to this secret", tone: "success" }))
+      .then(() => pushToast({ title: __uiText("Link copied"), body: "Deep link to this secret", tone: "success" }))
       .catch((error) =>
         pushToast({
-          title: "Copy failed",
+          title: __uiText("Copy failed"),
           body: describeError(error).body,
           tone: "error",
         }),
@@ -1750,7 +1751,7 @@ export function Secrets() {
       .then(() => pushToast({ title: "Secret key copied", body: key, tone: "success" }))
       .catch((error) =>
         pushToast({
-          title: "Copy failed",
+          title: __uiText("Copy failed"),
           body: describeError(error).body,
           tone: "error",
         }),
@@ -1797,7 +1798,7 @@ export function Secrets() {
                 }
               >
                 {row.secret.status === "active" ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                {row.secret.status === "active" ? "Disable" : "Enable"}
+                {row.secret.status === "active" ? __uiText("Disable") : __uiText("Enable")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={statusMutation.isPending}
@@ -1813,12 +1814,11 @@ export function Secrets() {
                 ) : (
                   <Archive className="h-4 w-4" />
                 )}
-                {row.secret.status === "archived" ? "Restore" : "Archive"}
+                {row.secret.status === "archived" ? __uiText("Restore") : __uiText("Archive")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleteConfirm(row.secret)}>
-                <Trash2 className="h-4 w-4" /> Delete secret
-              </DropdownMenuItem>
+                <Trash2 className="h-4 w-4" />{" "}{__uiText("Delete secret")}{" "}</DropdownMenuItem>
             </>
           ) : (
             <>
@@ -1839,8 +1839,7 @@ export function Secrets() {
                   : "Set my value"}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openEditDefinition(row.definition)}>
-                <Pencil className="h-4 w-4" /> Edit
-              </DropdownMenuItem>
+                <Pencil className="h-4 w-4" />{" "}{__uiText("Edit")}{" "}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={definitionStatusMutation.isPending}
@@ -1856,7 +1855,7 @@ export function Secrets() {
                 ) : (
                   <CheckCircle2 className="h-4 w-4" />
                 )}
-                {row.definition.status === "active" ? "Disable" : "Enable"}
+                {row.definition.status === "active" ? __uiText("Disable") : __uiText("Enable")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={definitionStatusMutation.isPending}
@@ -1872,12 +1871,11 @@ export function Secrets() {
                 ) : (
                   <Archive className="h-4 w-4" />
                 )}
-                {row.definition.status === "archived" ? "Restore" : "Archive"}
+                {row.definition.status === "archived" ? __uiText("Restore") : __uiText("Archive")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDefinitionDeleteConfirm(row.definition)}>
-                <Trash2 className="h-4 w-4" /> Delete secret
-              </DropdownMenuItem>
+                <Trash2 className="h-4 w-4" />{" "}{__uiText("Delete secret")}{" "}</DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
@@ -2202,12 +2200,12 @@ export function Secrets() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">Secrets</h1>
+            <h1 className="text-lg font-semibold">{__uiText("Secrets")}</h1>
           </div>
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="More secret actions">
+                <Button variant="ghost" size="icon-sm" aria-label={__uiText("More secret actions")}>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -2220,21 +2218,17 @@ export function Secrets() {
                     setNewFolderError(null);
                   }}
                 >
-                  <FolderPlus className="h-4 w-4" /> New folder
-                </DropdownMenuItem>
+                  <FolderPlus className="h-4 w-4" />{" "}{__uiText("New folder")}{" "}</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openImportFromVault()} data-testid="import-from-vault-button">
                   <Cloud className="h-4 w-4" /> Import from a vault
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button data-toolbar-primary onClick={openCreateSecret} size="sm">
-              <Plus className="mr-1 h-3.5 w-3.5" /> New secret
-            </Button>
+              <Plus className="mr-1 h-3.5 w-3.5" />{" "}{__uiText("New secret")}{" "}</Button>
           </div>
         </div>
-        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-          API keys and tokens your agents use while they work.
-          <HowSecretsWork />
+        <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">{__uiText("API keys and tokens your agents use while they work.")}{" "}<HowSecretsWork />
         </p>
       </div>
 
@@ -2245,18 +2239,16 @@ export function Secrets() {
       >
         <PageTabBar
           items={[
-            { value: "secrets", label: "Secrets" },
-            { value: "my-secrets", label: "My secrets" },
-            ...(hideVaultsTab ? [] : [{ value: "vaults", label: "Vaults" }]),
+            { value: "secrets", label: __uiText("Secrets") },
+            { value: "my-secrets", label: __uiText("My secrets") },
+            ...(hideVaultsTab ? [] : [{ value: "vaults", label: __uiText("Vaults") }]),
             ...(hideProposalsTab
               ? []
               : [
                   {
                     value: "proposals",
                     label: (
-                      <span className="inline-flex items-center gap-1.5">
-                        Proposals
-                        {pendingProposalCount > 0 ? (
+                      <span className="inline-flex items-center gap-1.5">{__uiText("Proposals")}{" "}{pendingProposalCount > 0 ? (
                           <Badge
                             variant="outline"
                             className="h-4 min-w-4 justify-center rounded-full border-amber-500/40 bg-amber-500/10 px-1 text-(length:--text-nano) font-medium text-amber-700 dark:text-amber-300"
@@ -2275,15 +2267,15 @@ export function Secrets() {
         />
 
         <TabsContent value="secrets" className="flex flex-col gap-3">
-          <div data-canonical-toolbar="secrets" role="toolbar" aria-label="Secrets controls" className="flex flex-wrap items-center gap-2">
+          <div data-canonical-toolbar="secrets" role="toolbar" aria-label={__uiText("Secrets controls")} className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-64 md:w-80">
               <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search all secrets"
+                placeholder={__uiText("Search all secrets")}
                 className="pl-7 text-xs sm:text-sm"
-                aria-label="Search secrets"
+                aria-label={__uiText("Search secrets")}
                 data-page-search-target="true"
               />
             </div>
@@ -2311,7 +2303,7 @@ export function Secrets() {
             ))}
           </div>
           {newFolderOpen && showFolderView ? (
-            <div className="flex flex-wrap items-start gap-2" role="group" aria-label="Create folder">
+            <div className="flex flex-wrap items-start gap-2" role="group" aria-label={__uiText("Create folder")}>
               <div className="min-w-48 flex-1 sm:max-w-80">
                 <Input
                   value={newFolderName}
@@ -2330,16 +2322,12 @@ export function Secrets() {
                 />
                 {newFolderError ? (
                   <p className="mt-1 text-xs text-destructive" role="alert">
-                    {newFolderError}
+                    {__uiText(newFolderError)}
                   </p>
                 ) : null}
               </div>
-              <Button type="button" size="sm" onClick={stageNewFolder}>
-                Create folder
-              </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={closeNewFolder}>
-                Cancel
-              </Button>
+              <Button type="button" size="sm" onClick={stageNewFolder}>{__uiText("Create folder")}{" "}</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={closeNewFolder}>{__uiText("Cancel")}{" "}</Button>
             </div>
           ) : null}
           <div className="flex flex-1 flex-col">
@@ -2360,9 +2348,9 @@ export function Secrets() {
               !(showFolderView && folderPath) ? (
               <EmptyState placement="upper"
                 icon={KeyRound}
-                title="No secrets yet"
+                title={__uiText("No secrets yet")}
                 message={"Add an API key or token once,\nthen choose which agents can use it."}
-                action="New secret"
+                action={__uiText("New secret")}
                 onAction={openCreateSecret}
               />
             ) : (
@@ -2409,7 +2397,7 @@ export function Secrets() {
                   <>
                     <div
                       role="table"
-                      aria-label="Secrets"
+                      aria-label={__uiText("Secrets")}
                       className="hidden min-w-0 @min-[40rem]:block"
                       data-testid="secrets-table-view"
                     >
@@ -2417,11 +2405,11 @@ export function Secrets() {
                         role="row"
                         className="grid grid-cols-(--gtc-54) items-center gap-3 border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground"
                       >
-                        <div role="columnheader">Name</div>
+                        <div role="columnheader">{__uiText("Name")}</div>
                         <div role="columnheader">Provided by</div>
-                        <div role="columnheader">Used by</div>
-                        <div role="columnheader">Updated</div>
-                        <div role="columnheader" className="sr-only">Actions</div>
+                        <div role="columnheader">{__uiText("Used by")}</div>
+                        <div role="columnheader">{__uiText("Updated")}</div>
+                        <div role="columnheader" className="sr-only">{__uiText("Actions")}</div>
                       </div>
                       <div role="rowgroup">
                         {showUpRow ? renderUpRow("table") : null}
@@ -2558,7 +2546,7 @@ export function Secrets() {
                   {providerLabel(providers, selectedSecret.provider)} secret {selectedSecret.key}
                 </SheetDescription>
                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="shrink-0">Key</span>
+                  <span className="shrink-0">{__uiText("Key")}</span>
                   <code className="min-w-0 truncate font-mono text-foreground">{selectedSecret.key}</code>
                   <Button
                     type="button"
@@ -2584,8 +2572,7 @@ export function Secrets() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-52">
                       <DropdownMenuItem onSelect={copyDetailLink}>
-                        <Link2 className="h-4 w-4" /> Copy link
-                      </DropdownMenuItem>
+                        <Link2 className="h-4 w-4" />{" "}{__uiText("Copy link")}{" "}</DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         disabled={statusMutation.isPending}
@@ -2601,7 +2588,7 @@ export function Secrets() {
                         ) : (
                           <CheckCircle2 className="h-4 w-4" />
                         )}
-                        {selectedSecret.status === "active" ? "Disable" : "Enable"}
+                        {selectedSecret.status === "active" ? __uiText("Disable") : __uiText("Enable")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={statusMutation.isPending}
@@ -2617,12 +2604,11 @@ export function Secrets() {
                         ) : (
                           <Archive className="h-4 w-4" />
                         )}
-                        {selectedSecret.status === "archived" ? "Restore" : "Archive"}
+                        {selectedSecret.status === "archived" ? __uiText("Restore") : __uiText("Archive")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setDeleteConfirm(selectedSecret)}>
-                        <Trash2 className="h-4 w-4" /> Delete secret
-                      </DropdownMenuItem>
+                        <Trash2 className="h-4 w-4" />{" "}{__uiText("Delete secret")}{" "}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -2644,7 +2630,7 @@ export function Secrets() {
                     <SecretUsageTab loading={false} bindings={otherSecretUses} />
                   </DetailSection>
                 ) : null}
-                <DetailSection title="Details">
+                <DetailSection title={__uiText("Details")}>
                   <SecretDetailsTab
                     secret={selectedSecret}
                     providers={providers}
@@ -2659,7 +2645,7 @@ export function Secrets() {
                     }
                   />
                 </DetailSection>
-                <DetailSection title="Activity">
+                <DetailSection title={__uiText("Activity")}>
                   <SecretEventsTab
                     loading={eventsQuery.isPending}
                     events={eventsQuery.data ?? []}
@@ -2684,7 +2670,7 @@ export function Secrets() {
                   Secret each user provides, {selectedDefinition.key}
                 </SheetDescription>
                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="shrink-0">Key</span>
+                  <span className="shrink-0">{__uiText("Key")}</span>
                   <code className="min-w-0 truncate font-mono text-foreground">{selectedDefinition.key}</code>
                   <Button
                     type="button"
@@ -2719,11 +2705,9 @@ export function Secrets() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-52">
                       <DropdownMenuItem onSelect={() => openEditDefinition(selectedDefinition)}>
-                        <Pencil className="h-4 w-4" /> Edit
-                      </DropdownMenuItem>
+                        <Pencil className="h-4 w-4" />{" "}{__uiText("Edit")}{" "}</DropdownMenuItem>
                       <DropdownMenuItem onSelect={copyDetailLink}>
-                        <Link2 className="h-4 w-4" /> Copy link
-                      </DropdownMenuItem>
+                        <Link2 className="h-4 w-4" />{" "}{__uiText("Copy link")}{" "}</DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         disabled={definitionStatusMutation.isPending}
@@ -2739,7 +2723,7 @@ export function Secrets() {
                         ) : (
                           <CheckCircle2 className="h-4 w-4" />
                         )}
-                        {selectedDefinition.status === "active" ? "Disable" : "Enable"}
+                        {selectedDefinition.status === "active" ? __uiText("Disable") : __uiText("Enable")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={definitionStatusMutation.isPending}
@@ -2755,12 +2739,11 @@ export function Secrets() {
                         ) : (
                           <Archive className="h-4 w-4" />
                         )}
-                        {selectedDefinition.status === "archived" ? "Restore" : "Archive"}
+                        {selectedDefinition.status === "archived" ? __uiText("Restore") : __uiText("Archive")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setDefinitionDeleteConfirm(selectedDefinition)}>
-                        <Trash2 className="h-4 w-4" /> Delete secret
-                      </DropdownMenuItem>
+                        <Trash2 className="h-4 w-4" />{" "}{__uiText("Delete secret")}{" "}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -2777,13 +2760,13 @@ export function Secrets() {
                   companyId={selectedCompanyId}
                   reference={selectedDefinitionAccessReference!}
                 />
-                <DetailSection title="Members">
+                <DetailSection title={__uiText("Members")}>
                   <UserSecretCoverageTab
                     companyId={selectedCompanyId}
                     definitionId={selectedDefinition.id}
                   />
                 </DetailSection>
-                <DetailSection title="Details">
+                <DetailSection title={__uiText("Details")}>
                   <UserSecretDetailsTab definition={selectedDefinition} />
                 </DetailSection>
               </div>
@@ -2828,7 +2811,7 @@ export function Secrets() {
       >
         <DialogContent className="max-h-(--sz-calc-18) overflow-y-auto p-4 sm:max-w-lg sm:p-6">
           <DialogHeader>
-            <DialogTitle>{editingDefinition ? `Edit ${editingDefinition.name}` : "New secret"}</DialogTitle>
+            <DialogTitle>{editingDefinition ? `Edit ${editingDefinition.name}` : __uiText("New secret")}</DialogTitle>
             <DialogDescription className="sr-only">
               {editingDefinition ? "Change this secret's name, description and instructions." : "Add a secret your agents can use."}
             </DialogDescription>
@@ -2842,7 +2825,7 @@ export function Secrets() {
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium" htmlFor="new-secret-name">Name</label>
+              <label className="text-sm font-medium" htmlFor="new-secret-name">{__uiText("Name")}</label>
               <div className="flex items-center gap-2">
                 {createNamePrefix && !editingDefinition ? (
                   <span
@@ -2916,7 +2899,7 @@ export function Secrets() {
                   options={[
                     {
                       value: "company",
-                      title: "Organization",
+                      title: __uiText("Organization"),
                       description: "One value, shared by every agent you choose.",
                       icon: <Building2 className="h-4 w-4" />,
                     },
@@ -2933,7 +2916,7 @@ export function Secrets() {
 
             {secretValueProvider === "company" && createMode === "managed" ? (
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium" htmlFor="new-secret-value">Value</label>
+                <label className="text-sm font-medium" htmlFor="new-secret-value">{__uiText("Value")}</label>
                 <div className="relative">
                   <Textarea
                     id="new-secret-value"
@@ -2956,7 +2939,7 @@ export function Secrets() {
                     variant="ghost"
                     size="icon-xs"
                     className="absolute right-2 top-2"
-                    aria-label={createValueVisible ? "Hide value" : "Show value"}
+                    aria-label={createValueVisible ? __uiText("Hide value") : __uiText("Show value")}
                     aria-pressed={createValueVisible}
                     onClick={() => setCreateValueVisible((current) => !current)}
                   >
@@ -3031,7 +3014,7 @@ export function Secrets() {
             {secretValueProvider === "user" ? (
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium" htmlFor="new-secret-usage-guidance">
-                  Instructions for members <span className="font-normal text-muted-foreground">(optional)</span>
+                  Instructions for members <span className="font-normal text-muted-foreground">{__uiText("(optional)")}</span>
                 </label>
                 <Textarea
                   id="new-secret-usage-guidance"
@@ -3050,7 +3033,7 @@ export function Secrets() {
 
             {secretValueProvider === "company" && createVaultOptions.length > 1 ? (
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium" htmlFor="new-secret-vault">Stored in</label>
+                <label className="text-sm font-medium" htmlFor="new-secret-vault">{__uiText("Stored in")}</label>
                 <select
                   id="new-secret-vault"
                   className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm outline-none aria-invalid:border-destructive"
@@ -3113,7 +3096,7 @@ export function Secrets() {
             {!editingDefinition ? (
               <div className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium">
-                  Agents that can use it <span className="font-normal text-muted-foreground">(optional)</span>
+                  Agents that can use it <span className="font-normal text-muted-foreground">{__uiText("(optional)")}</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {(agentsQuery.data ?? EMPTY_AGENTS)
@@ -3149,12 +3132,12 @@ export function Secrets() {
                     triggerVariant="outline"
                     triggerSize="sm"
                     contentAlign="start"
-                    emptyMessage="No agents yet."
+                    emptyMessage={__uiText("No agents yet.")}
                     showSelectionPreview={false}
                   />
                 </div>
                 {createAttempted && createAccessError ? (
-                  <p className="text-xs text-destructive" role="alert">{createAccessError}</p>
+                  <p className="text-xs text-destructive" role="alert">{__uiText(createAccessError)}</p>
                 ) : createAgentIds.size === 0 ? (
                   <p className="text-xs text-muted-foreground">
                     You can also give access later from the secret or from an agent&apos;s settings.
@@ -3180,7 +3163,7 @@ export function Secrets() {
               {createMoreOpen ? (
                 <div id="new-secret-more" className="flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-sm font-medium" htmlFor="new-secret-description">Description</label>
+                    <label className="text-sm font-medium" htmlFor="new-secret-description">{__uiText("Description")}</label>
                     <Input
                       id="new-secret-description"
                       value={createForm.description}
@@ -3192,7 +3175,7 @@ export function Secrets() {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-medium" htmlFor="new-secret-key">
-                      {secretValueProvider === "user" ? "Environment variable" : "Key"}
+                      {secretValueProvider === "user" ? "Environment variable" : __uiText("Key")}
                     </label>
                     <Input
                       id="new-secret-key"
@@ -3235,15 +3218,13 @@ export function Secrets() {
             ) : null}
 
             <div className="flex items-center justify-between gap-3">
-              <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>{__uiText("Cancel")}{" "}</Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
                 {createMutation.isPending
-                  ? "Saving…"
+                  ? __uiText("Saving…")
                   : editingDefinition
-                    ? "Save changes"
+                    ? __uiText("Save changes")
                     : secretValueProvider === "company" && createMode === "external"
                       ? "Link secret"
                       : "Create secret"}
@@ -3283,7 +3264,7 @@ export function Secrets() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium" htmlFor="vault-name">Name</label>
+                <label className="text-sm font-medium" htmlFor="vault-name">{__uiText("Name")}</label>
                 <Input
                   id="vault-name"
                   value={vaultForm.displayName}
@@ -3296,7 +3277,7 @@ export function Secrets() {
                   autoFocus
                 />
                 {vaultAttempted && vaultNameError ? (
-                  <p className="text-xs text-destructive" role="alert">{vaultNameError}</p>
+                  <p className="text-xs text-destructive" role="alert">{__uiText(vaultNameError)}</p>
                 ) : null}
               </div>
               {vaultForm.provider === "aws_secrets_manager" ? (
@@ -3313,7 +3294,7 @@ export function Secrets() {
                     aria-invalid={vaultAttempted && Boolean(vaultRegionError)}
                   />
                   {vaultAttempted && vaultRegionError ? (
-                    <p className="text-xs text-destructive" role="alert">{vaultRegionError}</p>
+                    <p className="text-xs text-destructive" role="alert">{__uiText(vaultRegionError)}</p>
                   ) : null}
                 </div>
               ) : null}
@@ -3379,17 +3360,15 @@ export function Secrets() {
                 }}
               />
             ) : null}
-            {vaultError ? <p className="text-sm text-destructive" role="alert">{vaultError}</p> : null}
+            {vaultError ? <p className="text-sm text-destructive" role="alert">{__uiText(vaultError)}</p> : null}
             <div className="flex items-center justify-between gap-3">
-              <Button type="button" variant="ghost" onClick={() => setVaultDialogOpen(false)} disabled={saveVaultMutation.isPending}>
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" onClick={() => setVaultDialogOpen(false)} disabled={saveVaultMutation.isPending}>{__uiText("Cancel")}{" "}</Button>
               <Button type="submit" disabled={saveVaultMutation.isPending}>
                 {saveVaultMutation.isPending ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
                 {saveVaultMutation.isPending
-                  ? "Saving…"
+                  ? __uiText("Saving…")
                   : editingVault
-                    ? "Save changes"
+                    ? __uiText("Save changes")
                     : vaultForm.provider === "aws_secrets_manager"
                       ? "Connect vault"
                       : "Add vault"}
@@ -3423,7 +3402,7 @@ export function Secrets() {
             </Tabs>
           ) : null}
           <div>
-            <label className="text-sm font-medium" htmlFor="rotate-secret-vault">Stored in</label>
+            <label className="text-sm font-medium" htmlFor="rotate-secret-vault">{__uiText("Stored in")}</label>
             <select
               id="rotate-secret-vault"
               className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm outline-none"
@@ -3482,11 +3461,9 @@ export function Secrets() {
               ) : null}
             </div>
           )}
-          {rotateError ? <p className="text-xs text-destructive">{rotateError}</p> : null}
+          {rotateError ? <p className="text-xs text-destructive">{__uiText(rotateError)}</p> : null}
           <DialogFooter>
-            <Button variant="ghost" className="sm:mr-auto" onClick={() => setRotateOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="ghost" className="sm:mr-auto" onClick={() => setRotateOpen(false)}>{__uiText("Cancel")}{" "}</Button>
             <Button
               onClick={() => {
                 setRotateError(null);
@@ -3512,21 +3489,19 @@ export function Secrets() {
       <Dialog open={Boolean(deleteConfirm)} onOpenChange={(open) => !open && setDeleteConfirm(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete secret</DialogTitle>
+            <DialogTitle>{__uiText("Delete secret")}</DialogTitle>
             <DialogDescription>
               Permanently removes <strong>{deleteConfirm?.name}</strong>. Agents and projects that use it will fail until you give them another secret.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" className="sm:mr-auto" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
+            <Button variant="ghost" className="sm:mr-auto" onClick={() => setDeleteConfirm(null)}>{__uiText("Cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() => deleteConfirm && deleteMutation.mutate(deleteConfirm.id)}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Delete secret
-            </Button>
+              {deleteMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}{__uiText("Delete secret")}{" "}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -3537,14 +3512,14 @@ export function Secrets() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete secret</DialogTitle>
+            <DialogTitle>{__uiText("Delete secret")}</DialogTitle>
             <DialogDescription>
               Permanently removes <strong>{definitionDeleteConfirm?.name}</strong> for the whole organization.
               Members' saved values stop being used, and agents that rely on it will fail until you give them another secret.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" className="sm:mr-auto" onClick={() => setDefinitionDeleteConfirm(null)}>Cancel</Button>
+            <Button variant="ghost" className="sm:mr-auto" onClick={() => setDefinitionDeleteConfirm(null)}>{__uiText("Cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() =>
@@ -3552,9 +3527,7 @@ export function Secrets() {
               }
               disabled={deleteDefinitionMutation.isPending}
             >
-              {deleteDefinitionMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Delete secret
-            </Button>
+              {deleteDefinitionMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}{__uiText("Delete secret")}{" "}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -3572,7 +3545,7 @@ export function Secrets() {
       <Dialog open={Boolean(removeVaultConfirm)} onOpenChange={(open) => !open && setRemoveVaultConfirm(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Remove {removeVaultConfirm?.displayName}</DialogTitle>
+            <DialogTitle>{__uiText("Remove")}{" "}{removeVaultConfirm?.displayName}</DialogTitle>
             <DialogDescription>
               This removes the vault from Paperclip only.{" "}
               {removeVaultConfirm?.provider === "aws_secrets_manager"
@@ -3582,7 +3555,7 @@ export function Secrets() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" className="sm:mr-auto" onClick={() => setRemoveVaultConfirm(null)}>Cancel</Button>
+            <Button variant="ghost" className="sm:mr-auto" onClick={() => setRemoveVaultConfirm(null)}>{__uiText("Cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() => removeVaultConfirm && removeVaultMutation.mutate(removeVaultConfirm.id)}
@@ -3650,8 +3623,7 @@ function SecretsFiltersPopover({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm">
-          <Filter className="mr-1 h-3.5 w-3.5" /> Filter
-        </Button>
+          <Filter className="mr-1 h-3.5 w-3.5" />{" "}{__uiText("Filter")}{" "}</Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-64 flex-col gap-4 p-3">
         <FilterChoices
@@ -3659,14 +3631,14 @@ function SecretsFiltersPopover({
           value={providedByFilter}
           onChange={onProvidedByChange}
           options={[
-            { value: "all", label: "Anyone" },
-            { value: "company", label: "Organization" },
+            { value: "all", label: __uiText("Anyone") },
+            { value: "company", label: __uiText("Organization") },
             { value: "user", label: "Each user" },
           ]}
         />
         {providers.length > 1 ? (
           <FilterChoices
-            label="Stored in"
+            label={__uiText("Stored in")}
             value={providerFilter}
             onChange={onProviderChange}
             options={[
@@ -3679,13 +3651,13 @@ function SecretsFiltersPopover({
           />
         ) : null}
         <FilterChoices
-          label="Status"
+          label={__uiText("Status")}
           value={statusFilter}
           onChange={onStatusChange}
           options={[
             { value: "current", label: "Active and disabled" },
             { value: "disabled", label: "Disabled only" },
-            { value: "archived", label: "Archived" },
+            { value: "archived", label: __uiText("Archived") },
           ]}
         />
       </PopoverContent>
@@ -3816,7 +3788,7 @@ export function ProviderVaultsTab({
   const builtInCount = secretCounts?.get("built-in:local_encrypted") ?? 0;
 
   return (
-    <section aria-label="Vaults" className="flex flex-col gap-4">
+    <section aria-label={__uiText("Vaults")} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-sm text-muted-foreground">
           Where secret values are kept. Paperclip encrypts them itself unless you connect a vault of your own.
@@ -3848,7 +3820,7 @@ export function ProviderVaultsTab({
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium">Paperclip</span>
-              {effectiveLocalDefaultId ? null : <Badge variant="secondary">Default</Badge>}
+              {effectiveLocalDefaultId ? null : <Badge variant="secondary">{__uiText("Default")}</Badge>}
             </div>
             <p className="text-xs text-muted-foreground">Encrypted and stored by Paperclip. Always available.</p>
           </div>
@@ -3921,21 +3893,21 @@ function ProviderVaultCard({
           <h3 className="text-sm font-medium">{config.displayName}</h3>
           <span className="text-sm text-muted-foreground">{providerName}</span>
           {isOverallDefault ? (
-            <Badge variant="secondary">Default</Badge>
+            <Badge variant="secondary">{__uiText("Default")}</Badge>
           ) : config.isDefault && config.provider !== "local_encrypted" ? (
             <Badge variant="outline" className="text-muted-foreground">Default for {providerName}</Badge>
           ) : null}
           {config.status === "disabled" ? (
-            <Badge variant="outline" className="text-muted-foreground">Disabled</Badge>
+            <Badge variant="outline" className="text-muted-foreground">{__uiText("Disabled")}</Badge>
           ) : config.status === "coming_soon" ? (
-            <Badge variant="outline" className="text-muted-foreground">Not available yet</Badge>
+            <Badge variant="outline" className="text-muted-foreground">{__uiText("Not available yet")}</Badge>
           ) : null}
         </div>
         {unavailable ? (
           <p className="text-xs text-muted-foreground">
             {config.status === "disabled"
-              ? "Secrets can't be stored in or read from this vault while it is disabled."
-              : "Paperclip can't store or read secrets here yet."}
+              ? __uiText("Secrets can't be stored in or read from this vault while it is disabled.")
+              : __uiText("Paperclip can't store or read secrets here yet.")}
           </p>
         ) : blockReason ? (
           <div className="flex flex-col gap-1 text-sm text-destructive" role="alert">
@@ -3943,9 +3915,7 @@ function ProviderVaultCard({
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {blockReason}
               <Button variant="outline" size="xs" className="text-foreground" onClick={onHealthCheck} disabled={pending}>
-                {pending ? <Loader2 className="animate-spin" /> : null}
-                Check again
-              </Button>
+                {pending ? <Loader2 className="animate-spin" /> : null}{__uiText("Check again")}{" "}</Button>
             </p>
             {details?.guidance?.length ? (
               <ul className="list-disc pl-9 text-xs">
@@ -4011,13 +3981,11 @@ function ProviderVaultCard({
           {config.status === "disabled" ? (
             onEnable ? (
               <DropdownMenuItem onSelect={onEnable}>
-                <CheckCircle2 className="h-4 w-4" /> Enable
-              </DropdownMenuItem>
+                <CheckCircle2 className="h-4 w-4" />{" "}{__uiText("Enable")}{" "}</DropdownMenuItem>
             ) : null
           ) : (
             <DropdownMenuItem onSelect={onDisable}>
-              <Ban className="h-4 w-4" /> Disable
-            </DropdownMenuItem>
+              <Ban className="h-4 w-4" />{" "}{__uiText("Disable")}{" "}</DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
             <Trash2 className="h-4 w-4" /> Remove vault
@@ -4196,7 +4164,7 @@ function CopyDetailsButton({ text }: { text: string }) {
   const { copied, failed, copy } = useCopyAction();
   return (
     <Button type="button" variant="ghost" size="sm" onClick={() => void copy(text)}>
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy"}
+      {copied ? __uiText("Copied") : failed ? __uiText("Copy failed") : __uiText("Copy")}
     </Button>
   );
 }
@@ -4237,7 +4205,7 @@ function AwsProviderVaultDiscoveryError({
         <div className="min-w-0 flex-1 space-y-2">
           <div>
             <p className="font-medium">
-              {isAccessDenied ? "AWS discovery needs ListSecrets permission" : "AWS discovery failed"}
+              {isAccessDenied ? "AWS discovery needs ListSecrets permission" : __uiText("AWS discovery failed")}
             </p>
             <p className="mt-1 leading-relaxed text-destructive/85">
               {isAccessDenied
@@ -4262,7 +4230,7 @@ function AwsProviderVaultDiscoveryError({
               <dd>{details?.operation ?? "secret_provider_config.discovery.preview"}</dd>
             </div>
             <div>
-              <dt className="font-medium">Provider</dt>
+              <dt className="font-medium">{__uiText("Provider")}</dt>
               <dd>{details?.provider ?? "aws_secrets_manager"}</dd>
             </div>
             <div>
@@ -4332,7 +4300,7 @@ function SecretCreateError({
         <div className="min-w-0 flex-1 space-y-2">
           <div>
             <p className="font-medium">
-              {isAccessDenied ? "AWS secret creation needs CreateSecret permission" : "AWS secret creation failed"}
+              {isAccessDenied ? "AWS secret creation needs CreateSecret permission" : __uiText("AWS secret creation failed")}
             </p>
             <p className="mt-1 leading-relaxed text-destructive/85">
               {details?.actionableMessage ?? message}
@@ -4446,7 +4414,7 @@ function TextField({
     <div>
       <label className="text-sm font-medium" htmlFor={id}>
         {label}
-        {required ? null : <span className="font-normal text-muted-foreground"> (optional)</span>}
+        {required ? null : <span className="font-normal text-muted-foreground">{" "}{__uiText("(optional)")}</span>}
       </label>
       <Input id={id} className="mt-1.5" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </div>
@@ -4470,7 +4438,7 @@ function CoverageInline({
   const coverageView = useQueryView(coverageQuery);
   const summary = coverageQuery.data;
   if (coverageQuery.isPending || coverageView.kind === "reconnecting") {
-    return compact ? null : <span className="text-muted-foreground">Loading…</span>;
+    return compact ? null : <span className="text-muted-foreground">{__uiText("Loading…")}</span>;
   }
   if (coverageView.kind === "error") return compact ? null : <span className="text-destructive">Coverage unavailable</span>;
   if (compact) {
@@ -4508,14 +4476,14 @@ function UserSecretDetailsTab({ definition }: { definition: UserSecretDefinition
   return (
     <dl className="flex flex-col text-sm">
       <DetailRow label="Provided by">Each user</DetailRow>
-      <DetailRow label="Description">
+      <DetailRow label={__uiText("Description")}>
         {definition.description ?? <span className="text-muted-foreground">—</span>}
       </DetailRow>
-      <DetailRow label="Instructions">
+      <DetailRow label={__uiText("Instructions")}>
         {definition.usageGuidance ?? <span className="text-muted-foreground">—</span>}
       </DetailRow>
-      <DetailRow label="Created">{formatRelative(definition.createdAt)}</DetailRow>
-      <DetailRow label="Updated">{formatRelative(definition.updatedAt)}</DetailRow>
+      <DetailRow label={__uiText("Created")}>{formatRelative(definition.createdAt)}</DetailRow>
+      <DetailRow label={__uiText("Updated")}>{formatRelative(definition.updatedAt)}</DetailRow>
     </dl>
   );
 }
@@ -4534,7 +4502,7 @@ function UserSecretCoverageTab({
   });
   const coverageView = useQueryView(coverageQuery);
   if (coverageQuery.isPending || coverageView.kind === "reconnecting") {
-    return <p className="text-sm text-muted-foreground">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">{__uiText("Loading…")}</p>;
   }
   if (coverageView.kind === "error" || !coverageQuery.data) {
     return <p className="text-sm text-muted-foreground">Member counts are unavailable right now.</p>;
@@ -4671,9 +4639,7 @@ function AgentAccessSection({
             </PopoverTrigger>
             <PopoverContent align="end" className="flex w-72 flex-col gap-3 p-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium" htmlFor="agent-access-agent">
-                  Agent
-                </label>
+                <label className="text-xs font-medium" htmlFor="agent-access-agent">{__uiText("Agent")}{" "}</label>
                 <AgentSelect
                   id="agent-access-agent"
                   agents={grantableAgents}
@@ -4720,7 +4686,7 @@ function AgentAccessSection({
         ) : null}
       </div>
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading agents…</p>
+        <p className="text-sm text-muted-foreground">{__uiText("Loading agents…")}</p>
       ) : unavailable ? (
         <p className="text-sm text-muted-foreground">
           The agent list is unavailable. Manage access from each agent&apos;s settings instead.
@@ -4753,7 +4719,7 @@ function AgentAccessSection({
       )}
       {accessError ? (
         <p className="text-xs text-destructive" role="alert">
-          {accessError}
+          {__uiText(accessError)}
         </p>
       ) : null}
       {!loading && !unavailable ? (
@@ -4792,8 +4758,8 @@ function SecretDetailsTab({
   );
   return (
     <dl className="flex flex-col text-sm">
-      <DetailRow label="Provided by">Organization</DetailRow>
-      <DetailRow label={linked ? "Linked from" : "Stored in"}>
+      <DetailRow label="Provided by">{__uiText("Organization")}</DetailRow>
+      <DetailRow label={linked ? "Linked from" : __uiText("Stored in")}>
         {onManageVaults ? (
           <button type="button" className="text-left hover:underline" onClick={onManageVaults}>
             {vault}
@@ -4818,15 +4784,15 @@ function SecretDetailsTab({
           ) : null}
         </DetailRow>
       ) : null}
-      <DetailRow label="Description">
+      <DetailRow label={__uiText("Description")}>
         {secret.description ?? <span className="text-muted-foreground">—</span>}
       </DetailRow>
       <DetailRow label={linked && !canWriteExternalValue ? "Reference changed" : "Value replaced"}>
         {formatRelative(secret.lastRotatedAt)}
         <span className="text-muted-foreground"> · version {secret.latestVersion}</span>
       </DetailRow>
-      <DetailRow label="Last used">{formatRelative(secret.lastResolvedAt)}</DetailRow>
-      <DetailRow label="Created">{formatRelative(secret.createdAt)}</DetailRow>
+      <DetailRow label={__uiText("Last used")}>{formatRelative(secret.lastResolvedAt)}</DetailRow>
+      <DetailRow label={__uiText("Created")}>{formatRelative(secret.createdAt)}</DetailRow>
     </dl>
   );
 }
@@ -4843,7 +4809,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 /** Every place the secret is set, including projects, environments and plugins. */
 export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindings: CompanySecretUsageBinding[] }) {
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">{__uiText("Loading…")}</p>;
   }
   if (bindings.length === 0) {
     return <p className="text-sm text-muted-foreground">Not set anywhere yet.</p>;
@@ -4931,7 +4897,7 @@ export function SecretEventsTab({
     consumerTypeLabel(event.consumerType);
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">{__uiText("Loading…")}</p>;
   }
   if (events.length === 0) {
     return <p className="text-sm text-muted-foreground">No activity yet. Each time an agent reads it, that shows here.</p>;

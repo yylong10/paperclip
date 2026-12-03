@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { connectionRemovalToast, GOOGLE_CONTENT_DELETION_NOTICE } from "@/features/connections/googleAccessRemoval";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { isGoogleWorkspaceConnectionConfig, isRetiredComposioConnection, RETIRED_COMPOSIO_MESSAGE } from "@paperclipai/shared";
@@ -132,8 +133,8 @@ export function Connections() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Connections" },
+      { label: __uiText("Plugins"), href: "/apps" },
+      { label: __uiText("Connections") },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -183,7 +184,7 @@ export function Connections() {
     },
     onError: (error) => {
       authorization.cancel();
-      pushToast({ title: "Couldn’t reach Paperclip Cloud", body: describeError(error).body, tone: "error" });
+      pushToast({ title: __uiText("Couldn’t reach Paperclip Cloud"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -207,7 +208,7 @@ export function Connections() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't delete the connection",
+        title: __uiText("Couldn't delete the connection"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -329,7 +330,7 @@ export function Connections() {
           onEnable={() => {
             authorization.reserve();
             const verificationUrl = connectorEnrollmentQuery.data?.verificationUrl;
-            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: "Couldn’t open sign-in", body: error.message, tone: "error" }));
+            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: __uiText("Couldn’t open sign-in"), body: error.message, tone: "error" }));
             else startConnectorEnrollment.mutate();
           }}
         />
@@ -345,7 +346,7 @@ export function Connections() {
         <div className="space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{__uiText("Connections")}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 The tools you’ve connected, and whether they’re working.
               </p>
@@ -409,12 +410,12 @@ export function Connections() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-2.5">Connection</th>
-                  <th className="px-4 py-2.5">Type</th>
+                  <th className="px-4 py-2.5">{__uiText("Connection")}</th>
+                  <th className="px-4 py-2.5">{__uiText("Type")}</th>
                   <th className="px-4 py-2.5">Connected by</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Actions</th>
-                  <th className="px-4 py-2.5">Last used</th>
+                  <th className="px-4 py-2.5">{__uiText("Status")}</th>
+                  <th className="px-4 py-2.5">{__uiText("Actions")}</th>
+                  <th className="px-4 py-2.5">{__uiText("Last used")}</th>
                   <th className="px-4 py-2.5" />
                 </tr>
               </thead>
@@ -488,7 +489,7 @@ export function Connections() {
                             STATUS_CLASS[status.tone],
                           )}
                         >
-                          {status.label}
+                          {__uiText(status.label)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -556,8 +557,7 @@ export function Connections() {
       >
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete {connectionToDelete?.appName ?? "this"} connection?
+            <AlertDialogTitle>{__uiText("Delete")}{" "}{connectionToDelete?.appName ?? "this"} connection?
             </AlertDialogTitle>
             <AlertDialogDescription>
               {connectionToDelete && connectionToDelete.remainingConnectionCount > 0
@@ -567,7 +567,7 @@ export function Connections() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteConnection.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteConnection.isPending}>{__uiText("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={!connectionToDelete || deleteConnection.isPending}
@@ -577,7 +577,7 @@ export function Connections() {
               }}
             >
               {deleteConnection.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {deleteConnection.isPending ? "Deleting..." : "Delete connection"}
+              {deleteConnection.isPending ? __uiText("Deleting...") : "Delete connection"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -620,10 +620,10 @@ function CloudConnectorEnrollmentBanner({
         <Cloud className="h-5 w-5 text-muted-foreground" />
         <div className="text-sm text-muted-foreground">
           {status?.status === "unreachable"
-            ? "Paperclip couldn’t reach Paperclip Cloud. Managed sign-in will be checked again shortly."
+            ? __uiText("Paperclip couldn’t reach Paperclip Cloud. Managed sign-in will be checked again shortly.")
             : status?.status === "misconfigured"
             ? "Paperclip Cloud settings on this instance are incomplete. Ask your instance administrator to finish them."
-            : "Paperclip Cloud enrollment status is unavailable."}
+            : __uiText("Paperclip Cloud enrollment status is unavailable.")}
         </div>
       </div>
     );
@@ -641,7 +641,7 @@ function CloudConnectorEnrollmentBanner({
       </div>
       <Button variant="outline" size="sm" disabled={busy} onClick={onEnable}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {status?.status === "pending" ? "Continue enrollment" : "Enable"}
+        {status?.status === "pending" ? "Continue enrollment" : __uiText("Enable")}
       </Button>
     </div>
   );
@@ -698,7 +698,7 @@ function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{__uiText("Connections")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           The tools you’ve connected, and whether they’re working.
         </p>
@@ -710,7 +710,7 @@ function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
         </div>
         <p className="mt-4 text-sm font-medium text-foreground">No connections yet.</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add one from <span className="font-medium text-foreground">Apps</span> to give your agents
+          Add one from <span className="font-medium text-foreground">{__uiText("Apps")}</span> to give your agents
           the tools they need.
         </p>
         <Button className="mt-6" onClick={onBrowse}>

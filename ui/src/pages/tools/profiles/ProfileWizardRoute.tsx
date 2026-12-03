@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect } from "react";
 import { useParams, useSearchParams } from "@/lib/router";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
@@ -29,8 +30,8 @@ export function ProfileWizardRoute({ mode }: { mode: "new" | "edit" }) {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Apps", href: "/apps" },
-      { label: "Access profiles", href: advancedTabHref("profiles") },
+      { label: __uiText("Apps"), href: "/apps" },
+      { label: __uiText("Access profiles"), href: advancedTabHref("profiles") },
       { label: mode === "edit" ? "Resume draft" : "New profile" },
     ]);
     return () => setBreadcrumbs([]);

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { Button } from "./ui/button";
@@ -13,8 +14,8 @@ export function OrgChartControls({ zoomIn, zoomOut, fit, children }: OrgChartAct
   return (
     <div className="org-chart-controls flex items-center gap-2" role="group" aria-label="Org chart controls">
       <div className="design-view-toggle" role="group" aria-label="Chart camera">
-        <Button variant="ghost" size="icon-sm" className="design-toolbar-icon" aria-label="Zoom out" title="Zoom out" onClick={zoomOut}><Minus className="size-4" /></Button>
-        <Button variant="ghost" size="icon-sm" className="design-toolbar-icon" aria-label="Zoom in" title="Zoom in" onClick={zoomIn}><Plus className="size-4" /></Button>
+        <Button variant="ghost" size="icon-sm" className="design-toolbar-icon" aria-label={__uiText("Zoom out")} title={__uiText("Zoom out")} onClick={zoomOut}><Minus className="size-4" /></Button>
+        <Button variant="ghost" size="icon-sm" className="design-toolbar-icon" aria-label={__uiText("Zoom in")} title={__uiText("Zoom in")} onClick={zoomIn}><Plus className="size-4" /></Button>
         <Button variant="ghost" size="icon-sm" className="design-toolbar-icon" aria-label="Fit chart to screen" title="Fit chart to screen" onClick={fit}><Maximize2 className="size-4" /></Button>
       </div>
       {children}

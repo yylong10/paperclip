@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { FILE_DROP_TARGET_ATTRIBUTE } from "@/lib/file-drop-target";
 import { TextAttachmentContext } from "@/context/TextAttachmentContext";
 import { isTextAttachment } from "@/lib/issue-attachments";
@@ -76,12 +77,12 @@ function AttachmentActions({
           <Maximize2 className="h-4 w-4" />
         </Button>
       ) : null}
-      <Button asChild variant="ghost" size="icon-sm" title="Open in new tab">
+      <Button asChild variant="ghost" size="icon-sm" title={__uiText("Open in new tab")}>
         <a href={attachmentOpenPath(attachment)} onClick={openInPanel} target="_blank" rel="noreferrer" aria-label={`Open ${filename}`}>
           <ExternalLink className="h-4 w-4" />
         </a>
       </Button>
-      <Button asChild variant="ghost" size="icon-sm" title="Download">
+      <Button asChild variant="ghost" size="icon-sm" title={__uiText("Download")}>
         <a href={attachmentDownloadPath(attachment)} aria-label={`Download ${filename}`}>
           <Download className="h-4 w-4" />
         </a>
@@ -148,7 +149,7 @@ function MarkdownAttachmentCard({
           <p className="px-1 py-2 text-xs text-destructive">Could not load markdown preview.</p>
         ) : (
           <FoldCurtain>
-            <MarkdownBody replayContent="work" className="paperclip-edit-in-place-content min-h-(--sz-220px) text-sm leading-7" softBreaks={false}>
+            <MarkdownBody className="paperclip-edit-in-place-content min-h-(--sz-220px) text-sm leading-7" softBreaks={false}>
               {data ?? ""}
             </MarkdownBody>
           </FoldCurtain>
@@ -282,14 +283,14 @@ export function IssueAttachmentsSection({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Paperclip className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-          <h3 className="text-sm font-medium text-muted-foreground">Attachments</h3>
+          <h3 className="text-sm font-medium text-muted-foreground">{__uiText("Attachments")}</h3>
           <span className="text-xs text-muted-foreground">{attachments.length}</span>
         </div>
         {uploadButton}
       </div>
 
       {error && (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{__uiText(error)}</p>
       )}
 
       {imageAttachments.length > 0 && (
@@ -323,9 +324,7 @@ export function IssueAttachmentsSection({
                         confirmDelete(attachment.id);
                       }}
                       disabled={deletePending}
-                    >
-                      Yes
-                    </button>
+                    >{__uiText("Yes")}{" "}</button>
                     <button
                       type="button"
                       className="rounded bg-muted px-2 py-0.5 text-xs hover:bg-muted/80"
@@ -333,9 +332,7 @@ export function IssueAttachmentsSection({
                         event.stopPropagation();
                         setConfirmDeleteId(null);
                       }}
-                    >
-                      No
-                    </button>
+                    >{__uiText("No")}{" "}</button>
                   </div>
                 </div>
               ) : onDelete ? (
@@ -400,11 +397,9 @@ export function IssueAttachmentsSection({
         <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3">
           <p className="text-sm font-medium text-destructive">Delete this attachment? This cannot be undone.</p>
           <div className="flex shrink-0 items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteId(null)} disabled={deletePending}>
-              Cancel
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteId(null)} disabled={deletePending}>{__uiText("Cancel")}{" "}</Button>
             <Button variant="destructive" size="sm" onClick={() => confirmDelete(confirmDeleteId)} disabled={deletePending}>
-              {deletePending ? "Deleting..." : "Delete"}
+              {deletePending ? __uiText("Deleting...") : __uiText("Delete")}
             </Button>
           </div>
         </div>

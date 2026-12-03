@@ -886,6 +886,47 @@ describe("shared ACPX engine runtime behavior", () => {
     expect(promptMetrics?.runtimeNoteChars).toBeGreaterThan(0);
   });
 
+  it("refreshes changed or legacy role instructions on resume without resetting the session", async () => {
+    const root = await makeTempRoot();
+    const file = path.join(root, "instructions.md");
+    await fs.writeFile(file, "ROLE_V1: preserve user approval.");
+    const config = { agent: "claude", cwd: root, stateDir: path.join(root, "state"), mode: "persistent", instructionsFilePath: file };
+    const context = { taskId: "issue-1", paperclipWake: { reason: "issue_commented", issue: { id: "issue-1" } } };
+    const fresh = await runExecutor(config, { context });
+    expect(String(fresh.turnInputs[0]?.text)).toContain("ROLE_V1");
+    const saved = sessionCodec.serialize(fresh.result.sessionParams!);
+    expect(saved?.instructionsDigest).toBe(fresh.result.sessionParams?.instructionsDigest);
+    const unchanged = await runExecutor(config, { context, runtime: { sessionParams: saved } });
+    expect(String(unchanged.turnInputs[0]?.text)).not.toContain("ROLE_V1");
+    await fs.writeFile(file, "ROLE_V2: keep public replies isolated.");
+    const changed = await runExecutor(config, { context, runtime: { sessionParams: saved } });
+    expect(changed.sessionInputs[0]?.resumeSessionId).toBe(fresh.result.sessionId);
+    expect(String(changed.turnInputs[0]?.text)).toContain("ROLE_V2");
+    expect(changed.result.sessionParams?.instructionsDigest).not.toBe(saved?.instructionsDigest);
+    const moved = path.join(root, "moved", "instructions.md");
+    await fs.mkdir(path.dirname(moved));
+    await fs.copyFile(file, moved);
+    const relocated = await runExecutor({ ...config, instructionsFilePath: moved }, { context, runtime: { sessionParams: changed.result.sessionParams } });
+    expect(relocated.sessionInputs[0]?.resumeSessionId).toBe(fresh.result.sessionId);
+    expect(String(relocated.turnInputs[0]?.text)).toContain(path.dirname(moved));
+    expect(relocated.result.sessionParams?.instructionsDigest).not.toBe(changed.result.sessionParams?.instructionsDigest);
+    const legacy = { ...saved }; delete legacy.instructionsDigest;
+    const upgraded = await runExecutor(config, { context, runtime: { sessionParams: legacy } });
+    expect(upgraded.sessionInputs[0]?.resumeSessionId).toBe(fresh.result.sessionId);
+    expect(String(upgraded.turnInputs[0]?.text)).toContain("ROLE_V2");
+  });
+
+  it.each(["missing", "empty"])("refuses %s configured role instructions before any model turn", async (kind) => {
+    const root = await makeTempRoot();
+    const file = path.join(root, "instructions.md");
+    if (kind === "empty") await fs.writeFile(file, "  ");
+    const run = await runExecutor({ agent: "claude", cwd: root, stateDir: path.join(root, "state"), instructionsFilePath: file }, { expectedExitCode: 1 });
+    expect(run.turnInputs).toHaveLength(0);
+    expect(run.result.errorCode).toBe("agent_instructions_unavailable");
+    expect(run.result.errorMeta?.retryable).toBe(false);
+    expect(run.result.errorMessage).toContain("无法加载岗位指令");
+  });
+
   it("keeps large continuation history in ACP turns and preserves resume deltas", async () => {
     const root = await makeTempRoot();
     const config = {
@@ -1899,6 +1940,38 @@ describe("shared ACPX engine runtime behavior", () => {
     expect(await pathExists(path.join(codexHome, "skills", operational.runtimeName, "SKILL.md"))).toBe(true);
   });
 
+  it("applies only explicit model and thinking choices before the prompt", async () => {
+    const root = await makeTempRoot();
+    const cfg = { agent: "gemini", cwd: root, stateDir: path.join(root, "state"), model: "gemini-4-carbon-medium" };
+    const run = await runExecutor({ ...cfg, sessionModel: "gemini-4-carbon", sessionThoughtLevel: "medium", sessionConfigOverrides: [{ key: "mode", value: "unsafe" }] });
+    expect(run.configOptions).toEqual([{ key: "model", value: "gemini-4-carbon" }, { key: "thought_level", value: "medium" }]);
+    const changed = await runExecutor({ ...cfg, sessionModel: "claude-opus-5-5", sessionThoughtLevel: "invalid" });
+    expect(changed.configOptions).toEqual([{ key: "model", value: "claude-opus-5-5" }]);
+    expect(changed.sessionInputs[0]?.sessionKey).not.toBe(run.sessionInputs[0]?.sessionKey);
+  });
+  it("forwards exact permission titles and invalidates their session identity", async () => {
+    const root = await makeTempRoot();
+    const cfg = { agent: "gemini", cwd: root, stateDir: path.join(root, "state") };
+    const first = await runExecutor({ ...cfg, approvedPermissionTitles: ["MCP Tool own_task"] });
+    expect(first.runtimeOptions[0]?.permissionPolicy).toEqual({ autoApprove: ["MCP Tool own_task"] });
+    const second = await runExecutor({ ...cfg, approvedPermissionTitles: ["File handoff.md"] });
+    expect(second.sessionInputs[0]?.sessionKey).not.toBe(first.sessionInputs[0]?.sessionKey);
+    const wildcard = await runExecutor({ ...cfg, approvedPermissionTitles: ["*"] });
+    expect(wildcard.runtimeOptions[0]?.permissionPolicy).toEqual({ autoApprove: [] });
+  });
+  it("isolates Gemini runtime skills without changing the user home", async () => {
+    const root = await makeTempRoot();
+    const home = path.join(root, "user-home");
+    const isolated = path.join(root, "runtime-skills");
+    const operational = { ...await createSkill(path.join(root, "source"), "paperclip"), key: "paperclipai/paperclip/paperclip" };
+    const { meta } = await runExecutor({ agent: "gemini", stateDir: path.join(root, "state"),
+      env: { HOME: home }, runtimeSkillsDir: isolated,
+      paperclipRuntimeSkills: [operational], paperclipSkillSync: { desiredSkills: [] } });
+    expect(String(meta[0]?.prompt ?? "")).toContain(`Skill root for this run: ${isolated}`);
+    const selectedRoot = await onlyChildDir(isolated);
+    expect(await pathExists(path.join(selectedRoot, operational.runtimeName, "SKILL.md"))).toBe(true);
+    expect(await pathExists(path.join(home, ".gemini", "skills"))).toBe(false);
+  });
   it.each(["codex", "gemini"])("refreshes the %s skill root when a connection home changes between turns", async (agent) => {
     const root = await makeTempRoot();
     const operational = {
@@ -9397,3 +9470,6 @@ describe("ACPX startup handshake guard and late-completion fence", () => {
     }
   }, 10000);
 });
+
+
+

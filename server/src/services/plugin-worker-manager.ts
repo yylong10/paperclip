@@ -3065,6 +3065,9 @@ export function createPluginWorkerHandle(
         return;
       }
 
+      if(!allowedCompanyId&&!proactiveCompanyScopes.has(companyId)){
+        log.warn({method:notification.method,companyId},'dropping unscoped plugin stream notification');return;
+      }
       // Track open channels so we can emit synthetic close on crash
       if (notification.method === "streams.open") {
         const ch = String(params.channel ?? "");

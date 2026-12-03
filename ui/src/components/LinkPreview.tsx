@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PreviewCard } from "@base-ui/react/preview-card";
@@ -31,7 +32,7 @@ function PreviewCardContents({ target, preview, loading }: { target: LinkPreview
       <p className="m-0 text-sm font-medium leading-snug">{preview.title}</p>
       {(preview.author || updated) ? <p className="m-0 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {preview.author ? <span>{preview.author}</span> : null}
-        {updated ? <span>Updated <time className="font-mono" dateTime={updated} title={new Date(updated).toLocaleString()}>{timeAgo(updated)}</time></span> : null}
+        {updated ? <span>{__uiText("Updated")}{" "}<time className="font-mono" dateTime={updated} title={new Date(updated).toLocaleString()}>{timeAgo(updated)}</time></span> : null}
       </p> : null}
     </> : loading ? <p className="m-0 text-sm text-muted-foreground" role="status">Loading pull request…</p> : null}
     <span className="break-all font-mono text-xs text-muted-foreground">{target.canonicalUrl}</span>

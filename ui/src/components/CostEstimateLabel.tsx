@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CostByAgent } from "@paperclipai/shared";
 import { Badge } from "./ui/badge";
 
@@ -14,7 +15,7 @@ export function CostEstimateLabel({
       className="font-normal text-muted-foreground"
       title={`${estimatedEventCount} estimated ${estimatedEventCount === 1 ? "charge" : "charges"}. Calculated from token usage and published rates; provider bills may differ.`}
     >
-      {allEstimated ? "Estimated" : "Partially estimated"}
+      {allEstimated ? __uiText("Estimated") : __uiText("Partially estimated")}
     </Badge>
   );
 }

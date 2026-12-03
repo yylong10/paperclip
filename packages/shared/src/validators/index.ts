@@ -424,7 +424,6 @@ export {
 } from "./document-annotation.js";
 
 export {
-  MAX_ISSUE_KV_LABELS,
   createIssueSchema,
   issueSummariesQuerySchema,
   issueChatBootstrapQuerySchema,

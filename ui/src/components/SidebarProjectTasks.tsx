@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Folder, FolderOpen } from "lucide-react";
@@ -41,11 +42,11 @@ export function SidebarProjectTasks({ project, userId, renderRow, className, ren
       </button>
     )}
     {expanded && <div id={contentId} className="design-sidebar-primary ms-2">
-      {isPending ? <p className="px-3 py-2 text-xs text-muted-foreground" role="status">Loading tasks…</p>
-        : error ? <p className="px-3 py-2 text-xs text-muted-foreground" role="alert">Couldn’t load tasks.</p>
+      {isPending ? <p className="px-3 py-2 text-xs text-muted-foreground" role="status">{__uiText("Loading tasks…")}</p>
+        : error ? <p className="px-3 py-2 text-xs text-muted-foreground" role="alert">{__uiText("Couldn’t load tasks.")}</p>
           : tasks?.length ? tasks.map(task => <div key={task.id}>{renderTask ? renderTask(task)
             : <RecentTaskNavItem className="design-sidebar-item" task={task} label={task.title} iconNode={<StatusIcon {...taskStatusIconProps(task)} />} />}</div>)
-            : <p className="px-3 py-2 text-xs text-muted-foreground">No tasks yet.</p>}
+            : <p className="px-3 py-2 text-xs text-muted-foreground">{__uiText("No tasks yet.")}</p>}
     </div>}
   </div>;
 }

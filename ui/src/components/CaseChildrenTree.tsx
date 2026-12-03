@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link, useCaseHref } from "@/lib/router";
@@ -64,8 +65,7 @@ export function CaseChildrenTree({
           className="h-7 gap-1 px-2 text-xs text-muted-foreground"
           onClick={() => setExpanded(true)}
         >
-          <ChevronDown className="h-3.5 w-3.5" />
-          Show {hiddenCount} more
+          <ChevronDown className="h-3.5 w-3.5" />{__uiText("Show")}{" "}{hiddenCount} more
         </Button>
       ) : null}
     </div>

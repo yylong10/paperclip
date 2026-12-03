@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2, Users } from "lucide-react";
@@ -204,7 +205,7 @@ export function AgentsUsingSkillDialog({
       const message = error instanceof Error ? error.message : "Failed to update agent skills.";
       toast?.pushToast({
         tone: "error",
-        title: "Update failed",
+        title: __uiText("Update failed"),
         body: message.includes("403") ? "You don't have permission to change this agent's skills." : message,
       });
     },
@@ -387,11 +388,9 @@ function AgentRow({
               disabled={busy}
               aria-label={`Confirm removing this skill from ${agent.name}`}
             >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Remove"}
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : __uiText("Remove")}
             </Button>
-            <Button variant="ghost" size="sm" onClick={onCancelRemove} disabled={busy}>
-              Cancel
-            </Button>
+            <Button variant="ghost" size="sm" onClick={onCancelRemove} disabled={busy}>{__uiText("Cancel")}{" "}</Button>
           </div>
         ) : (
           <Button

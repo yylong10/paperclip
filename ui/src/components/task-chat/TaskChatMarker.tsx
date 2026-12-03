@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, CircleDot, FoldVertical, OctagonX, Square, Flag, KeyRound } from "lucide-react";
@@ -60,7 +61,7 @@ export function TaskChatMarker({
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button asChild variant="outline" size="sm"><Link to={settingsHref}>Change AI connection</Link></Button>
-            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>View run</Link></Button>}
+            {item.runHref && <Button asChild variant="ghost" size="sm"><Link to={item.runHref}>{__uiText("View run")}</Link></Button>}
           </div>
         </div>
       </div>
@@ -109,7 +110,7 @@ export function TaskChatMarker({
               disabled={tryAgainPending}
               data-testid="task-chat-run-failed-try-again"
             >
-              {tryAgainPending ? "Trying again..." : "Try again"}
+              {tryAgainPending ? __uiText("Trying again...") : __uiText("Try again")}
             </Button>
           ) : null}
         </div>
@@ -133,7 +134,7 @@ export function TaskChatMarker({
                 ) : null}
                 {item.runHref ? (
                   <Button asChild variant="ghost" size="xs">
-                    <Link to={item.runHref}>View run</Link>
+                    <Link to={item.runHref}>{__uiText("View run")}</Link>
                   </Button>
                 ) : null}
                 {onTryAgain ? (
@@ -144,7 +145,7 @@ export function TaskChatMarker({
                     disabled={tryAgainPending}
                     data-testid="task-chat-run-failed-try-again"
                   >
-                    {tryAgainPending ? "Trying again..." : "Try again"}
+                    {tryAgainPending ? __uiText("Trying again...") : __uiText("Try again")}
                   </Button>
                 ) : null}
               </div>
@@ -183,7 +184,7 @@ export function TaskChatMarker({
             disabled={tryAgainPending}
             data-testid="task-chat-run-failed-try-again"
           >
-            {tryAgainPending ? "Trying again..." : "Try again"}
+            {tryAgainPending ? __uiText("Trying again...") : __uiText("Try again")}
           </Button>
         ) : null}
       </span>

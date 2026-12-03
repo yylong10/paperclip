@@ -1,15 +1,15 @@
+import { currentUiLanguage } from "./i18n/ui-text";
 import { VoiceCallProvider } from "./components/voice/VoiceCallProvider";
 import { useAccountIdentity } from "./api/companies-query";
 import * as React from "react";
 import { StrictMode, useEffect } from "react";
 import * as ReactDOM from "react-dom";
-import { BrowserRouter } from "@/lib/router";
+import { BrowserRouter, useLocation } from "@/lib/router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { SentryGate } from "./components/SentryGate";
 import { ProductAnalyticsGate } from "./components/ProductAnalyticsGate";
-import { ReplayWorkContentVisibility } from "./lib/analytics/replay-work-content";
 import { CompanyProvider, useCompany } from "./context/CompanyContext";
 import { LinkPreviewProvider } from "./context/LinkPreviewContext";
 import { LiveUpdatesProvider } from "./context/LiveUpdatesProvider";
@@ -41,6 +41,7 @@ import { hasPendingWrites, subscribePendingWrites } from "./lib/reload-safety";
 import "@mdxeditor/editor/style.css";
 import "./index.css";
 
+document.documentElement.lang = currentUiLanguage;
 initPluginBridge(React, ReactDOM);
 
 // React 19.2 emits an unbounded stream of performance.measure() entries for its
@@ -111,7 +112,8 @@ window.addEventListener("load", () => {
 
 function CompanyAwareBreadcrumbProvider({ children }: { children: React.ReactNode }) {
   const { selectedCompany } = useCompany();
-  return <BreadcrumbProvider companyName={selectedCompany?.name ?? null}>{children}</BreadcrumbProvider>;
+  const { pathname } = useLocation();
+  return <BreadcrumbProvider pathname={pathname} companyPrefix={selectedCompany?.issuePrefix} companyName={selectedCompany?.name ?? null}>{children}</BreadcrumbProvider>;
 }
 
 function CompanyVoiceCalls({ children }: { children: React.ReactNode }) {
@@ -138,7 +140,6 @@ getOrCreatePaperclipReactRoot(window, rootElement).render(
         <ThemeProvider>
           <BrowserRouter>
             <CompanyProvider>
-              <ReplayWorkContentVisibility />
               <EditorAutocompleteProvider>
                 <ToastProvider>
                   <MutationErrorToastBridge />
@@ -170,3 +171,4 @@ getOrCreatePaperclipReactRoot(window, rootElement).render(
     </AppErrorBoundary>
   </StrictMode>
 );
+

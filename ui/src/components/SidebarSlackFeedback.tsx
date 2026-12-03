@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CloudStackPortfolio } from "@/api/cloud";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
@@ -24,16 +25,16 @@ export function SidebarSlackFeedback({ feedback, className }: {
       </Tooltip>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Your private Slack channel</DialogTitle>
+          <DialogTitle>{__uiText("Your private Slack channel")}</DialogTitle>
           <DialogDescription>
             {"message" in feedback ? feedback.message : "Open your shared channel to talk with the Paperclip team. If you still need to join, check your organization owner’s inbox for the Slack invitation."}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           {"href" in feedback ? (
-            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">Open Slack channel</a></Button>
+            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">{__uiText("Open Slack channel")}</a></Button>
           ) : (
-            <DialogClose asChild><Button>Got it</Button></DialogClose>
+            <DialogClose asChild><Button>{__uiText("Got it")}</Button></DialogClose>
           )}
         </DialogFooter>
       </DialogContent>

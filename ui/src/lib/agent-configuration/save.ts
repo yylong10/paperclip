@@ -1,3 +1,4 @@
+import { isAbsoluteInstructionRoot } from "../instruction-paths";
 import type { AgentConfigurationDocument, AgentConfigurationInput, AgentConfigurationWarning } from "@paperclipai/shared";
 import { agentsApi } from "../../api/agents";
 import { secretsApi } from "../../api/secrets";
@@ -22,7 +23,7 @@ function planInstructions(snapshot: AgentConfigurationSnapshot, document: AgentC
   if (equal(previous, next)) return;
   if (!snapshot.bundle.editable && !next.mode) throw new Error("Choose managed or external instructions mode before adding files.");
   if (next.mode === null && previous.mode !== null) throw new Error("Choose managed or external instructions mode.");
-  if (next.mode === "external" && !next.rootPath?.startsWith("/")) throw new Error("External instructions require an absolute rootPath.");
+  if (next.mode === "external" && !isAbsoluteInstructionRoot(next.rootPath ?? "")) throw new Error("External instructions require an absolute rootPath.");
   if (Object.hasOwn(previous.files, next.entryFile) && !Object.hasOwn(next.files, next.entryFile)) throw new Error("The instructions entry file cannot be removed.");
   for (const path of Object.keys(next.files)) {
     const existing = snapshot.bundle.files.find(file => file.path === path);

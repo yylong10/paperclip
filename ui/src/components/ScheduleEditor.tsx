@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,8 +12,8 @@ const PRESETS: { value: SchedulePreset; label: string }[] = [
   { value: "every_hour", label: "Every hour" },
   { value: "every_day", label: "Every day" },
   { value: "weekdays", label: "Weekdays" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
+  { value: "weekly", label: __uiText("Weekly") },
+  { value: "monthly", label: __uiText("Monthly") },
   { value: "custom", label: "Custom (cron)" },
 ];
 
@@ -178,7 +179,7 @@ export function getScheduleCronValidation(cron: string): {
   if (!parseCronExpression(trimmed)) {
     return {
       valid: false,
-      message: "Cron fields must use valid numbers, ranges, lists, wildcards, or steps.",
+      message: __uiText("Cron fields must use valid numbers, ranges, lists, wildcards, or steps."),
       nextFires: [],
     };
   }
@@ -283,7 +284,7 @@ export function ScheduleEditor({
               }
             }}
             placeholder="0 10 * * *"
-            aria-label="Cron expression"
+            aria-label={__uiText("Cron expression")}
             aria-invalid={!customValidation.valid}
             className="font-mono text-sm"
           />

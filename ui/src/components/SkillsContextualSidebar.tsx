@@ -1,5 +1,6 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { GithubIcon } from "@/components/icons/github-icon";
-import { Compass, Library, PencilRuler } from "lucide-react";
+import { Compass, WandSparkles, PencilRuler } from "lucide-react";
 import { useLocation } from "@/lib/router";
 import {
   resolveSkillsNavigationView,
@@ -24,28 +25,28 @@ export function SkillsContextualSidebar() {
   return (
     <ContextualSidebarFrame
       surface="skills"
-      title="Skills"
-      icon={Library}
+      title={__uiText("Skills")}
+      icon={WandSparkles}
       fallbackTo="/dashboard"
       showHeader={false}
       className="border-r border-border bg-background"
     >
       <nav
-        aria-label="Skills"
+        aria-label={__uiText("Skills")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
         <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
           <SidebarNavItem
             to={SKILLS_NAVIGATION_HREFS.installed}
-            label="Installed"
-            icon={Library}
+            label={__uiText("Installed")}
+            icon={WandSparkles}
             active={activeView === "installed"}
             end
           />
           <SidebarNavItem
             to={SKILLS_NAVIGATION_HREFS.discover}
-            label="Discover"
+            label={__uiText("Discover")}
             icon={Compass}
             active={activeView === "discover"}
             end
@@ -69,7 +70,7 @@ export function SkillsContextualSidebar() {
           <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
             <SidebarNavItem
               to={SKILLS_NAVIGATION_HREFS.authored}
-              label="My Skills"
+              label={__uiText("My Skills")}
               icon={PencilRuler}
               active={activeView === "authored"}
             />

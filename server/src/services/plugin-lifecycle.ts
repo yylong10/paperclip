@@ -1,3 +1,4 @@
+import { hasExactCapabilityApproval } from "./upgrade-capability-approval.js";
 /**
  * PluginLifecycleManager — state-machine controller for plugin status
  * transitions and worker process coordination.
@@ -185,7 +186,7 @@ export interface PluginLifecycleManager {
    * If the upgrade adds new capabilities, transitions to `upgrade_pending`.
    * Otherwise, transitions to `ready` directly.
    */
-  upgrade(pluginId: string, version?: string): Promise<PluginRecord>;
+  upgrade(pluginId: string, version?: string, approvedCapabilities?: string[]): Promise<PluginRecord>;
 
   /**
    * Start the worker process for a plugin that is already in `ready` state.
@@ -654,7 +655,7 @@ export function pluginLifecycleManager(
      * @returns The updated `PluginRecord`.
      * @throws {BadRequest} If the plugin is not in a ready or upgrade_pending state.
      */
-    async upgrade(pluginId: string, version?: string): Promise<PluginRecord> {
+    async upgrade(pluginId: string, version?: string, approvedCapabilities?: string[]): Promise<PluginRecord> {
       const plugin = await requirePlugin(pluginId);
 
       // Can only upgrade plugins that are ready or already in upgrade_pending
@@ -674,7 +675,7 @@ export function pluginLifecycleManager(
 
       // 1. Download and validate new package via loader
       const { oldManifest, newManifest, discovered } =
-        await pluginLoaderInstance.upgradePlugin(pluginId, { version });
+        await pluginLoaderInstance.upgradePlugin(pluginId, { version, approvedCapabilities });
 
       log.info(
         {
@@ -692,7 +693,7 @@ export function pluginLifecycleManager(
       );
 
       // 3. Transition state
-      if (addedCaps.length > 0) {
+      if (addedCaps.length > 0 && !hasExactCapabilityApproval(addedCaps, approvedCapabilities)) {
         // New capabilities require operator approval — worker stays stopped
         log.info(
           { pluginId, pluginKey: plugin.pluginKey, addedCaps },

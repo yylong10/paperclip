@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CompanySecret, EnvBinding, RoutineEnvConfig, RoutineTrigger, RoutineVariable } from "@paperclipai/shared";
 import { GitBranch, Plus, Webhook, X } from "lucide-react";
@@ -205,7 +206,7 @@ export function RoutineEditDialog({
           }}
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor={titleId}>Title</Label>
+            <Label htmlFor={titleId}>{__uiText("Title")}</Label>
             <Input
               id={titleId}
               value={draft.title}
@@ -216,7 +217,7 @@ export function RoutineEditDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Instructions</Label>
+            <Label>{__uiText("Instructions")}</Label>
             {/* The frame owns the border and the drag handle; the editor scrolls inside it. */}
             <div
               className="h-48 min-h-32 resize-y overflow-y-auto rounded-md border border-border px-3 py-2 focus-within:border-ring"
@@ -265,7 +266,7 @@ export function RoutineEditDialog({
                         setDraft((current) => (current.schedule ? { ...current, schedule: { ...current.schedule, timezone } } : current))
                       }
                     >
-                      <SelectTrigger className="w-48" aria-label="Time zone">
+                      <SelectTrigger className="w-48" aria-label={__uiText("Time zone")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -305,11 +306,11 @@ export function RoutineEditDialog({
 
           {onOpenWebhook ? (
             <div className="flex flex-col gap-2">
-              <Label>Webhooks</Label>
+              <Label>{__uiText("Webhooks")}</Label>
               {removedWebhooks.map((trigger) => (
                 <p key={trigger.id} role="status" className="flex max-w-md items-center gap-2 text-sm text-muted-foreground">
                   <span className="min-w-0 flex-1 truncate">{webhookTitle(trigger)} removed.</span>
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreWebhook?.(trigger)}>Undo</Button>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreWebhook?.(trigger)}>{__uiText("Undo")}</Button>
                 </p>
               ))}
               {webhooks.length > 0 ? (
@@ -357,14 +358,14 @@ export function RoutineEditDialog({
 
           <div className="flex max-w-xs flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Default agent</Label>
+              <Label>{__uiText("Default agent")}</Label>
               <InlineEntitySelector
                 value={draft.assigneeAgentId}
                 options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
-                placeholder="Choose an agent"
+                placeholder={__uiText("Choose an agent")}
                 noneLabel="No default agent"
-                searchPlaceholder="Search agents…"
-                emptyMessage="No agents found."
+                searchPlaceholder={__uiText("Search agents…")}
+                emptyMessage={__uiText("No agents found.")}
                 disablePortal
                 className="h-9 w-full justify-start"
                 onChange={(assigneeAgentId) => patch({ assigneeAgentId })}
@@ -376,7 +377,7 @@ export function RoutineEditDialog({
                       <span className="truncate">{agent.name}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Choose an agent</span>
+                    <span className="text-muted-foreground">{__uiText("Choose an agent")}</span>
                   );
                 }}
                 renderOption={(option) => {
@@ -392,14 +393,14 @@ export function RoutineEditDialog({
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Project</Label>
+              <Label>{__uiText("Project")}</Label>
               <InlineEntitySelector
                 value={draft.projectId}
                 options={projects.map((project) => ({ id: project.id, label: project.name }))}
-                placeholder="No project"
+                placeholder={__uiText("No project")}
                 noneLabel="No project"
-                searchPlaceholder="Search projects…"
-                emptyMessage="No projects found."
+                searchPlaceholder={__uiText("Search projects…")}
+                emptyMessage={__uiText("No projects found.")}
                 disablePortal
                 className="h-9 w-full justify-start"
                 onChange={(projectId) => patch({ projectId })}
@@ -411,7 +412,7 @@ export function RoutineEditDialog({
                       <span className="truncate">{project.name}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">No project</span>
+                    <span className="text-muted-foreground">{__uiText("No project")}</span>
                   );
                 }}
                 renderOption={(option) => {
@@ -490,7 +491,7 @@ export function RoutineEditDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Secrets</Label>
+            <Label>{__uiText("Secrets")}</Label>
             {secretsOpen ? (
               <EnvironmentVariablesEditor
                 ref={secretsRef}
@@ -506,9 +507,7 @@ export function RoutineEditDialog({
               />
             ) : (
               <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setSecretsOpen(true)}>
-                <Plus className="h-3.5 w-3.5" />
-                Add secret
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{__uiText("Add secret")}{" "}</Button>
             )}
           </div>
         </form>
@@ -518,8 +517,8 @@ export function RoutineEditDialog({
             <>
               <p className="text-sm" role="alert">Discard your changes?</p>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" onClick={() => setConfirmingDiscard(false)}>Keep editing</Button>
-                <Button variant="destructive" onClick={() => onOpenChange(false)}>Discard</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDiscard(false)}>{__uiText("Keep editing")}</Button>
+                <Button variant="destructive" onClick={() => onOpenChange(false)}>{__uiText("Discard")}</Button>
               </div>
             </>
           ) : saveConflict ? (
@@ -531,11 +530,11 @@ export function RoutineEditDialog({
             </>
           ) : (
             <>
-              <Button variant="ghost" onClick={requestClose} disabled={saving}>Cancel</Button>
+              <Button variant="ghost" onClick={requestClose} disabled={saving}>{__uiText("Cancel")}</Button>
               <div className="flex min-w-0 items-center gap-3">
-                {error ? <p className="min-w-0 text-sm text-destructive" role="alert">{error}</p> : null}
+                {error ? <p className="min-w-0 text-sm text-destructive" role="alert">{__uiText(error)}</p> : null}
                 <Button type="submit" form={`${titleId}-form`} disabled={!canSave}>
-                  {saving ? "Saving…" : mode === "create" ? "Create routine" : "Save changes"}
+                  {saving ? __uiText("Saving…") : mode === "create" ? "Create routine" : __uiText("Save changes")}
                 </Button>
               </div>
             </>

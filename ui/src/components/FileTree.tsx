@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "../lib/utils";
@@ -217,12 +218,12 @@ export function parseFrontmatter(content: string): { data: FrontmatterData; body
 
 export const FRONTMATTER_FIELD_LABELS: Record<string, string> = {
   name: "Name",
-  title: "Title",
+  title: __uiText("Title"),
   kind: "Kind",
   reportsTo: "Reports to",
   skills: "Skills",
   status: "Status",
-  description: "Description",
+  description: __uiText("Description"),
   priority: "Priority",
   assignee: "Responsible",
   project: "Project",
@@ -292,7 +293,7 @@ export function FileTree({
   loading = false,
   error,
   empty,
-  ariaLabel = "Files",
+  ariaLabel = __uiText("Files"),
 }: FileTreeProps) {
   const effectiveCheckedFiles = checkedFiles ?? new Set<string>();
   const visibleNodes = useMemo(
@@ -383,15 +384,11 @@ export function FileTree({
                 "px-2.5",
                 statusBadge.error ?? statusBadgeDefault,
               )}
-            >
-              error
-            </Badge>
+            >{__uiText("error")}{" "}</Badge>
             <span className="min-w-0 text-destructive">{describeError(new Error(error.message)).body}</span>
           </div>
           {error.retry && (
-            <Button type="button" size="xs" variant="outline" onClick={error.retry}>
-              Retry
-            </Button>
+            <Button type="button" size="xs" variant="outline" onClick={error.retry}>{__uiText("Retry")}{" "}</Button>
           )}
         </div>
       </div>
@@ -402,7 +399,7 @@ export function FileTree({
     return (
       <div aria-label={ariaLabel} role="tree" className="p-3">
         <div className="rounded-md border border-dashed border-border px-4 py-8 text-center">
-          <div className="text-sm font-medium">{empty?.title ?? "No files"}</div>
+          <div className="text-sm font-medium">{empty?.title ?? __uiText("No files")}</div>
           <div className="mt-1 text-xs text-muted-foreground">
             {empty?.description ?? "Files will appear here when they are available."}
           </div>

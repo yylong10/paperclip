@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CSSProperties } from "react";
 import { resolveTaskStatusPresentation, type TaskStatusPresentationInput } from "../lib/task-status-presentation";
 import { cn } from "../lib/utils";
@@ -20,7 +21,7 @@ function scStyle(cssVar: string): CSSProperties {
 /** "in_review" → "In review" (sentence case). */
 function sentenceCaseStatus(status: string): string {
   const s = status.replace(/_/g, " ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return __uiText(s.charAt(0).toUpperCase() + s.slice(1));
 }
 
 /**
@@ -37,7 +38,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
         className
       )}
     >
-      {label ?? status.replace(/[_-]/g, " ")}
+      {label ?? __uiText(status.replace(/[_-]/g, " "))}
     </span>
   );
 }
@@ -55,7 +56,7 @@ export function AgentStatusBadge({ status }: { status: string }) {
       className="status-chip inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium leading-none whitespace-nowrap shrink-0"
       style={scStyle(cssVar)}
     >
-      {label.replace(/_/g, " ")}
+      {__uiText(label.replace(/_/g, " "))}
     </span>
   );
 }
@@ -102,3 +103,4 @@ export function IssueStatusBadge(props: TaskStatusPresentationInput) {
     </span>
   );
 }
+

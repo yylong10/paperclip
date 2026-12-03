@@ -1,3 +1,6 @@
+import { uiFormat } from "@/i18n/ui-text";
+import { LanguageSettings } from "@/components/LanguageSettings";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, LoaderCircle, Save, Trash2, UserRoundPen } from "lucide-react";
@@ -44,8 +47,8 @@ export function ProfileSettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Profile" },
+      { label: __uiText("Settings"), href: "/company/settings" },
+      { label: __uiText("Profile") },
     ]);
   }, [setBreadcrumbs]);
 
@@ -130,7 +133,7 @@ export function ProfileSettings() {
   });
 
   if (sessionQuery.isLoading || sessionView.kind === "reconnecting") {
-    return <div className="text-sm text-muted-foreground">Loading profile...</div>;
+    return <div className="text-sm text-muted-foreground">{__uiText("Loading profile...")}</div>;
   }
 
   if (sessionView.kind === "error") {
@@ -146,7 +149,7 @@ export function ProfileSettings() {
   }
 
   if (!sessionQuery.data) {
-    return <div className="text-sm text-destructive">Failed to load profile.</div>;
+    return <div className="text-sm text-destructive">{__uiText("Failed to load profile.")}</div>;
   }
 
   const currentName = name.trim() || sessionQuery.data.user.name || "Board";
@@ -154,27 +157,26 @@ export function ProfileSettings() {
   const initials = deriveInitials(currentName);
   const isSavingProfile = updateMutation.isPending || uploadAvatarMutation.isPending || removeAvatarMutation.isPending;
   const uploadHint = selectedCompany
-    ? `Stored in Paperclip file storage for ${selectedCompany.name}.`
-    : "Select an organization to upload an avatar into Paperclip storage.";
+    ? uiFormat("Stored in Paperclip file storage for {organization}.", {organization:selectedCompany.name})
+    : __uiText("Select an organization to upload an avatar into Paperclip storage.");
 
   return (
     <div className="min-w-0 max-w-6xl space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <UserRoundPen className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Profile</h1>
+          <h1 className="text-lg font-semibold">{__uiText("Profile")}</h1>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Control how your account appears in the sidebar and other board surfaces.
-        </p>
+        <p className="text-sm text-muted-foreground">{__uiText("Control how your account appears in the sidebar and other board surfaces.")}{" "}</p>
       </div>
 
       {actionError ? (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {actionError}
+          {__uiText(actionError)}
         </div>
       ) : null}
 
+      <LanguageSettings />
       <section className="min-w-0 max-w-full space-y-8">
         <Card className="block relative min-w-0 max-w-full overflow-hidden rounded-(--rad-28) border-border/70">
           <div className="absolute inset-x-0 top-0 h-32 bg-(image:--gradient-extract-26)" />
@@ -217,7 +219,7 @@ export function ProfileSettings() {
                     disabled={!selectedCompanyId || isSavingProfile}
                   >
                     {uploadAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
-                    {currentImage ? "Change photo" : "Upload photo"}
+                    {currentImage ? __uiText("Change photo") : __uiText("Upload photo")}
                   </Button>
                   {currentImage ? (
                     <Button
@@ -226,9 +228,7 @@ export function ProfileSettings() {
                       onClick={() => removeAvatarMutation.mutate()}
                       disabled={isSavingProfile}
                     >
-                      {removeAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                      Remove
-                    </Button>
+                      {removeAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}{__uiText("Remove")}{" "}</Button>
                   ) : null}
                 </div>
               </div>
@@ -236,10 +236,9 @@ export function ProfileSettings() {
               <div className="min-w-0 flex-1 space-y-2 pb-1">
                 <div>
                   <h2 className="truncate text-2xl font-semibold text-foreground">{currentName}</h2>
-                  <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? "No email"}</p>
+                  <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? __uiText("No email")}</p>
                 </div>
-                <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                  Click the avatar to upload a new image. {uploadHint}
+                <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{__uiText("Click the avatar to upload a new image.")}{" "}{uploadHint}
                 </p>
               </div>
             </div>
@@ -254,36 +253,32 @@ export function ProfileSettings() {
           }}
         >
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-name">Display name</Label>
+            <Label htmlFor="profile-name">{__uiText("Display name")}</Label>
             <Input
               id="profile-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
-              placeholder="Board"
+              placeholder={__uiText("Board")}
             />
-            <p className="text-xs text-muted-foreground">
-              Shown in the sidebar account footer and comment author surfaces.
-            </p>
+            <p className="text-xs text-muted-foreground">{__uiText("Shown in the sidebar account footer and comment author surfaces.")}{" "}</p>
           </div>
 
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-email">Email</Label>
+            <Label htmlFor="profile-email">{__uiText("Email")}</Label>
             <Input
               id="profile-email"
               value={sessionQuery.data.user.email ?? ""}
               readOnly
               disabled
             />
-            <p className="text-xs text-muted-foreground">
-              Email is managed by your auth session and is read-only here.
-            </p>
+            <p className="text-xs text-muted-foreground">{__uiText("Email is managed by your auth session and is read-only here.")}{" "}</p>
           </div>
 
           <div className="md:col-span-2 flex justify-end">
             <Button type="submit" disabled={isSavingProfile || !name.trim()}>
               {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {updateMutation.isPending ? "Saving..." : "Save profile"}
+              {updateMutation.isPending ? __uiText("Saving...") : __uiText("Save profile")}
             </Button>
           </div>
         </form>
@@ -293,3 +288,4 @@ export function ProfileSettings() {
     </div>
   );
 }
+

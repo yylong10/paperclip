@@ -245,3 +245,23 @@ describe("connection usage probes", () => {
     expect(await probeAiConnectionUsage({ provider: "anthropic", method: "subscription" }, "token", { request })).toMatchObject({ status: "error", errorCode: "invalid_response" });
   });
 });
+
+describe("OpenRouter account funds", () => {
+  it("keeps account funds separate from an uncapped key", async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({data:{limit:null,usage:0.5}})))
+      .mockResolvedValueOnce(new Response(JSON.stringify({data:{total_credits:10,total_usage:3.25}})));
+    const result = await probeAiConnectionUsage({provider:"openrouter",method:"api_key"},"key",{request});
+    expect(result.limits[0]).toMatchObject({limit:null,remaining:null});
+    expect(result.limits[1]).toMatchObject({id:"account_balance",remaining:6.75,remainingPercent:null,unit:"USD"});
+  });
+  it("preserves key usage when account balance access is denied", async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({data:{limit:10,limit_remaining:2}})))
+      .mockResolvedValueOnce(new Response("denied",{status:403}));
+    const result = await probeAiConnectionUsage({provider:"openrouter",method:"api_key"},"key",{request});
+    expect(result.status).toBe("ok");
+    expect(result.limits).toHaveLength(1);
+    expect(result.limits[0].remaining).toBe(2);
+  });
+});

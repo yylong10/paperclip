@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Target } from "lucide-react";
@@ -149,13 +150,9 @@ export function NotRightForm({
         onChange={(event) => setReason(event.target.value)}
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>
-          Back
-        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>{__uiText("Back")}{" "}</Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
-          {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
-        </Button>
+          {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}{__uiText("Send")}{" "}</Button>
       </div>
     </form>
   );
@@ -279,7 +276,7 @@ export function BarProposalCard({
             <div className="flex flex-wrap items-center justify-end gap-2">
               {showConversationLink ? (
                 <Button asChild type="button" variant="ghost" size="sm">
-                  <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                  <Link to={`/issues/${interaction.issueId}`}>{__uiText("Open the conversation")}</Link>
                 </Button>
               ) : null}
               <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -133,10 +134,10 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
         </div>
         {stale.size > 0 ? <NeedsYouPanelNote>A target changed since this was proposed, so options that need it unchanged are off.</NeedsYouPanelNote> : null}
       </NeedsYouPanel>
-      {errorMessage ? <p className="text-xs text-destructive">{errorMessage}</p> : null}
+      {errorMessage ? <p className="text-xs text-destructive">{__uiText(errorMessage)}</p> : null}
       <DecisionCardFooter leading={leading}>
         <Button size="sm" disabled={!optionId || busy || requiredUnmet || blocked(optionId)} onClick={() => { if (optionId) onDecide(optionId, inputValues); }}>
-          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Submitting…</> : "Submit choice"}
+          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{__uiText("Submitting…")}</> : "Submit choice"}
         </Button>
       </DecisionCardFooter>
     </div>

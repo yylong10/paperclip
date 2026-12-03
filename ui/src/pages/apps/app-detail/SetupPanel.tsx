@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { ToolCatalogEntry, ToolConnection } from "@paperclipai/shared";
@@ -39,9 +40,9 @@ export function SetupPanel({
   return (
     <div className="space-y-10">
       {identities}
-      <SetupLinkSection title="Agents" summary={agentsSummary} onClick={onOpenPermissions} />
+      <SetupLinkSection title={__uiText("Agents")} summary={agentsSummary} onClick={onOpenPermissions} />
       <SetupLinkSection
-        title="Actions"
+        title={__uiText("Actions")}
         summary={permissionsLoading ? "Loading permissions…" : permissionsSummary ?? "Manage permissions"}
         onClick={onOpenPermissions}
       />
@@ -201,9 +202,7 @@ function GoogleSheetsAllowlistSection({
                   disabled={disabled || ids.length <= 1}
                   title={ids.length <= 1 ? "Add another sheet before removing this one." : undefined}
                   onClick={() => saveIds(ids.filter((current) => current !== id))}
-                >
-                  Remove
-                </Button>
+                >{__uiText("Remove")}{" "}</Button>
               </div>
             );
           })
@@ -231,7 +230,7 @@ function GoogleSheetsAllowlistSection({
               return;
             }
             if (parsed.invalidCount > 0) {
-              setError("That doesn't look like a Google Sheets link.");
+              setError(__uiText("That doesn't look like a Google Sheets link."));
               return;
             }
             saveIds(Array.from(new Set([...ids, ...parsed.ids])));
@@ -241,7 +240,7 @@ function GoogleSheetsAllowlistSection({
           Add sheet
         </Button>
       </div>
-      {error && <div className="mt-2 text-xs text-destructive">{error}</div>}
+      {error && <div className="mt-2 text-xs text-destructive">{__uiText(error)}</div>}
     </section>
   );
 }
@@ -263,8 +262,7 @@ export function QuarantinedActionsReview({
     <section className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-            Review {count} new {count === 1 ? "action" : "actions"}
+          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">{__uiText("Review")}{" "}{count} new {count === 1 ? "action" : "actions"}
           </div>
           <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
             Turn on the actions agents may use. Anything left off stays blocked when you save.
@@ -328,7 +326,7 @@ export function QuarantinedActionsReview({
           {selectedIds.length} of {count} will be on
         </span>
         <Button size="sm" disabled={disabled} onClick={() => onSubmit(selectedIds)}>
-          {disabled ? "Saving…" : "Save choices"}
+          {disabled ? __uiText("Saving…") : "Save choices"}
         </Button>
       </div>
     </section>

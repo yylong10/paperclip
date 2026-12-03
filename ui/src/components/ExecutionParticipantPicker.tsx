@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useMemo, useState } from "react";
 import type { Agent, Issue } from "@paperclipai/shared";
@@ -135,8 +136,7 @@ export function ExecutionParticipantPicker({
               values.length === 0 && "bg-accent",
             )}
             onClick={() => updatePolicy([])}
-          >
-            No {label.toLowerCase()}
+          >{__uiText("No")}{" "}{label.toLowerCase()}
           </button>
           {currentUserId && (
             <button

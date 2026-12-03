@@ -248,6 +248,7 @@ export function parseIssueExecutionWorkspaceSettings(
       .map((value) => value.trim())
     : [];
   return {
+    ...(parsed.fileAccess && typeof parsed.fileAccess === "object" && !Array.isArray(parsed.fileAccess) ? { fileAccess: parsed.fileAccess as IssueExecutionWorkspaceSettings["fileAccess"] } : {}),
     ...(normalizedMode
       ? { mode: normalizedMode as IssueExecutionWorkspaceSettings["mode"] }
       : {}),

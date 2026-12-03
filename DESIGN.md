@@ -95,7 +95,7 @@ content. Full-history and classic views retain the bounded 15-second initial wai
 Standing agent chats open with the latest 20 contiguous messages and hydrate only their runs. Upward scrolling requests earlier pages; a fixed-height status slot says “Loading earlier messages…” while the page is pending. Preserve the logical row anchor and mounted composer through prepends and background refresh. Retry failed history inline without automatic retry loops. Answer receipts and created-task history use the same scrolling affordance.
 
 Only the viewer's own human comments sit on the right in blue bubbles. Agents
-and other humans sit on the left on the page surface, with their own name and
+use muted received-message bubbles in private and group chats. Other humans sit on the left, with their own name and
 avatar above the message. Human identity comes from the company directory;
 missing photos use the shared initials fallback. Match ownership by the stored
 author user ID and the authenticated viewer ID, never by display name or the bot
@@ -1268,3 +1268,20 @@ identity row, file management chips sit below filenames, runner upgrade actions
 sit below full-width copy, and runtime/trust panels stack. Task toolbar square
 controls occupy a second row. Connector Browse/Review links become top segments
 on their mobile collection surfaces; desktop navigation and layouts stay unchanged.
+
+## 页面归属与返回
+
+页面归属统一由 `ui/src/lib/page-navigation.ts` 维护：消息包含私聊与讨论组，任务包含任务详情，待办包含审批，审计包含执行记录、费用与预算；插件业务页与插件安装配置分开。未知插件保留自身导航，不根据名称猜测归属。
+
+面包屑表达当前位置，当前项不链接自己；动态名称、任务标识和草稿保护仍由页面提供。上下文侧栏返回确定的所属列表，设置返回概览；不把上次访问的任意页面冒充上级。任务返回已解析的来源列表地址，不调用浏览器后退。浏览器前进后退仍由浏览器管理；表单上一步和取消保留步骤与草稿语义。
+
+新增页面在所属分区登记；若新增顶层领域，扩展归属表和回归用例。验证至少覆盖直接地址、刷新、列表进入与返回、窄屏和桌面；不能用隐藏面包屑来代替修正归属。
+
+
+## Message body and structured events
+
+Private chat and discussion Markdown share `MarkdownBody` through the plugin SDK bridge: GFM tables, fenced code with copy/wrap controls, lazy syntax grammars, Mermaid and KaTeX math (`$...$`, `$$...$$`, fenced `math`). Unknown languages remain plain code; invalid math stays readable. Code, tables and display math scroll inside their blocks. KaTeX does not trust HTML/URL commands.
+
+Text message entry points use `MessageBody` / `presentMessage`; channel decoders own their exact envelope schemas. Unknown JSON, fenced examples and human JSON remain unchanged; decoded data retains its original in collapsed details. Do not guess a protocol from generic `text`, `content` or `status` keys. Streaming incomplete envelopes remain literal until valid. This is display-only and never changes storage or dispatch.
+
+Structured tool calls, runtime approvals, questions, plans, diffs, status/error notices, handoffs, usage and attachments retain the existing typed task-chat cards. Discussion round controls, handoffs and evidence retain their plugin regions. New providers must normalize runtime events at their adapter boundary; new text protocols register a decoder with ambiguity and fallback tests. Never parse tool output as executable HTML or as a new control-plane action.

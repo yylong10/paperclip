@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import {
   Boxes,
@@ -39,23 +40,23 @@ interface NavEntry {
 }
 
 const TOP: NavEntry[] = [
-  { label: "New Task", icon: SquarePen },
-  { label: "Search", icon: Search },
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Inbox", icon: Inbox },
+  { label: __uiText("New Task"), icon: SquarePen },
+  { label: __uiText("Search"), icon: Search },
+  { label: __uiText("Dashboard"), icon: LayoutDashboard },
+  { label: __uiText("Inbox"), icon: Inbox },
 ];
 const WORK: NavEntry[] = [
-  { label: "Tasks", icon: CircleCheck, nav: "tasks" },
-  { label: "Projects", icon: FolderOpen },
-  { label: "Routines", icon: Repeat },
-  { label: "Artifacts", icon: Package, nav: "artifacts" },
-  { label: "Workspaces", icon: GitBranch },
+  { label: __uiText("Tasks"), icon: CircleCheck, nav: "tasks" },
+  { label: __uiText("Projects"), icon: FolderOpen },
+  { label: __uiText("Routines"), icon: Repeat },
+  { label: __uiText("Artifacts"), icon: Package, nav: "artifacts" },
+  { label: __uiText("Workspaces"), icon: GitBranch },
 ];
 const ORG: NavEntry[] = [
-  { label: "Agents", icon: Users },
-  { label: "Skills", icon: Boxes },
+  { label: __uiText("Agents"), icon: Users },
+  { label: __uiText("Skills"), icon: Boxes },
   { label: "Connectors", icon: Unplug },
-  { label: "Audit", icon: History },
+  { label: __uiText("Audit"), icon: History },
 ];
 const RECENT = [TASKS["ACM-1"], TASKS["ACM-3"], TASKS["ACM-2"]];
 
@@ -120,17 +121,17 @@ function Sidebar({ nav }: { nav: ShellNav }) {
             <NavItem key={entry.label} {...entry} />
           ))}
         </div>
-        <Section label="Work">
+        <Section label={__uiText("Work")}>
           {WORK.map((entry) => (
             <NavItem key={entry.label} {...entry} active={entry.nav === nav} />
           ))}
         </Section>
-        <Section label="Org">
+        <Section label={__uiText("Org")}>
           {ORG.map((entry) => (
             <NavItem key={entry.label} {...entry} />
           ))}
         </Section>
-        <Section label="Recent Tasks">
+        <Section label={__uiText("Recent Tasks")}>
           {RECENT.map((title) => (
             <NavItem key={title} label={title} />
           ))}
@@ -160,9 +161,7 @@ export function SupportButton() {
   return (
     <span className="ml-auto flex shrink-0 items-center gap-1 pl-2">
       <span className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground">
-        <LifeBuoy className="size-4" />
-        Support
-      </span>
+        <LifeBuoy className="size-4" />{__uiText("Support")}{" "}</span>
     </span>
   );
 }

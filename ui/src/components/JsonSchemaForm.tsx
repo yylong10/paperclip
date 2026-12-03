@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -405,7 +406,7 @@ const FieldWrapper = React.memo(({
         </p>
       )}
       {error && (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-xs font-medium text-destructive">{__uiText(error)}</p>
       )}
     </div>
   );
@@ -468,7 +469,7 @@ const BooleanField = React.memo(({
         <p className="text-xs text-muted-foreground">{description}</p>
       )}
       {error && (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-xs font-medium text-destructive">{__uiText(error)}</p>
       )}
     </div>
   </div>
@@ -558,7 +559,7 @@ const EnumField = React.memo(({
         <SelectContent>
           {showUnsetOption && (
             <SelectItem value={ENUM_UNSET_VALUE} textValue="None">
-              <span className="text-muted-foreground">None</span>
+              <span className="text-muted-foreground">{__uiText("None")}</span>
             </SelectItem>
           )}
           {options.map((option) => (
@@ -975,7 +976,7 @@ const ArrayField = React.memo(({
           }}
         >
           <Plus className="mr-2 h-4 w-4" />
-          {isComplex ? "Add item" : "Add"}
+          {isComplex ? "Add item" : __uiText("Add")}
         </Button>
       </div>
 
@@ -1031,7 +1032,7 @@ const ArrayField = React.memo(({
         )}
       </div>
       {error && (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-xs font-medium text-destructive">{__uiText(error)}</p>
       )}
     </div>
   );
@@ -1063,7 +1064,7 @@ function JsonObjectField({ value, onChange, disabled, label, error }: {
   return <div className="space-y-2">
     <Textarea aria-label={`${label} JSON`} aria-invalid={!!error} value={text} onChange={(event) => change(event.target.value)} disabled={disabled} rows={5} className="font-mono text-sm" />
     <p className="text-xs text-muted-foreground">Enter a JSON object using the action's argument names.</p>
-    {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+    {error && <p role="alert" className="text-xs text-destructive">{__uiText(error)}</p>}
   </div>;
 }
 

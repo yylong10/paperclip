@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type {
@@ -193,9 +194,7 @@ function AdjustForm({
         <p className="text-xs text-muted-foreground">You can leave what you measure blank and set it up later.</p>
       ) : null}
       <div className="flex items-center justify-between gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>{__uiText("Cancel")}{" "}</Button>
         <Button type="submit" size="sm">
           Save and confirm
         </Button>
@@ -405,7 +404,7 @@ export function ProposedResponsibilitiesReview({
         {groups.map((group) => (
           <div key={group.area?.id ?? "__no_area__"} className="flex flex-col gap-2" data-area-group={group.area?.id ?? "none"}>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {group.area ? group.area.title : "No area"}
+              {group.area ? group.area.title : __uiText("No area")}
             </h3>
             <Card elevation="low" className="gap-0 py-1">
               <ul className="flex flex-col">
@@ -433,23 +432,19 @@ export function ProposedResponsibilitiesReview({
                           <ProposalSummary proposal={item} />
                           <div className="flex flex-wrap items-center gap-2">
                             <Button size="sm" onClick={() => confirm(item)} disabled={!!rowBusy || confirmingAll}>
-                              <Check aria-hidden="true" />
-                              Confirm
-                            </Button>
+                              <Check aria-hidden="true" />{__uiText("Confirm")}{" "}</Button>
                             <Button size="sm" variant="ghost" onClick={() => startEditing(item)} disabled={!!rowBusy || confirmingAll}>
                               <Pencil aria-hidden="true" />
                               Adjust
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => void dismiss(item)} disabled={!!rowBusy || confirmingAll}>
-                              <X aria-hidden="true" />
-                              Dismiss
-                            </Button>
+                              <X aria-hidden="true" />{__uiText("Dismiss")}{" "}</Button>
                           </div>
                         </>
                       )}
                       {error ? (
                         <p role="alert" className="text-sm text-destructive">
-                          {error}
+                          {__uiText(error)}
                         </p>
                       ) : null}
                     </li>

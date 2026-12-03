@@ -1,3 +1,5 @@
+import { hasExactCapabilityApproval } from "./upgrade-capability-approval.js";
+import {createPluginStreamForwarder,type PluginStreamBus} from './plugin-stream-bus.js';
 import { resolveBundledPluginRuntimeLoader } from "./bundled-plugin-runtime.js";
 import { finishServiceShutdown } from "../shutdown.js";
 /**
@@ -385,6 +387,7 @@ export interface PluginInstallOptions {
    * Defaults to the localPluginDir configured on the service.
    */
   installDir?: string;
+  approvedCapabilities?: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -406,6 +409,7 @@ export interface PluginRuntimeServices {
   workerManager: PluginWorkerManager;
   /** Event bus for registering plugin event subscriptions. */
   eventBus: PluginEventBus;
+  streamBus?:PluginStreamBus;
   /** Job scheduler for registering plugin cron jobs. */
   jobScheduler: PluginJobScheduler;
   /** Job store for syncing manifest job declarations to the DB. */
@@ -1936,7 +1940,7 @@ export function pluginLoader(
       const newCaps = newManifest.capabilities ?? [];
       const escalated = newCaps.filter((c) => !oldCaps.has(c));
 
-      if (escalated.length > 0) {
+      if (escalated.length > 0 && !hasExactCapabilityApproval(escalated, upgradeOptions.approvedCapabilities)) {
         log.warn(
           { pluginId, escalated, oldVersion: oldManifest.version, newVersion: newManifest.version },
           "plugin-loader: upgrade introduces new capabilities — requires admin approval",
@@ -2460,12 +2464,13 @@ export function pluginLoader(
         // set is exactly the plugin's configured companies — proactive access
         // never reaches an unconfigured company.
         proactiveCompanyScopes: configRows.map((row) => row.companyId),
+        onStreamNotification:runtimeServices.streamBus?createPluginStreamForwarder(runtimeServices.streamBus,pluginId):undefined,
       };
 
       if (prebuiltOnly) {
-        workerOptions.execArgv = ["--import", resolveBundledPluginRuntimeLoader()];
+        workerOptions.execArgv = ["--import", pathToFileURL(resolveBundledPluginRuntimeLoader()).href];
       } else if (activePlugin.packagePath && existsSync(DEV_TSX_LOADER_PATH)) {
-        workerOptions.execArgv = ["--import", DEV_TSX_LOADER_PATH];
+        workerOptions.execArgv = ["--import", pathToFileURL(DEV_TSX_LOADER_PATH).href];
       }
 
       await workerManager.startWorker(pluginId, workerOptions);

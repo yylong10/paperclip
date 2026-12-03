@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PauseCircle, PlayCircle, Repeat, XCircle } from "lucide-react";
@@ -128,7 +129,7 @@ export function TaskTreeControlDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {loading
-              ? "Loading…"
+              ? __uiText("Loading…")
               : cancel
                 ? `${tasks} will be cancelled.`
                 : mode === "restore"
@@ -139,16 +140,14 @@ export function TaskTreeControlDialog({
         {error ? (
           <div className="space-y-2">
             <p role="alert" className="text-sm text-destructive">
-              {error}
+              {__uiText(error)}
             </p>
             <Button
               size="sm"
               variant="outline"
               disabled={pending}
               onClick={onRetry}
-            >
-              Retry preview
-            </Button>
+            >{__uiText("Retry preview")}{" "}</Button>
           </div>
         ) : null}
         {!cancel ? (
@@ -171,7 +170,7 @@ export function TaskTreeControlDialog({
             disabled={pending}
             onClick={() => onOpenChange(false)}
           >
-            {cancel ? "Keep tasks" : "Close"}
+            {cancel ? "Keep tasks" : __uiText("Close")}
           </Button>
           <Button
             variant={cancel ? "destructive" : "default"}
@@ -179,7 +178,7 @@ export function TaskTreeControlDialog({
             onClick={onApply}
           >
             {pending
-              ? "Applying…"
+              ? __uiText("Applying…")
               : cancel
                 ? `Cancel ${tasks}`
                 : mode === "restore"

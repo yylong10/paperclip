@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { createContext, useContext, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Crown } from "lucide-react";
 import type { Agent } from "@paperclipai/shared";
@@ -32,11 +33,11 @@ export function PrimaryAgentIndicator({ agentId, companyId }: { agentId: string;
   if (!primary || primary.loading || primary.primaryAgentId !== agentId) return null;
   return <Tooltip>
     <TooltipTrigger asChild>
-      <span role="img" aria-label="My primary agent" className="inline-flex shrink-0 text-primary">
+      <span role="img" aria-label={__uiText("My primary agent")} className="inline-flex shrink-0 text-primary">
         <Crown aria-hidden="true" className="size-3.5" />
       </span>
     </TooltipTrigger>
-    <TooltipContent>My primary agent</TooltipContent>
+    <TooltipContent>{__uiText("My primary agent")}</TooltipContent>
   </Tooltip>;
 }
 
@@ -98,7 +99,7 @@ export function PrimaryAgentCrownButton({ agent }: {
   ) : selected && !loading ? (
     <Tooltip {...tooltip}>
       <TooltipTrigger asChild>
-        <span ref={filledRef} role="img" aria-label="My primary agent" tabIndex={-1} data-pop={pop?.timing}
+        <span ref={filledRef} role="img" aria-label={__uiText("My primary agent")} tabIndex={-1} data-pop={pop?.timing}
           onPointerMove={wakeTooltip} onBlur={wakeTooltip}
           onAnimationEnd={(event) => { if (event.animationName === "primary-crown-pop") setPop(null); }}
           className={cn(crownClass, "inline-flex size-9 shrink-0 items-center justify-center rounded-md text-primary outline-none focus-visible:ring-ring/50 focus-visible:ring-(length:--rad-3)")}>
@@ -109,18 +110,18 @@ export function PrimaryAgentCrownButton({ agent }: {
           ))}
         </span>
       </TooltipTrigger>
-      <TooltipContent>My primary agent</TooltipContent>
+      <TooltipContent>{__uiText("My primary agent")}</TooltipContent>
     </Tooltip>
   ) : (
     <Tooltip {...tooltip}>
       <TooltipTrigger asChild>
-        <Button ref={buttonRef} type="button" variant="ghost" size="icon-sm" aria-label="Set as my primary" disabled={busy} onClick={request}
+        <Button ref={buttonRef} type="button" variant="ghost" size="icon-sm" aria-label={__uiText("Set as my primary")} disabled={busy} onClick={request}
           onPointerMove={wakeTooltip} onBlur={wakeTooltip}
           className={cn(crownClass, "text-muted-foreground/50 hover:text-foreground")}>
           <Crown aria-hidden="true" className="size-5" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{loading ? "Loading your primary agent…" : "Set as my primary"}</TooltipContent>
+      <TooltipContent>{loading ? __uiText("Loading your primary agent…") : __uiText("Set as my primary")}</TooltipContent>
     </Tooltip>
   );
 
@@ -144,21 +145,21 @@ export function PrimaryAgentCrownButton({ agent }: {
               className="rounded-xl ring-1 ring-primary ring-offset-2 ring-offset-background" />
             <span className="flex max-w-full items-center justify-center gap-1.5 text-sm font-medium">
               <span className="min-w-0 break-words">{agent.name}</span>
-              <span role="img" aria-label="New primary agent" className="inline-flex shrink-0 text-primary">
+              <span role="img" aria-label={__uiText("New primary agent")} className="inline-flex shrink-0 text-primary">
                 <Crown aria-hidden="true" className="size-3.5" />
               </span>
             </span>
           </div>
         </div>
         <AlertDialogHeader>
-          <AlertDialogTitle>Change your primary agent?</AlertDialogTitle>
+          <AlertDialogTitle>{__uiText("Change your primary agent?")}</AlertDialogTitle>
           <AlertDialogDescription className="break-words">
-            This will make {agent.name} your primary agent, do you want to do this?
+            将把 {agent.name} 设为你的主要 Agent，是否继续？
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row justify-between sm:justify-between">
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction disabled={busy} onClick={() => choose("after-dialog")}>Set as my primary</AlertDialogAction>
+          <AlertDialogCancel>{__uiText("Cancel")}</AlertDialogCancel>
+          <AlertDialogAction disabled={busy} onClick={() => choose("after-dialog")}>{__uiText("Set as my primary")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog> : null}

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar } from "./AgentAvatar";
 import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import {
@@ -208,7 +209,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
           data-testid="document-annotation-error"
           className="border-b border-border bg-destructive/10 px-3 py-1.5 text-(length:--text-micro) text-destructive"
         >
-          {mutationError}
+          {__uiText(mutationError)}
         </p>
       ) : null}
       <div ref={listScrollRef} className="min-h-0 flex-1 overflow-y-auto bg-popover px-3 py-2">
@@ -283,7 +284,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
                 }
               }
             }}
-            placeholder="Write a comment…"
+            placeholder={__uiText("Write a comment…")}
             disabled={props.newCommentDisabled}
             className="resize-y rounded-none text-sm"
           />
@@ -296,9 +297,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
                 props.onClearPendingAnchor();
                 setComposerValue("");
               }}
-            >
-              Cancel
-            </Button>
+            >{__uiText("Cancel")}{" "}</Button>
             <Button
               type="button"
               size="sm"
@@ -310,7 +309,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
               }
               onClick={() => createThread.mutate(composerValue.trim())}
             >
-              {createThread.isPending ? "Posting…" : "Comment"}
+              {createThread.isPending ? "Posting…" : __uiText("Comment")}
             </Button>
           </div>
         </div>
@@ -408,12 +407,10 @@ export function ThreadCard(props: {
               >
                 {thread.status === "resolved" ? (
                   <>
-                    <RotateCcw className="h-3 w-3" /> Reopen
-                  </>
+                    <RotateCcw className="h-3 w-3" />{" "}{__uiText("Reopen")}{" "}</>
                 ) : (
                   <>
-                    <Check className="h-3 w-3" /> Resolve
-                  </>
+                    <Check className="h-3 w-3" />{" "}{__uiText("Resolve")}{" "}</>
                 )}
               </Button>
               <Button
@@ -422,7 +419,7 @@ export function ThreadCard(props: {
                 disabled={!props.replyDraft.trim() || props.pendingReply}
                 onClick={props.onSubmitReply}
               >
-                {props.pendingReply ? "Sending…" : "Reply"}
+                {props.pendingReply ? __uiText("Sending…") : __uiText("Reply")}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -431,7 +428,7 @@ export function ThreadCard(props: {
                     variant="ghost"
                     size="icon-xs"
                     className="text-muted-foreground"
-                    title="More actions"
+                    title={__uiText("More actions")}
                     aria-label="More thread actions"
                   >
                     <MoreHorizontal className="h-3.5 w-3.5" />
@@ -444,9 +441,7 @@ export function ThreadCard(props: {
                       props.onCopyLink();
                     }}
                   >
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy link
-                  </DropdownMenuItem>
+                    <Copy className="h-3.5 w-3.5" />{__uiText("Copy link")}{" "}</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -519,10 +514,10 @@ function CommentRow({
 }
 
 const REACTION_DISPLAY: Record<DocumentAnnotationCommentReactionName, { emoji: string; label: string }> = {
-  done: { emoji: "✅", label: "Done" },
+  done: { emoji: "✅", label: __uiText("Done") },
   check: { emoji: "✔️", label: "Check" },
   thumbs_up: { emoji: "👍", label: "Thumbs up" },
-  question: { emoji: "❓", label: "Question" },
+  question: { emoji: "❓", label: __uiText("Question") },
 };
 
 function CommentReactions({

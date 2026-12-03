@@ -1,0 +1,48 @@
+- id: acp
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+- insert:
+    - id: paperclip-own-task
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: paperclip_local_tasks
+        transport: stdio
+        command: !!js process.execPath
+        args: !!js "[process.env.PAPERCLIP_ROOT + '/_local-run/task-bridge.mjs']"
+        failOnStartupError: true
+        startupTimeoutMs: 15000
+        env:
+          PAPERCLIP_ROOT: !!js process.env.PAPERCLIP_ROOT
+          PAPERCLIP_DATA_ROOT: !!js process.env.PAPERCLIP_DATA_ROOT
+          PAPERCLIP_API_URL: !!js process.env.PAPERCLIP_API_URL
+          PAPERCLIP_API_KEY: !!js process.env.PAPERCLIP_API_KEY
+          PAPERCLIP_AGENT_ID: !!js process.env.PAPERCLIP_AGENT_ID
+          PAPERCLIP_COMPANY_ID: !!js process.env.PAPERCLIP_COMPANY_ID
+          PAPERCLIP_RUN_ID: !!js process.env.PAPERCLIP_RUN_ID
+
+- id: llm-deepseek-account
+  config:
+    reasoningEffort: high
+
+- insert:
+    - id: paperclip-bili-read
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: bilibili_readonly
+        transport: stdio
+        command: !!js process.execPath
+        args: !!js "[process.env.PAPERCLIP_ROOT + '/_local-run/bili-read-bridge.mjs']"
+        failOnStartupError: true
+        startupTimeoutMs: 15000
+        toolCallTimeoutMs: 180000
+        env:
+          PAPERCLIP_ROOT: !!js process.env.PAPERCLIP_ROOT
+          PAPERCLIP_DATA_ROOT: !!js process.env.PAPERCLIP_DATA_ROOT
+          PAPERCLIP_AGENT_ID: !!js process.env.PAPERCLIP_AGENT_ID
+
+- id: skill-filesystem
+  config:
+    includeDefaultRoots: false
+    customSkillDirs: []
+    bundledSkillDir: !!js process.env.PAPERCLIP_DSH_SKILLS_DIR

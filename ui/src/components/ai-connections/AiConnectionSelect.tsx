@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId } from "react";
 import { Plus, UserRound } from "lucide-react";
 import {
@@ -108,9 +109,7 @@ export function AiConnectionSelect({
   };
   return (
     <div className="space-y-2">
-      <label className="text-xs text-muted-foreground" htmlFor={selectId}>
-        Connection
-      </label>
+      <label className="text-xs text-muted-foreground" htmlFor={selectId}>{__uiText("Connection")}{" "}</label>
       <Select
         value={
           value?.mode === "responsible_user"
@@ -120,17 +119,17 @@ export function AiConnectionSelect({
         onValueChange={change}
         disabled={readOnly || loading || Boolean(error)}
       >
-        <SelectTrigger id={selectId} aria-label="Connection" title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+        <SelectTrigger id={selectId} aria-label={__uiText("Connection")} title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
           <SelectValue
             placeholder={
-              loading ? "Loading connections…" : "Choose a connection"
+              loading ? __uiText("Loading connections…") : "Choose a connection"
             }
           >
             {selected
               ? <ConnectionLabel connection={selected} label={value?.mode === "responsible_user" ? "Responsible user’s default" : undefined} />
               : value?.mode === "responsible_user"
                 ? "Responsible user’s default"
-                : value ? "Unavailable connection" : onUseHarnessAuth ? "Use harness sign-in" : undefined}
+                : value ? __uiText("Unavailable connection") : onUseHarnessAuth ? "Use harness sign-in" : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className={ANALYTICS_MASK_CLASS}>
@@ -168,7 +167,7 @@ export function AiConnectionSelect({
       {error && (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
-            {error}
+            {__uiText(error)}
           </p>
           <Button type="button" variant="outline" onClick={onRetry}>
             Retry connections

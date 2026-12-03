@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { describeError } from "@/api/errors";
 import { useQuery } from "@tanstack/react-query";
 import { aiConnectionsApi } from "@/api/ai-connections";
@@ -69,7 +70,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   if (reuseComposio && selectedCompanyId && (saved.isPending || savedView.kind === "reconnecting" || hasSavedComposio)) return <p role="status" className="text-sm text-muted-foreground">Checking saved Composio accounts…</p>;
   if (reuseComposio && savedView.kind === "error") return <div className="space-y-3">
     <QueryErrorState error={saved.error} action="load your Composio accounts" onRetry={savedView.retry} retrying={savedView.isFetching} />
-    <Button variant="ghost" onClick={() => navigate("/apps")}>Cancel</Button>
+    <Button variant="ghost" onClick={() => navigate("/apps")}>{__uiText("Cancel")}</Button>
   </div>;
   const returningToSkills = source === "github" && selectedCompanyId && skillSourceReturnPath(selectedCompanyId);
   function returnToSkills() {
@@ -78,7 +79,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   }
   if (aiLoginId && selectedCompanyId) {
     if (loginView.kind === "loading" || loginView.kind === "reconnecting") return <p role="status">Loading saved sign-in…</p>;
-    if (!login.data) return <p role="alert">{login.error ? describeError(login.error).body : "This sign-in is unavailable."}</p>;
+    if (!login.data) return <p role="alert">{login.error ? describeError(login.error).body : __uiText("This sign-in is unavailable.")}</p>;
     const { intent, environmentId, connectionId, grantId } = login.data;
     if (connectionId && grantId) return <div className="space-y-4"><p role="status">This account is connected.</p><Button onClick={() => navigate(`/apps/${connectionId}/permissions`)}>View connection</Button></div>;
     return <AiConnectionCredentialStep key={aiLoginId} companyId={selectedCompanyId} {...intent}
@@ -86,7 +87,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
       environmentId={environmentId} hideName onCancel={() => navigate("/apps")}
       onComplete={binding => navigate(`/apps/${binding.connectionId}/permissions`)} />;
   }
-  if (aiReconnectRequested && (aiAccountsView.kind === "loading" || aiAccountsView.kind === "reconnecting")) return <p role="status">Loading connection…</p>;
+  if (aiReconnectRequested && (aiAccountsView.kind === "loading" || aiAccountsView.kind === "reconnecting")) return <p role="status">{__uiText("Loading connection…")}</p>;
   if (aiReconnectRequested && aiAccountsView.kind === "error") return <p role="alert">Could not load this connection. Refresh to try again.</p>;
   if (aiReconnectRequested && !aiReconnect) return <p role="alert">This connection is unavailable. Return to Connectors to choose an account.</p>;
   if (selectedCompanyId && (preset || aiReconnect?.routing)) return (

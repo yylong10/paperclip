@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { Input } from "@/components/ui/input";
 import type { IssueFilterState } from "../lib/issue-filters";
 import { cn } from "../lib/utils";
@@ -23,7 +24,7 @@ export function IssueUpdatedRangeInputs({
   return (
     <div className={cn("grid grid-cols-2 gap-2", className)} data-filter-options="updated-range">
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">From</span>
+        <span className="text-xs text-muted-foreground">{__uiText("From")}</span>
         <Input
           type="date"
           aria-label="Updated from"
@@ -34,7 +35,7 @@ export function IssueUpdatedRangeInputs({
         />
       </label>
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">To</span>
+        <span className="text-xs text-muted-foreground">{__uiText("To")}</span>
         <Input
           type="date"
           aria-label="Updated to"

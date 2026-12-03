@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type {
   IssueBlockerAttention,
   IssueRecoveryAction,
@@ -120,9 +121,7 @@ function SuccessfulRunRetryNowControl({
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Retry now
-            </span>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{__uiText("Retry now")}{" "}</span>
           )}
         </Button>
       </div>
@@ -168,9 +167,7 @@ function WaitingChipLink({
         {blocker.title}
       </span>
       {running ? (
-        <span className="ml-0.5 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
-          running
-        </span>
+        <span className="ml-0.5 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">{__uiText("running")}{" "}</span>
       ) : null}
     </IssueLinkQuicklook>
   );
@@ -302,8 +299,7 @@ function WaitingOnLiveWorkNotice({
 
           <div className="space-y-1" data-testid="issue-blocked-notice-progress">
             <div className="text-xs font-medium text-blue-800 dark:text-blue-200">
-              {doneCount} of {total} done
-              {runningCount > 0 ? ` · ${runningCount} running` : null}
+              {doneCount} of {total}{" "}{__uiText("done")}{" "}{runningCount > 0 ? ` · ${runningCount} running` : null}
             </div>
             <div
               role="progressbar"
@@ -386,9 +382,7 @@ function WaitingOnLiveWorkNotice({
               className="flex flex-wrap items-center gap-1.5 pt-0.5"
             >
               <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-200">
-                <Flag className="h-3 w-3" aria-hidden />
-                Blocked by parked work
-              </span>
+                <Flag className="h-3 w-3" aria-hidden />{__uiText("Blocked by parked work")}{" "}</span>
               {parkedBlockers.map((blocker) => renderParkedChip(blocker))}
             </div>
           ) : null}
@@ -721,9 +715,7 @@ export function IssueBlockedNotice({
                   className="flex flex-wrap items-center gap-1.5 pt-0.5"
                 >
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-200">
-                    <Flag className="h-3 w-3" aria-hidden />
-                    Blocked by parked work
-                  </span>
+                    <Flag className="h-3 w-3" aria-hidden />{__uiText("Blocked by parked work")}{" "}</span>
                   {parkedBlockers.map(renderBlockerChip)}
                 </div>
               ) : null}

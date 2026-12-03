@@ -187,6 +187,7 @@ export interface ProjectExecutionWorkspacePolicy {
 }
 
 export interface IssueExecutionWorkspaceSettings {
+  fileAccess?: { readOnly: boolean; writePaths: string[] };
   mode?: ExecutionWorkspaceMode;
   sharedWorkspaceConcurrency?: SharedWorkspaceConcurrency;
   environmentId?: string | null;

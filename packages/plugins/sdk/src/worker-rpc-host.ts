@@ -894,6 +894,7 @@ export function startWorkerRpcHost(options: WorkerRpcHostOptions): WorkerRpcHost
 
         async create(input) {
           return callHost("issues.create", {
+            idempotencyKey: input.idempotencyKey,
             companyId: input.companyId,
             projectId: input.projectId,
             goalId: input.goalId,
@@ -986,7 +987,7 @@ export function startWorkerRpcHost(options: WorkerRpcHostOptions): WorkerRpcHost
           issueId: string,
           body: string,
           companyId: string,
-          options?: { authorAgentId?: string; actorUserId?: string },
+          options?: { authorAgentId?: string; actorUserId?: string; clientRequestId?: string },
         ) {
           return callHost("issues.createComment", {
             issueId,
@@ -994,6 +995,7 @@ export function startWorkerRpcHost(options: WorkerRpcHostOptions): WorkerRpcHost
             companyId,
             authorAgentId: options?.authorAgentId,
             actorUserId: options?.actorUserId,
+            clientRequestId: options?.clientRequestId,
           });
         },
 

@@ -209,6 +209,10 @@
 }
 
 :root {
+  --quota-codex: oklch(0.62 0.10 175);
+  --quota-gemini: oklch(0.62 0.12 255);
+  --quota-claude: oklch(0.62 0.10 310);
+  --quota-track: oklch(0.91 0.012 250);
   --breadcrumb-parent-max-width: 40%;
   color-scheme: light;
   --font-paper-mono: "Paper Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -678,6 +682,10 @@
 }
 
 .dark {
+  --quota-codex: oklch(0.75 0.10 175);
+  --quota-gemini: oklch(0.75 0.11 255);
+  --quota-claude: oklch(0.75 0.10 310);
+  --quota-track: oklch(0.32 0.015 250);
   --background: oklch(0.205 0 0);
   --foreground: oklch(0.985 0 0);
   --artifact-shadow-sheet: drop-shadow(0 3.406px 10px rgba(26, 26, 26, 0.18));
@@ -1366,11 +1374,6 @@ html:has(.paperclip-app-shell[data-keyboard-open="true"] [data-classic-task-shel
    components only add class names.
    ──────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  .connect-account-dialog .onboarding-subscription-reveal {
-    animation: none;
-  }
-
-  .connect-account-dialog[data-state="open"],
   .onboarding-subscription-reveal {
     animation: tc-fade-rise var(--onboarding-motion-card-enter) ease-out;
   }
@@ -5956,3 +5959,156 @@ html:has(.design-proposal-theme) .agent-markdown-name-field [data-slot="input"],
 }
 .routine-table { min-width: max-content; }
 .routine-table-grid { display: grid; align-items: center; gap: calc(var(--spacing) * 3); }
+
+/* Unified messaging: the viewport owns the shell, transcript owns scrolling. */
+#main-content:has(.message-surface) { min-height:0; overflow:hidden; }
+.message-surface { min-height:0; height:100%; overflow:hidden; }
+.message-surface [data-task-chat-shell] { min-height:0; flex:1; }
+.group-message-surface > header { flex-shrink:0; }
+.group-message-surface .br-root { display:flex; flex-direction:column; flex:1; height:100%; min-height:0; overflow:hidden; }
+.group-message-surface .br-room-thread { display:flex; flex-direction:column; flex:1; min-height:0; height:100%; gap:var(--spacing-2,.5rem); overflow:hidden; }
+.group-message-surface .br-room-thread > :not(.br-layout) { flex-shrink:0; }
+.group-message-surface .br-room-thread > .br-layout { flex:1; min-height:0; overflow:hidden; margin:0; }
+.group-message-surface .br-messenger > .br-stack { display:flex; flex-direction:column; min-height:0; height:100%; overflow:hidden; }
+.group-message-surface [data-region="transcript"] { display:flex; flex-direction:column; flex:1; min-height:0; padding:0; border:0; overflow:hidden; }
+.group-message-surface .br-transcript { flex:1; min-height:0; max-height:none; overflow-y:auto; padding:var(--spacing-3,.75rem); gap:var(--spacing-4,1rem); }
+.group-message-surface [data-region="composer"] { position:static !important; flex-shrink:0; margin:0; background:var(--background); }
+.group-message-surface [data-region="round-progress"] { flex-shrink:0; max-height:20vh; overflow:auto; }
+.group-message-surface .br-conversation-details { min-height:0; max-height:100%; overflow:auto; }
+.group-message-surface .br-topic-details[open] { max-height:25vh; overflow:auto; }
+.group-message-surface .br-message { width:100%; max-width:100%; align-self:stretch; display:flex; align-items:flex-start; gap:var(--spacing-1,.25rem); padding:0; border:0; background:transparent !important; }
+.group-message-surface .br-message[data-self="true"] { align-items:flex-end; }
+.group-message-surface .br-message-head { display:flex; align-items:center; gap:var(--spacing-2,.5rem); font-size:var(--text-sm,.875rem); }
+.group-message-surface .br-message-avatar { width:var(--spacing-6,1.5rem); height:var(--spacing-6,1.5rem); object-fit:contain; }
+.group-message-surface .br-message-body { min-width:0; width:100%; padding:var(--spacing-2,.5rem) var(--spacing-1,.25rem); font-size:var(--text-sm,.875rem); overflow-wrap:anywhere; }
+.group-message-surface .br-message[data-self="true"] .br-message-body { width:auto; max-width:85%; padding-inline:var(--spacing-3,.75rem); border-radius:var(--radius-2xl,1rem); border-bottom-right-radius:var(--radius-sm,.25rem); background:var(--liveness-blue); color:white; }
+.group-message-surface .br-message[data-self="true"] .br-message-body :is(p,a,li,strong,em,code) { color:inherit; }
+.group-message-surface .br-message-footer { display:flex; align-items:center; flex-wrap:wrap; gap:var(--spacing-2,.5rem); color:var(--muted-foreground); font-size:var(--text-xs,.75rem); }
+@media(max-width:767px) {
+ .paperclip-app-shell:has(.message-surface) { height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
+ .paperclip-app-shell:has(.message-surface) :is(.app-main-row,.app-content-row) { flex:1; min-height:0; overflow:hidden; }
+ #main-content:has(.message-surface) { min-height:0; padding-bottom:var(--tc-composer-visible-nav-offset); }
+}
+
+/* Animate deliberate toggles; pointer-driven widths track the pointer directly. */
+.collapsible-rail { transition:width 160ms ease; }
+.collapsible-rail[data-resizing="true"] { transition:none; }
+@media(prefers-reduced-motion:reduce) { .collapsible-rail { transition:none; } }
+
+.collapsible-rail[data-collapsible-rail="功能栏"] { container-type:inline-size; }
+@container (max-width:239px) { .design-sidebar-brand .design-sidebar-search { display:none; } }
+/* Keep both rails mounted: fade content without replacing rows or rewrapping labels mid-transition. */
+.collapsible-rail { transition:width 220ms cubic-bezier(.2,0,0,1); }
+.collapsible-rail .rail-detail, .collapsible-rail .rail-icons { will-change:opacity; }
+.collapsible-rail[data-collapsed="true"] .rail-detail,
+.collapsible-rail[data-collapsed="false"] .rail-icons { opacity:0; visibility:hidden; pointer-events:none; transition:opacity 70ms ease,visibility 0s linear 70ms; }
+.collapsible-rail[data-collapsed="false"] .rail-detail,
+.collapsible-rail[data-collapsed="true"] .rail-icons { opacity:1; visibility:visible; transition:opacity 110ms ease 110ms,visibility 0s linear 110ms; }
+.collapsible-rail[data-resizing="true"], .collapsible-rail[data-resizing="true"] :is(.rail-detail,.rail-icons) { transition:none; }
+@media(prefers-reduced-motion:reduce) { .collapsible-rail, .collapsible-rail .rail-detail, .collapsible-rail .rail-icons { transition:none !important; } }
+/* One navigation tree: collapsed mode changes presentation, never destinations. */
+.collapsible-rail[data-collapsible-rail="功能栏"] .rail-detail { opacity:1 !important; visibility:visible !important; pointer-events:auto !important; transition:none; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-brand { flex-direction:column; align-items:center; gap:0; padding-inline:0; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-brand > button { flex:none; padding-inline:0; width:40px; justify-content:center; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-brand > button > span > span:last-child { display:none; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-item { justify-content:center; gap:0; padding-inline:0; margin-inline:8px; width:40px; min-height:36px; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-item > span:not([data-slot="sidebar-nav-icon"]),
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-new-task > span { display:none; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-new-task { width:40px; padding-inline:0; justify-content:center; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-primary { align-items:center; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .design-sidebar-navigation :is([aria-label^="Unpin"],[aria-label^="Reorder"],[aria-label^="Pin"]) { display:none; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] .group\/coordinator-new > button { display:none; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] [data-sidebar-account] { padding-inline:4px; }
+.collapsible-rail[data-collapsible-rail="功能栏"][data-collapsed="true"] [data-sidebar-account] button > span:last-child:not([data-slot]) { display:none; }
+
+/* Keep compact inbox controls in one expandable panel. */
+.inbox-filter-panel { display: contents; }
+.inbox-filter-toggle { display: none; }
+@media (max-width: 767px) {
+  .inbox-filter-panel { display: block; width: 100%; }
+  .inbox-filter-toggle { display: inline-flex; }
+  [data-canonical-toolbar="inbox"] .inbox-filter-options.design-toolbar-actions { display: none; }
+  [data-canonical-toolbar="inbox"] .inbox-filter-options.design-toolbar-actions.is-open { display: flex; flex-wrap: wrap; gap: var(--spacing-2, 0.5rem); margin-top: var(--spacing-2, 0.5rem); }
+}
+
+/* Shared compact layouts: keep controls accessible without crowding content. */
+.cost-range-select { display: none; }
+@media (max-width: 767px) {
+  [data-canonical-toolbar] [data-toolbar-search] { width:100%; flex-basis:100%; }
+  .conversation-list { border-right:0; }
+  .conversation-list > div:first-of-type { padding:calc(var(--spacing) * 2); padding-top:0; }
+  .conversation-list .conversation-rail-toggle { display:none; }
+  .conversation-list .agent-contact-row { padding-block:calc(var(--spacing) * 2); }
+  .empty-state-logo { width:calc(var(--spacing) * 24); height:calc(var(--spacing) * 24); }
+  .empty-state-artwork > div { gap:calc(var(--spacing) * 3); }
+  .dashboard-runs-panel .dashboard-agent-card[data-transcript="false"] > div:first-child {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:calc(var(--spacing) * 2);
+  }
+  .dashboard-runs-panel .dashboard-agent-card[data-transcript="false"] > div:first-child > a:nth-child(2) {
+    grid-column:1 / -1; grid-row:2; border:0; padding:0; background:transparent;
+  }
+  .dashboard-runs-panel .dashboard-agent-card[data-transcript="false"] time { grid-column:2; grid-row:1; align-self:center; }
+  [data-canonical-toolbar="cost-range"] > button { display:none; }
+  .cost-range-select { display:block; }
+  .cost-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  .cost-summary-grid > * { min-width:0; padding:calc(var(--spacing) * 3); overflow-wrap:anywhere; }
+  .cost-summary-grid .text-2xl { font-size:var(--text-lg); }
+  .cost-summary-grid .shrink-0:has(> svg) { display:none; }
+  .costs-page [role="tablist"] { max-width:100%; overflow-x:auto; justify-content:flex-start; }
+  .costs-page [role="tab"] { flex-shrink:0; }
+}
+
+/* The host message header owns Back for embedded discussions. Standalone plugin
+   routes retain their own navigation; legacy list links resolve to Messages. */
+.group-message-surface .br-root .br-stack > a.br-link[href$="/boardroom"],
+.group-message-surface .br-root .br-stack > a.br-link[href$="/boardroom/"] { display:none; }
+
+/* Shared received-message treatment; identities, tools and timestamps stay outside. */
+.message-surface [data-testid="task-chat-agent-bubble"],
+.message-surface [data-conversation-text="final"],
+.group-message-surface .br-message:not([data-self="true"]) .br-message-body {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-2xl, 1rem);
+  border-top-left-radius: var(--radius-sm, .25rem);
+  background: var(--muted);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.message-surface [data-conversation-text="final"] :is(pre, table),
+.group-message-surface .br-message-body :is(pre, table) { max-width:100%; overflow-x:auto; }
+
+/* Rich message blocks keep their own horizontal viewport, including dark mode. */
+.katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; padding-block:var(--spacing-2); }
+.paperclip-markdown-codeblock .tok-keyword { color:var(--syntax-keyword); font-weight:600; }
+.paperclip-markdown-codeblock .tok-string { color:var(--syntax-string); }
+.paperclip-markdown-codeblock .tok-number, .paperclip-markdown-codeblock .tok-bool { color:var(--syntax-number); }
+.paperclip-markdown-codeblock .tok-comment { color:var(--muted-foreground); font-style:italic; }
+.paperclip-markdown-codeblock .tok-typeName, .paperclip-markdown-codeblock .tok-propertyName { color:var(--syntax-name); }
+
+.message-surface .paperclip-markdown-table-scroll table { width:max-content; min-width:100%; max-width:none; }
+.message-surface .paperclip-markdown-table-scroll :is(td,th) { min-width:8ch; max-width:40ch; }
+
+:root { --syntax-keyword:oklch(0.43 0.16 300); --syntax-string:oklch(0.41 0.10 155); --syntax-number:oklch(0.44 0.14 45); --syntax-name:oklch(0.43 0.13 250); }
+.dark { --syntax-keyword:oklch(0.80 0.12 300); --syntax-string:oklch(0.80 0.10 155); --syntax-number:oklch(0.82 0.11 70); --syntax-name:oklch(0.80 0.10 250); }
+
+/* Conversation layout owns message width; plugin defaults must not narrow it twice. */
+.group-message-surface .br-messenger .br-transcript article.br-message { max-width:100%; width:100%; }
+.group-message-surface .br-message { flex-direction:column; }
+.group-message-surface .br-message[data-self="true"] .br-message-body { padding:calc(var(--spacing) * 2) calc(var(--spacing) * 3.5); }
+.group-message-surface .br-message-footer { width:100%; font-size:var(--text-micro); padding-inline:var(--spacing); }
+.group-message-surface .br-message[data-self="true"] .br-message-footer { justify-content:flex-end; }
+.group-message-surface .br-message-copy { margin-left:auto; border:0; background:transparent; color:var(--muted-foreground); cursor:pointer; padding:var(--spacing); font-size:inherit; }
+.group-message-surface .br-message-copy:hover { color:var(--foreground); }
+.group-message-surface .br-message-copy:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.group-message-surface .br-message-actions { margin:0; padding-block:var(--spacing); }
+.group-message-surface .br-message[data-self="true"] .br-message-body .paperclip-markdown { --tw-prose-body:currentColor; --tw-prose-headings:currentColor; --tw-prose-bold:currentColor; --tw-prose-links:currentColor; --tw-prose-quotes:currentColor; }
+
+.group-message-surface .br-root { padding-inline:0; }
+.group-message-surface .br-transcript { padding-inline:var(--spacing); }
+.group-message-surface .br-messenger .br-transcript article.br-message { padding:0; }
+.group-message-surface .br-message[data-self="true"] .br-message-footer { flex-direction:row-reverse; justify-content:flex-start; }
+.group-message-surface .br-message[data-self="true"] .br-message-copy { margin-left:0; }
+

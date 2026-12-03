@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 /**
  * Work Timeline page (PAP-12424 / Phase C of PAP-12405).
  *
@@ -258,9 +259,7 @@ function TimelineLegend() {
         <span
           className="h-2.5 w-4 rounded-sm border border-dashed bg-transparent"
           style={{ borderColor: TIMELINE_COLORS.cancelled }}
-        />
-        Cancelled
-      </span>
+        />{__uiText("Cancelled")}{" "}</span>
       <span className="flex items-center gap-1.5">
         <span className="h-3.5 w-0.5" style={{ backgroundColor: TIMELINE_COLORS.now }} />
         Now
@@ -275,12 +274,12 @@ function TimelineSummaryStats({
   summary: ReturnType<typeof timelineSummary>;
 }) {
   const stats: { label: string; value: string; icon: LucideIcon }[] = [
-    { label: "Runs", value: formatInteger(summary.runs), icon: GanttChartSquare },
-    { label: "Agents", value: formatInteger(summary.agents), icon: Bot },
-    { label: "Run time", value: formatDuration(0, summary.activeMs), icon: Clock3 },
+    { label: __uiText("Runs"), value: formatInteger(summary.runs), icon: GanttChartSquare },
+    { label: __uiText("Agents"), value: formatInteger(summary.agents), icon: Bot },
+    { label: __uiText("Run time"), value: formatDuration(0, summary.activeMs), icon: Clock3 },
     {
-      label: "Tokens used",
-      value: summary.totalTokens > 0 ? formatCompactInteger(summary.totalTokens) : "Not tracked",
+      label: __uiText("Tokens used"),
+      value: summary.totalTokens > 0 ? formatCompactInteger(summary.totalTokens) : __uiText("Not tracked"),
       icon: Coins,
     },
   ];
@@ -321,7 +320,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
 
   useEffect(() => {
     if (!embedded) {
-      setBreadcrumbs([{ label: scopedProjectId ? "Project Timeline" : "Timeline" }]);
+      setBreadcrumbs([{ label: scopedProjectId ? __uiText("Project Timeline") : "Timeline" }]);
     }
   }, [embedded, scopedProjectId, setBreadcrumbs]);
 
@@ -369,7 +368,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
     <div className="flex items-center gap-2">
       <GanttChartSquare className="h-6 w-6 text-muted-foreground" />
       <h1 className="text-3xl font-semibold tracking-tight">
-        {scopedProjectId ? "Project Timeline" : "Work Timeline"}
+        {scopedProjectId ? __uiText("Project Timeline") : __uiText("Work Timeline")}
       </h1>
     </div>
   );
@@ -395,7 +394,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
 
   const rangeControls = (
     <label data-canonical-toolbar="timeline-range" className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      Range
+      时间范围
       <Segmented
         value={rangePreset}
         onChange={(preset) => {
@@ -404,9 +403,9 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           setDateRange(presetRange(preset));
         }}
         options={[
-          { value: "today", label: "Today" },
-          { value: "7d", label: "7 days" },
-          { value: "30d", label: "30 days" },
+          { value: "today", label: __uiText("Today") },
+          { value: "7d", label: __uiText("7 days") },
+          { value: "30d", label: __uiText("30 days") },
         ]}
       />
       <Input
@@ -419,7 +418,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
         className="h-8 w-(--sz-150px) text-xs"
         aria-label="Timeline start date"
       />
-      <span>to</span>
+      <span>至</span>
       <Input
         type="date"
         value={dateRange.toDate}
@@ -442,8 +441,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(0.8)}
-          aria-label="Zoom out"
-          title="Zoom out"
+          aria-label={__uiText("Zoom out")}
+          title={__uiText("Zoom out")}
         >
           <Minus className="h-3 w-3" />
         </Button>
@@ -452,8 +451,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(1.25)}
-          aria-label="Zoom in"
-          title="Zoom in"
+          aria-label={__uiText("Zoom in")}
+          title={__uiText("Zoom in")}
         >
           <Plus className="h-3 w-3" />
         </Button>
@@ -462,8 +461,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={resetZoom}
-          aria-label="Reset zoom"
-          title="Reset zoom"
+          aria-label={__uiText("Reset zoom")}
+          title={__uiText("Reset zoom")}
         >
           <RotateCcw className="h-3 w-3" />
         </Button>
@@ -502,7 +501,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           <div className="space-y-3">
             <EmptyState
               icon={GanttChartSquare}
-              message={scopedProjectId ? "No project activity in this window." : "No activity in this window."}
+              message={scopedProjectId ? "No project activity in this window." : __uiText("No activity in this window.")}
             />
             <div className="flex flex-wrap items-center justify-end gap-3">
               {rangeControls}

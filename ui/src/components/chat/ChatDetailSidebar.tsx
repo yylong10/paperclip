@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { chatEndpointsApi } from "@/api/chatEndpoints";
@@ -23,13 +24,13 @@ function useChatDetailNavItems(endpointId: string): MobileContextualNavItem[] {
 
   return useMemo<MobileContextualNavItem[]>(
     () => [
-      { key: "settings", to: `/apps/chat/${endpointId}/settings`, label: "Settings", icon: Settings, end: true },
-      { key: "access", to: `/apps/chat/${endpointId}/access`, label: "Access", icon: Users, end: true },
+      { key: "settings", to: `/apps/chat/${endpointId}/settings`, label: __uiText("Settings"), icon: Settings, end: true },
+      { key: "access", to: `/apps/chat/${endpointId}/access`, label: __uiText("Access"), icon: Users, end: true },
       ...(isGitHub
-        ? [{ key: "reviews", to: `/apps/chat/${endpointId}/reviews`, label: "Reviews", icon: GitPullRequest }]
+        ? [{ key: "reviews", to: `/apps/chat/${endpointId}/reviews`, label: __uiText("Reviews"), icon: GitPullRequest }]
         : []),
-      { key: "conversations", to: `/apps/chat/${endpointId}/conversations`, label: "Conversations", icon: MessageSquare, end: true },
-      { key: "activity", to: `/apps/chat/${endpointId}/activity`, label: "Activity", icon: Activity, end: true },
+      { key: "conversations", to: `/apps/chat/${endpointId}/conversations`, label: __uiText("Conversations"), icon: MessageSquare, end: true },
+      { key: "activity", to: `/apps/chat/${endpointId}/activity`, label: __uiText("Activity"), icon: Activity, end: true },
     ],
     [endpointId, isGitHub],
   );

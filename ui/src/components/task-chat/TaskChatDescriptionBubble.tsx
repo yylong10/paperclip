@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AgentAvatar, type AvatarAgent } from "../AgentAvatar";
 import { useState } from "react";
 import { Pencil } from "lucide-react";
@@ -5,8 +6,6 @@ import { cn } from "@/lib/utils";
 import { FoldCurtain } from "@/components/FoldCurtain";
 import { InlineEditor } from "@/components/InlineEditor";
 import { MarkdownBody, type MarkdownExternalReferenceMap } from "@/components/MarkdownBody";
-import { StandaloneSchemaBlockList } from "@/components/SchemaBlockCard";
-import type { SchemaBlock } from "@paperclipai/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { MentionOption } from "@/components/MarkdownEditor";
 import { formatTaskChatTimestamp } from "./task-chat-adapter";
@@ -33,7 +32,6 @@ export interface TaskChatIssueBrief {
   onSave: (description: string) => void | Promise<unknown>;
   mentions?: MentionOption[];
   externalReferences?: MarkdownExternalReferenceMap;
-  schemaBlocks?: readonly SchemaBlock[] | null;
   imageUploadHandler?: (file: File) => Promise<string>;
   onDropFile?: (file: File) => Promise<void>;
 }
@@ -67,8 +65,7 @@ export function TaskChatDescriptionBubble({ brief }: TaskChatDescriptionBubblePr
   const coordinator = useCoordinatorPresentation();
   const [editing, setEditing] = useState(false);
   const isHuman = brief.author === "human";
-  const hasDescription =
-    brief.description.trim().length > 0 || Boolean(brief.schemaBlocks?.length);
+  const hasDescription = brief.description.trim().length > 0;
 
   if (editing) {
     return (
@@ -81,7 +78,7 @@ export function TaskChatDescriptionBubble({ brief }: TaskChatDescriptionBubblePr
           onSave={brief.onSave}
           as="p"
           className="text-sm leading-7 text-foreground"
-          placeholder="Add a description..."
+          placeholder={__uiText("Add a description...")}
           multiline
           defaultEditing
           onEditingChange={(next) => {
@@ -105,9 +102,7 @@ export function TaskChatDescriptionBubble({ brief }: TaskChatDescriptionBubblePr
         onClick={() => setEditing(true)}
         data-testid="task-chat-description-ghost"
       >
-        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        Add a description...
-      </button>
+        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />{__uiText("Add a description...")}</button>
     );
   }
 
@@ -156,14 +151,9 @@ export function TaskChatDescriptionBubble({ brief }: TaskChatDescriptionBubblePr
               softBreaks
               linkIssueReferences
               externalReferences={brief.externalReferences}
-              replayContent="work"
             >
               {brief.description}
             </MarkdownBody>
-            <StandaloneSchemaBlockList
-              markdown={brief.description}
-              schemaBlocks={brief.schemaBlocks}
-            />
           </FoldCurtain>
         </div>
         {!isHuman ? (

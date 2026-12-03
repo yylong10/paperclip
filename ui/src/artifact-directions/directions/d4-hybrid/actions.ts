@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { LabArtifact } from "../../kit";
 import { isMarkdownFile, isTaskDocument, isTextLike } from "./kinds";
 
@@ -22,30 +23,30 @@ const anchor = (prefix: string, a: LabArtifact) => `#${prefix}-${a.id}`;
 
 /** THREAD — the one thing you do with it, reachable from anywhere on the row. */
 export function threadAction(a: LabArtifact): UnitAction {
-  if (isTaskDocument(a)) return { intent: "document", label: "Open document", name: `Open document: ${a.title}`, href: anchor("document", a) };
-  if (a.kind === "image" || a.kind === "video") return { intent: "gallery", label: "Open gallery", name: `Open gallery: ${a.title}`, href: anchor("gallery", a) };
-  if (a.kind === "link") return { intent: "preview", label: "Open preview", name: `Open preview: ${a.title}`, href: a.url ?? anchor("preview", a) };
-  if (isTextLike(a)) return { intent: "tab", label: "Open in tab", name: `Open in tab: ${a.title}`, href: anchor("file", a) };
+  if (isTaskDocument(a)) return { intent: "document", label: __uiText("Open document"), name: `Open document: ${a.title}`, href: anchor("document", a) };
+  if (a.kind === "image" || a.kind === "video") return { intent: "gallery", label: __uiText("Open gallery"), name: `Open gallery: ${a.title}`, href: anchor("gallery", a) };
+  if (a.kind === "link") return { intent: "preview", label: __uiText("Open preview"), name: `Open preview: ${a.title}`, href: a.url ?? anchor("preview", a) };
+  if (isTextLike(a)) return { intent: "tab", label: __uiText("Open in tab"), name: `Open in tab: ${a.title}`, href: anchor("file", a) };
   return downloadAction(a);
 }
 
 export function downloadAction(a: LabArtifact): UnitAction {
-  return { intent: "download", label: "Download", name: `Download: ${a.title}`, href: anchor("download", a) };
+  return { intent: "download", label: __uiText("Download"), name: `Download: ${a.title}`, href: anchor("download", a) };
 }
 
 /** PANEL — the product's button wording there: Read document, View image, Open video, Open link, Open file. */
 export function panelAction(a: LabArtifact): UnitAction {
-  if (a.kind === "document") return { intent: "document", label: "Read document", name: `Read document: ${a.title}`, href: anchor("document", a) };
-  if (a.kind === "image") return { intent: "gallery", label: "View image", name: `View image: ${a.title}`, href: anchor("gallery", a) };
-  if (a.kind === "video") return { intent: "gallery", label: "Open video", name: `Open video: ${a.title}`, href: anchor("gallery", a) };
-  if (a.kind === "link") return { intent: "preview", label: "Open link", name: `Open link: ${a.title}`, href: a.url ?? anchor("preview", a) };
+  if (a.kind === "document") return { intent: "document", label: __uiText("Read document"), name: `Read document: ${a.title}`, href: anchor("document", a) };
+  if (a.kind === "image") return { intent: "gallery", label: __uiText("View image"), name: `View image: ${a.title}`, href: anchor("gallery", a) };
+  if (a.kind === "video") return { intent: "gallery", label: __uiText("Open video"), name: `Open video: ${a.title}`, href: anchor("gallery", a) };
+  if (a.kind === "link") return { intent: "preview", label: __uiText("Open link"), name: `Open link: ${a.title}`, href: a.url ?? anchor("preview", a) };
   // "Open file" leaves the app for a new browser tab, as the shipped button does.
-  return { intent: "preview", label: "Open file", name: `Open file: ${a.title}`, href: anchor("file", a) };
+  return { intent: "preview", label: __uiText("Open file"), name: `Open file: ${a.title}`, href: anchor("file", a) };
 }
 
 /** PANEL — the second button on file cards. */
 function panelDownload(a: LabArtifact): UnitAction {
-  return { intent: "download", label: "Download file", name: `Download file: ${a.title}`, href: anchor("download", a) };
+  return { intent: "download", label: __uiText("Download file"), name: `Download file: ${a.title}`, href: anchor("download", a) };
 }
 
 /**
@@ -62,8 +63,8 @@ export function panelSecondary(a: LabArtifact): UnitAction[] {
     actions.push({ intent: "comments", label: `${n} comment${n === 1 ? "" : "s"}`, name: `${n} comment${n === 1 ? "" : "s"}: ${a.title}`, href: anchor("comments", a) });
   }
   if (a.kind === "sheet" && a.excerpt) actions.push({ intent: "data", label: "View data", name: `View data: ${a.title}`, href: anchor("data", a) });
-  if (isTextLike(a)) actions.push({ intent: "tab", label: "Open in tab", name: `Open in tab: ${a.title}`, href: anchor("file", a) });
-  if (isMarkdownFile(a)) actions.push({ intent: "raw", label: "Open raw", name: `Open raw: ${a.title}`, href: anchor("raw", a) });
+  if (isTextLike(a)) actions.push({ intent: "tab", label: __uiText("Open in tab"), name: `Open in tab: ${a.title}`, href: anchor("file", a) });
+  if (isMarkdownFile(a)) actions.push({ intent: "raw", label: __uiText("Open raw"), name: `Open raw: ${a.title}`, href: anchor("raw", a) });
   actions.push(panelDownload(a));
   return actions;
 }
@@ -83,9 +84,9 @@ export function galleryAction(a: LabArtifact): UnitAction {
  */
 export function gallerySecondary(a: LabArtifact): UnitAction[] {
   if (isTaskDocument(a)) return [];
-  if (a.kind === "link") return [{ intent: "preview", label: "Open link in new tab", name: `Open link in new tab: ${a.title}`, href: a.url ?? anchor("preview", a) }];
+  if (a.kind === "link") return [{ intent: "preview", label: __uiText("Open link in new tab"), name: `Open link in new tab: ${a.title}`, href: a.url ?? anchor("preview", a) }];
   return [
-    { intent: "preview", label: "Open file in new tab", name: `Open file in new tab: ${a.title}`, href: anchor("file", a) },
+    { intent: "preview", label: __uiText("Open file in new tab"), name: `Open file in new tab: ${a.title}`, href: anchor("file", a) },
     panelDownload(a),
   ];
 }

@@ -20,7 +20,6 @@ import {
 import { recordResponsibleUserDenialOnActiveRun } from "../services/responsible-user-denial-run-outcomes.js";
 import { isObjectJournalBusyError } from "../services/object-byte-journal.js";
 import { isExpectedMcpConnectionFailure } from "../services/mcp-connection-failure.js";
-import { isExpectedOAuthProviderFailure } from "../services/tool-access/oauth/provider-failure-diagnostics.js";
 import { isOpenRouterCatalogUnavailable } from "../services/openrouter-models.js";
 import { ENVIRONMENT_PROVIDER_UNAVAILABLE_CODE, readTransientSandboxCreationRefusal } from "../services/environment-provider-unavailable-error.js";
 import { isEndedDbPoolError } from "../database-retry.js";
@@ -220,13 +219,7 @@ export function errorHandler(
       );
       // An unreachable public provider catalog still answers 503 with its
       // retry guidance, but it is the provider's outage, not a server fault.
-      reportCrash(
-        reportableError,
-        req,
-        !isExpectedMcpConnectionFailure(err)
-          && !isOpenRouterCatalogUnavailable(err)
-          && !isExpectedOAuthProviderFailure(err),
-      );
+      reportCrash(reportableError, req, !isExpectedMcpConnectionFailure(err) && !isOpenRouterCatalogUnavailable(err));
     }
     const secretSensitiveServerError =
       err.status >= 500 &&

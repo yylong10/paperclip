@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { AdapterModel } from "../../api/agents";
 import type { Issue, Project } from "@paperclipai/shared";
 import { extractProviderIdWithFallback } from "../../lib/model-utils";
@@ -55,19 +56,19 @@ export function toDateTimeLocalValue(value: string | null | undefined) {
 
 export const ISSUE_THINKING_EFFORT_OPTIONS = {
   claude_local: [
-    { value: "", label: "Default" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "", label: __uiText("Default") },
+    { value: "low", label: __uiText("Low") },
+    { value: "medium", label: __uiText("Medium") },
+    { value: "high", label: __uiText("High") },
   ],
   opencode_local: [
-    { value: "", label: "Default" },
+    { value: "", label: __uiText("Default") },
     { value: "minimal", label: "Minimal" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "low", label: __uiText("Low") },
+    { value: "medium", label: __uiText("Medium") },
+    { value: "high", label: __uiText("High") },
     { value: "xhigh", label: "X-High" },
-    { value: "max", label: "Max" },
+    { value: "max", label: __uiText("Max") },
   ],
 } as const;
 

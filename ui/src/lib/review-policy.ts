@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { UserCheck, UserMinus, type LucideIcon } from "lucide-react";
 import { ISSUE_REVIEW_POLICIES, type IssueReviewPolicy } from "@paperclipai/shared";
 
@@ -38,7 +39,7 @@ const BADGES: Partial<Record<IssueReviewPolicy, IssueReviewPolicyBadge>> = {
   },
   human_only: {
     value: "human_only",
-    label: "Human only",
+    label: __uiText("Human only"),
     description: "Only a person can approve this review. Agents cannot give the verdict.",
     Icon: UserCheck,
   },

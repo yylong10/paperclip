@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -267,8 +268,7 @@ function CandidateStatusBadge({
           variant="outline"
           className="gap-1 px-1.5 py-0 font-normal text-emerald-600 border-emerald-500/40 dark:text-emerald-400"
         >
-          <CheckCircle2 className="h-3 w-3" /> New
-        </Badge>
+          <CheckCircle2 className="h-3 w-3" />{" "}{__uiText("New")}{" "}</Badge>
       );
   }
 }
@@ -375,7 +375,7 @@ export function ImportSkillsFromProjectDialog({
     onError: (error) => {
       toast.pushToast({
         tone: "error",
-        title: "Import failed",
+        title: __uiText("Import failed"),
         body: readableErrorMessage(error),
       });
     },
@@ -587,23 +587,18 @@ export function ImportSkillsFromProjectDialog({
                       onClick={selectAll}
                       disabled={selectableCandidates.length === 0}
                       data-testid="select-all"
-                    >
-                      Select all
-                    </Button>
+                    >{__uiText("Select all")}{" "}</Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={deselectAll}
                       disabled={selectedCount === 0}
                       data-testid="deselect-all"
-                    >
-                      Deselect all
-                    </Button>
+                    >{__uiText("Deselect all")}{" "}</Button>
                   </div>
                 )}
                 <Button variant="outline" size="sm" onClick={backToPick}>
-                  <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back
-                </Button>
+                  <ArrowLeft className="mr-1 h-3.5 w-3.5" />{" "}{__uiText("Back")}{" "}</Button>
                 {!scanError && candidates.length > 0 && (
                   <Button
                     size="sm"
@@ -623,14 +618,10 @@ export function ImportSkillsFromProjectDialog({
               </>
             )}
             {step === "pick" && (
-              <Button variant="ghost" size="sm" onClick={handleClose}>
-                Cancel
-              </Button>
+              <Button variant="ghost" size="sm" onClick={handleClose}>{__uiText("Cancel")}{" "}</Button>
             )}
             {step === "result" && (
-              <Button size="sm" onClick={handleClose}>
-                Done
-              </Button>
+              <Button size="sm" onClick={handleClose}>{__uiText("Done")}{" "}</Button>
             )}
           </div>
         </footer>
@@ -680,7 +671,7 @@ function PickProjectStep({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
-          <div className="p-6 text-center text-sm text-muted-foreground">Loading projects…</div>
+          <div className="p-6 text-center text-sm text-muted-foreground">{__uiText("Loading projects…")}</div>
         ) : error ? (
           <QueryErrorState
             className="m-5"
@@ -893,7 +884,7 @@ function ProjectSkillBrowser({
                   </button>
                   {entry.isSkill ? (
                     <Button size="sm" onClick={() => onAddSkill(workspaceId, entry.path)} disabled={addingKey === key}>
-                      {addingKey === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Add skill"}
+                      {addingKey === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : __uiText("Add skill")}
                     </Button>
                   ) : entry.kind === "directory" ? (
                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -963,17 +954,15 @@ function SelectStep({
             )}
           </div>
           <p className="text-base font-semibold">
-            {grant ? "You can't import skills here" : "Scan failed"}
+            {grant ? __uiText("You can't import skills here") : __uiText("Scan failed")}
           </p>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {grant
-              ? "Your account doesn't have permission to add skills to this organization. Ask an owner to grant the skills permission, then try again."
+              ? __uiText("Your account doesn't have permission to add skills to this organization. Ask an owner to grant the skills permission, then try again.")
               : readableErrorMessage(scanError)}
           </p>
           {!grant && (
-            <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
-              Try again
-            </Button>
+            <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>{__uiText("Try again")}{" "}</Button>
           )}
         </div>
       </div>
@@ -1231,8 +1220,7 @@ function ResultStep({ result }: ResultStepProps) {
                   <Link
                     to={skillStudioRoute(skill.id)}
                     className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground no-underline hover:underline"
-                  >
-                    Open <ExternalLink className="h-3 w-3" />
+                  >{__uiText("Open")}{" "}<ExternalLink className="h-3 w-3" />
                   </Link>
                 </li>
               ))}

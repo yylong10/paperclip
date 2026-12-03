@@ -1,3 +1,4 @@
+import { deliverConversationComments } from "./agent-conversations.js";
 import { assertAgentInteraction } from "./agent-interaction-policy.js";
 import { currentPluginInteractionOrigin } from "./plugin-interaction-context.js";
 import { projectGitAuthorizationService } from "./project-git-authorization.js";
@@ -2174,8 +2175,12 @@ export function buildHostServices(
             await requirePluginReadableIssue(sourceRun.issueId, companyId);
           }
         }
+        let deduplicated = false;
         const issue = (await issues.create(companyId, {
           ...(issueInput as any),
+          idempotencyKey: params.idempotencyKey ? `plugin:${pluginKey}:${params.idempotencyKey}` : undefined,
+          assertCanReuseIssue: async (existing) => { if (!(await pluginCanReadIssue(existing))) throw new Error("Issue not found"); },
+          onDeduplicated: () => { deduplicated = true; },
           originKind: normalizedOriginKind,
           originId: params.originId ?? null,
           originRunId: params.originRunId ?? actorRunId ?? null,
@@ -2184,7 +2189,7 @@ export function buildHostServices(
           actorResponsibleUserId: actorUserId ?? null,
           trustExplicitResponsibleUserId: true,
         })) as Issue;
-        await logPluginActivity({
+        if (!deduplicated) await logPluginActivity({
           companyId,
           action: "issue.created",
           entityType: "issue",
@@ -2680,6 +2685,23 @@ export function buildHostServices(
         const issue = requireInCompany("Issue", await issues.getById(params.issueId), companyId);
         if (params.actorUserId) {
           await requireActiveHumanMember(companyId, params.actorUserId);
+        }
+        // Stable plugin request IDs reuse the native comment outbox; no second wake queue.
+        if (params.clientRequestId !== undefined) {
+          if (!params.actorUserId || !/^[0-9a-f-]{36}$/i.test(params.clientRequestId)) throw new Error("幂等收件须提供用户身份和有效请求 ID");
+          if (!issue.conversationAgentId || issue.conversationUserId !== params.actorUserId) throw new Error("收件只能写入绑定用户本人的 Agent 对话");
+          const hash = createHash("sha256").update(pluginKey + ":" + params.clientRequestId).digest("hex");
+          const requestId = hash.slice(0,8)+"-"+hash.slice(8,12)+"-4"+hash.slice(13,16)+"-a"+hash.slice(17,20)+"-"+hash.slice(20,32);
+          const comment = await db.transaction(async tx => {
+            const current = await issues.getByIdForUpdate(issue.id, tx);
+            if (!current || current.companyId !== companyId || current.conversationUserId !== params.actorUserId || current.conversationAgentId !== issue.conversationAgentId) throw new Error("绑定对话已变化，停止投递");
+            return issues.addComment(issue.id, params.body, { userId: params.actorUserId }, { clientRequestId: requestId }, tx);
+          });
+          await logPluginActivity({ companyId, action: "issue.comment.created", entityType: "issue", entityId: issue.id,
+            actor: { actorUserId: params.actorUserId }, details: { commentId: comment.id, requestId, source: "plugin-inbox", replaySafe: true } });
+          // The native outbox gives retries the same wake identity, even after a lost response.
+          await deliverConversationComments(db, issue, (agentId, options) => heartbeat.wakeup(agentId, options));
+          return comment as IssueComment;
         }
         const comment = (await issues.addComment(
           params.issueId,
@@ -3538,6 +3560,25 @@ export function buildHostServices(
     },
 
     agentSessions: {
+      async cancelRun(params) {
+        if(disposed)throw new Error("Host services have been disposed");
+        const companyId=ensureCompanyId(params.companyId);
+        await ensurePluginAvailableForCompany(companyId);
+        const [session]=await db.select().from(agentTaskSessionsTable).where(and(
+          eq(agentTaskSessionsTable.id,params.sessionId),eq(agentTaskSessionsTable.companyId,companyId),
+          like(agentTaskSessionsTable.taskKey,`plugin:${pluginKey}:session:%`)));
+        if(!session)throw new Error("Session not found");
+        // Cancel only this plugin's runs for this exact session and company.
+        // lastRunId is not used: a send may still be recording its return value.
+        const runs=await db.select({id:heartbeatRuns.id}).from(heartbeatRuns).where(and(
+          eq(heartbeatRuns.companyId,companyId),eq(heartbeatRuns.agentId,session.agentId),
+          inArray(heartbeatRuns.status,["queued","running","scheduled_retry"]),
+          sql`${heartbeatRuns.contextSnapshot}->'paperclipAgentMessage'->>'pluginKey'=${pluginKey}`,
+          sql`${heartbeatRuns.contextSnapshot}->'paperclipAgentMessage'->>'sessionId'=${params.sessionId}`));
+        const cancelledRunIds:string[]=[];
+        for(const run of runs){await heartbeat.cancelRun(run.id,typeof params.reason==='string'?params.reason.slice(0,500):"讨论已停止");cancelledRunIds.push(run.id);}
+        return {cancelledRunIds};
+      },
       async create(params) {
         const companyId = ensureCompanyId(params.companyId);
         await ensurePluginAvailableForCompany(companyId);

@@ -1,6 +1,6 @@
 import { groupImageResources } from "./image-resources";
 import type { ReactElement } from "react";
-import { MarkdownBody } from "@/components/MarkdownBody";
+import { MessageBody as MarkdownBody } from "@/components/MessageBody";
 import type { TaskChatItem, TaskChatRuntimeRequestDecision, TaskChatRuntimeRequestItem } from "./task-chat-model";
 import { TaskChatToolCard } from "./TaskChatToolCard";
 import { TaskChatUsageReadout } from "./TaskChatUsageReadout";
@@ -74,7 +74,7 @@ function renderTailRow(
           data-testid="task-chat-live-text"
           data-conversation-text={item.channel === "final" ? "final" : "progress"}
         >
-          <MarkdownBody softBreaks linkIssueReferences>
+          <MarkdownBody>
             {item.text}
           </MarkdownBody>
         </div>

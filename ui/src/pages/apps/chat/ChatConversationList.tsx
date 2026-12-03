@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { MessageSquare } from "lucide-react";
 import type { ChatConversation, ChatProvider } from "@/api/chatEndpoints";
 import { EmptyState } from "@/components/EmptyState";
@@ -52,7 +53,7 @@ export function ChatConversationList({
     );
   return (
     <ul
-      aria-label="Conversations"
+      aria-label={__uiText("Conversations")}
       className="divide-y divide-border border-y border-border"
     >
       {rows.map((row) => (
@@ -101,7 +102,7 @@ export function ChatConversationList({
                   {formatDateTime(row.updatedAt)}
                 </time>
               )}
-              {row.state === "completed" && <span>Completed</span>}
+              {row.state === "completed" && <span>{__uiText("Completed")}</span>}
             </div>
           </div>
           {row.state !== "active" && row.state !== "completed" && (

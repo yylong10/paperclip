@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -87,15 +88,13 @@ function LatestChange({
     <div className="flex min-w-0 items-center gap-2" data-dashboard-latest-change={change.cause}>
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">{dashboardChangeLine(change)}</p>
       <Button type="button" size="xs" variant="outline" disabled={busy} onClick={onUndo} data-dashboard-undo="">
-        {busy ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-        Undo
-      </Button>
+        {busy ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}{__uiText("Undo")}{" "}</Button>
       <Button
         type="button"
         size="icon-xs"
         variant="ghost"
         className="text-muted-foreground"
-        aria-label="Dismiss"
+        aria-label={__uiText("Dismiss")}
         onClick={() => {
           writeDismissedUndo(change.id);
           setDismissed(change.id);
@@ -141,9 +140,7 @@ export function DashboardVersionList({
               disabled={restoringId !== null}
               onClick={() => onRestore(version.id)}
             >
-              {restoringId === version.id ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-              Restore
-            </Button>
+              {restoringId === version.id ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}{__uiText("Restore")}{" "}</Button>
           )}
         </li>
       ))}
@@ -236,9 +233,7 @@ export function DashboardEditModuleView({
   const talkingWith = nameOf(talking?.agentId) ?? "an agent";
   const latest = state?.latestChange ?? null;
   const conversationLink = talking ? (
-    <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-      Open the conversation
-    </Link>
+    <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">{__uiText("Open the conversation")}{" "}</Link>
   ) : null;
   const error = startError ? (
     <p role="alert" className="text-sm text-destructive">Couldn’t start it. {describeError(startError).body}</p>

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   checkMcpRemoteHeaderName,
   checkMcpRemoteHeaderValue,
@@ -225,7 +226,7 @@ function dynamicClientRegistrationGuidance(
       };
     }
     return {
-      title: "The server's sign-in service had an error",
+      title: __uiText("The server's sign-in service had an error"),
       body: "The server's sign-in endpoint reported a temporary error while setting up sign-in. Try again shortly, or contact the provider if it keeps happening.",
       focus: "none",
     };
@@ -254,7 +255,7 @@ export function genericConnectGuidance(
     case "mcp_remote_url_missing":
     case "mcp_remote_url_invalid":
       return {
-        title: "That doesn't look like a server address",
+        title: __uiText("That doesn't look like a server address"),
         body: "Paste the full address, starting with https:// — for example https://mcp.example.com/mcp.",
         focus: "url",
       };
@@ -266,26 +267,26 @@ export function genericConnectGuidance(
       };
     case "remote_http_dns_failed":
       return {
-        title: "We couldn't find that host",
+        title: __uiText("We couldn't find that host"),
         body: "The address didn't resolve. Check the spelling, or confirm the server is published on the internet.",
         focus: "url",
       };
     case "remote_http_connect_failed":
     case "remote_http_response_timeout":
       return {
-        title: "We couldn't reach that server",
+        title: __uiText("We couldn't reach that server"),
         body: fallback,
         focus: "url",
       };
     case "mcp_header_rejected":
       return {
-        title: "Paperclip can't send that header",
+        title: __uiText("Paperclip can't send that header"),
         body: fallback,
         focus: "credentials",
       };
     case "tool_access_name_conflict":
       return {
-        title: "Paperclip couldn’t name this connection",
+        title: __uiText("Paperclip couldn’t name this connection"),
         body: "Try connecting again.",
         focus: "none",
       };
@@ -299,7 +300,7 @@ export function genericConnectGuidance(
       return dynamicClientRegistrationGuidance(details);
     case "oauth_dcr_response_invalid":
       return {
-        title: "The server returned invalid sign-in setup data",
+        title: __uiText("The server returned invalid sign-in setup data"),
         body: "The server answered Paperclip's automatic sign-in setup with an unusable response. Register Paperclip in the provider's settings using the callback URL below, then enter your client ID under Browser sign-in.",
         focus: "oauth_client",
       };
@@ -321,14 +322,14 @@ export function genericConnectGuidance(
       };
     case "oauth_metadata_failed":
       return {
-        title: "We couldn't read this server's sign-in settings",
+        title: __uiText("We couldn't read this server's sign-in settings"),
         body: "The server asked for browser sign-in, but its sign-in configuration endpoint failed or returned invalid data. Confirm the server address, or check with the provider.",
         focus: "url",
       };
     case "oauth_redirect_rejected":
     case "oauth_redirect_limit":
       return {
-        title: "The server's sign-in redirect couldn't be followed",
+        title: __uiText("The server's sign-in redirect couldn't be followed"),
         body: fallback,
         focus: "url",
       };
@@ -344,7 +345,7 @@ export function genericConnectGuidance(
     case "mcp_catalog_invalid":
     case "mcp_catalog_pagination":
       return {
-        title: "The remote server returned an error",
+        title: __uiText("The remote server returned an error"),
         body: fallback,
         focus: "url",
       };
@@ -357,13 +358,13 @@ export function genericConnectGuidance(
       };
     case "runtime_error":
       return {
-        title: "We couldn't reach that server",
+        title: __uiText("We couldn't reach that server"),
         body: "Nothing answered at that address. Confirm the server is running and the address is right, then try again.",
         focus: "url",
       };
     default:
       return {
-        title: "Paperclip couldn't connect",
+        title: __uiText("Paperclip couldn't connect"),
         body: fallback,
         focus: "none",
       };

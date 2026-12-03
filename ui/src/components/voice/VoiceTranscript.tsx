@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { VoiceTranscriptEntry } from "@/lib/voice-transcript";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ export function VoiceTranscript({ entries, agentName, unavailable = false }: Voi
       {entries.map((entry) => (
         <li key={entry.id} className="flex min-w-0 flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground break-words">
-            {entry.source === "user" ? "You" : entry.source === "application" ? "Paperclip" : agentName}
+            {entry.source === "user" ? __uiText("You") : entry.source === "application" ? "Paperclip" : agentName}
             {!entry.final && !entry.interrupted && <span> · Speaking</span>}
             {entry.interrupted && <span> · Interrupted</span>}
           </span>

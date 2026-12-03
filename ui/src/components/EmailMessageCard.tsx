@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Mail, Paperclip } from "lucide-react";
@@ -76,9 +77,7 @@ export function EmailMessageCard({
         <p className="text-sm font-medium">
           {message.from}
           {message.direction === "inbound" && (
-            <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-              External
-            </span>
+            <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{__uiText("External")}{" "}</span>
           )}
         </p>
         <p className="break-words text-xs text-muted-foreground">
@@ -130,11 +129,11 @@ export function EmailMessageCard({
           {publication.outcome === "delivered"
             ? "Delivered"
             : publication.outcome === "failed"
-              ? "Delivery failed"
+              ? __uiText("Delivery failed")
               : publication.outcome === "uncertain"
                 ? "Delivery uncertain"
                 : publication.outcome === "queued"
-                  ? "Queued"
+                  ? __uiText("Queued")
                   : "Sent"}
           {publication.error ? ` · ${publication.error}` : ""}
         </p>

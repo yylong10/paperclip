@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@/lib/router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -87,7 +88,7 @@ export function PauseResumeButton({
     return (
       <Button variant="outline" size={size} onClick={onResume} disabled={disabled}>
         <Play className="h-3.5 w-3.5 sm:mr-1" />
-        <span className="hidden sm:inline">Resume</span>
+        <span className="hidden sm:inline">{__uiText("Resume")}</span>
       </Button>
     );
   }
@@ -95,7 +96,7 @@ export function PauseResumeButton({
   return (
     <Button variant="outline" size={size} onClick={onPause} disabled={disabled}>
       <Pause className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Pause</span>
+      <span className="hidden sm:inline">{__uiText("Pause")}</span>
     </Button>
   );
 }
@@ -116,7 +117,7 @@ export function ClearErrorButton({
       onClick={onClick}
       disabled={disabled}
       className="border-destructive/60 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/50"
-      aria-label="Clear error and return agent to idle"
+      aria-label={__uiText("Clear error and return agent to idle")}
     >
       <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
       <span className="hidden sm:inline">Clear error</span>
@@ -261,7 +262,7 @@ export function AgentActionButtons({
       if (onActionError) {
         onActionError(message);
       } else {
-        pushToast({ title: "Action failed", body: message, tone: "error" });
+        pushToast({ title: __uiText("Action failed"), body: message, tone: "error" });
       }
     },
     [onActionError, pushToast],
@@ -393,7 +394,7 @@ export function AgentActionButtons({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{__uiText("Cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
             Pause anyway
           </AlertDialogAction>
@@ -459,7 +460,7 @@ export function AgentActionButtons({
                 type="button"
                 className={cn(item, "text-destructive")}
                 disabled={clearErrorDisabled}
-                aria-label="Clear error and return agent to idle"
+                aria-label={__uiText("Clear error and return agent to idle")}
                 onClick={select(() => agentAction.mutate("clear_error"))}
               >
                 <CheckCircle2 className={cn(icon, "text-destructive")} />
@@ -467,9 +468,7 @@ export function AgentActionButtons({
               </button>
             ) : isPaused ? (
               <button type="button" className={item} disabled={pauseResumeDisabled} onClick={select(() => agentAction.mutate("resume"))}>
-                <Play className={icon} />
-                Resume
-              </button>
+                <Play className={icon} />{__uiText("Resume")}{" "}</button>
             ) : (
               <button
                 type="button"
@@ -477,9 +476,7 @@ export function AgentActionButtons({
                 disabled={pauseResumeDisabled}
                 onClick={select(() => (pauseConfirm ? setPauseConfirmOpen(true) : agentAction.mutate("pause")))}
               >
-                <Pause className={icon} />
-                Pause
-              </button>
+                <Pause className={icon} />{__uiText("Pause")}{" "}</button>
             )}
             <div role="separator" className="-mx-1 my-1 h-px bg-border" />
             {menuItems.map(({ label, icon: Icon, onSelect, disabled: itemDisabled }) => (
@@ -497,7 +494,7 @@ export function AgentActionButtons({
               className={item}
               onClick={select(() => {
                 void copyTextToClipboard(agent.id).catch(() => {
-                  pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                  pushToast({ title: __uiText("Copy failed"), body: "Clipboard access is unavailable.", tone: "error" });
                 });
               })}
             >
@@ -528,14 +525,10 @@ export function AgentActionButtons({
         </Popover>
         {showChat && <Button variant="outline" size={size} aria-label={`Chat with ${agent.name}`} title="Chat with this agent"
           disabled={disabled} onClick={() => { if (!onBeforeNavigate || onBeforeNavigate()) navigate(`/chats/${canonicalAgentRef}`); }}>
-          <MessagesSquare className="size-4" />
-          Chat
-        </Button>}
+          <MessagesSquare className="size-4" />{__uiText("Chat")}{" "}</Button>}
         {needsSetup ? (
           <Button size={size} disabled={disabled} onClick={finishSetup}>
-            <Play className="size-4" />
-            Finish setup
-          </Button>
+            <Play className="size-4" />{__uiText("Finish setup")}{" "}</Button>
         ) : (
           <Button
             size={size}
@@ -582,7 +575,7 @@ export function AgentActionButtons({
             ...(agent.adapterType === "paperclip_runner" ? { runner: "paperclip" } : ["codex_local", "claude_local", "opencode_local", "pi_local"].includes(agent.adapterType) ? { runner: "legacy" } : {}),
             ...pendingAgentSetupChoice(agent),
           })}`);
-        }}>Finish setup</Button>
+        }}>{__uiText("Finish setup")}</Button>
       ) : showRun && <RunButton
         onClick={() => {
           if (navigateToRunOnInvoke && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
@@ -617,7 +610,7 @@ export function AgentActionButtons({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{__uiText("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
                 Pause anyway
               </AlertDialogAction>
@@ -654,7 +647,7 @@ export function AgentActionButtons({
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
             onClick={() => {
               void copyTextToClipboard(agent.id).catch(() => {
-                pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                pushToast({ title: __uiText("Copy failed"), body: "Clipboard access is unavailable.", tone: "error" });
               });
               setMoreOpen(false);
             }}

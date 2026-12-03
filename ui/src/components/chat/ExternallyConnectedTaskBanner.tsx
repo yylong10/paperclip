@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { TaskVoiceLauncher } from "@/components/voice/TaskVoiceLauncher";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,7 +93,7 @@ const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
     tone: "warn",
   },
   failed: {
-    title: "Channel delivery failed",
+    title: __uiText("Channel delivery failed"),
     body: "Your draft is kept. Open Activity to retry this same publication safely.",
     tone: "error",
   },
@@ -400,7 +401,7 @@ function ConnectedTaskComposer({
       // identity; the inline notice covers them.
       if (classifySendFailure(error) === "pending") return;
       pushToast({
-        title: "Couldn't confirm channel delivery",
+        title: __uiText("Couldn't confirm channel delivery"),
         body: `${describeError(error).body} Your draft is kept; retrying here reuses the same request identity.`,
         tone: "error",
       });
@@ -569,8 +570,7 @@ function ConnectedTaskComposer({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {binding.externalUrl && (
             <Button asChild size="sm" variant="outline">
-              <a href={binding.externalUrl} target="_blank" rel="noreferrer">
-                Open {providerNames[binding.provider]} <ExternalLink />
+              <a href={binding.externalUrl} target="_blank" rel="noreferrer">{__uiText("Open")}{" "}{providerNames[binding.provider]} <ExternalLink />
               </a>
             </Button>
           )}
@@ -582,9 +582,7 @@ function ConnectedTaskComposer({
             Send to channel
           </Button>
           <Button asChild size="sm" variant="ghost">
-            <Link to={`/apps/chat/${binding.endpointId}/conversations`}>
-              Connection
-            </Link>
+            <Link to={`/apps/chat/${binding.endpointId}/conversations`}>{__uiText("Connection")}{" "}</Link>
           </Button>
         </div>
       </div>
@@ -640,7 +638,7 @@ function ConnectedTaskComposer({
               onClick={() => fileInput.current?.click()}
             >
               <Paperclip />
-              {uploading ? "Uploading…" : "Attach file"}
+              {uploading ? __uiText("Uploading…") : __uiText("Attach file")}
             </Button>
             <p className="text-xs text-muted-foreground">
               Files stay on this task until you send them to the channel.
@@ -648,7 +646,7 @@ function ConnectedTaskComposer({
           </div>
           {uploadError && (
             <p role="alert" className="text-xs text-destructive">
-              {uploadError}
+              {__uiText(uploadError)}
             </p>
           )}
           {selectionNotice && (
@@ -717,7 +715,7 @@ function ConnectedTaskComposer({
           )}
           {storageError && (
             <p role="alert" className="text-xs text-destructive">
-              {storageError}{" "}
+              {__uiText(storageError)}{" "}
               <Link className="underline underline-offset-4" to={activityPath}>Open Activity</Link>
             </p>
           )}
@@ -725,7 +723,7 @@ function ConnectedTaskComposer({
             if (readOwner() !== draftOwner) return;
             try { clearBoardSendDraft(legacyStorageKey); }
             catch {
-              setStorageError("Saved delivery record could not be discarded. Restore browser storage, then try again.");
+              setStorageError(__uiText("Saved delivery record could not be discarded. Restore browser storage, then try again."));
               return;
             }
             loadedStorageKey.current = null;
@@ -791,14 +789,14 @@ function ConnectedTaskComposer({
               >
                 <p className="font-medium">
                   {resendStalled
-                    ? "Couldn’t send this update yet."
+                    ? __uiText("Couldn’t send this update yet.")
                     : resendWaiting || autoResend.resending
                       ? "Sending when reconnected…"
                       : "Delivery result not confirmed"}
                 </p>
                 <p className="text-muted-foreground">
                   {resendStalled
-                    ? "Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate."
+                    ? __uiText("Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate.")
                     : resendWaiting || autoResend.resending
                       ? "Your exact draft and request identity are kept. It resends on its own without creating a duplicate."
                       : "Your exact draft and request identity are kept. Retry safely to learn the authoritative publication state without creating a duplicate."}
@@ -959,7 +957,7 @@ function ConnectedTaskComposer({
                   writeBoardSendDraft(storageKey, input);
                 } catch {
                   setStorageError(
-                    "Browser storage could not preserve this delivery identity. No update was sent. Restore browser storage, then reload to try again.",
+                    __uiText("Browser storage could not preserve this delivery identity. No update was sent. Restore browser storage, then reload to try again."),
                   );
                   return;
                 }
@@ -973,7 +971,7 @@ function ConnectedTaskComposer({
               }}
             >
               {publish.isPending
-                ? "Sending…"
+                ? __uiText("Sending…")
                 : resendWaiting
                   ? "Resend now"
                   : !rejection && (publish.isError || unconfirmedRequest)

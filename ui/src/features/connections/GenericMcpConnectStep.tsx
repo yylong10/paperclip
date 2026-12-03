@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, Copy, Loader2, Plus, X } from "lucide-react";
 import type { AppDefinition, ConnectToolAppResult } from "@paperclipai/shared";
@@ -234,8 +235,8 @@ export function GenericMcpConnectStep({
               <Input
                 value={row.name}
                 onChange={(event) => updateHeader(row.id, { name: event.target.value })}
-                placeholder="Header name"
-                aria-label="Header name"
+                placeholder={__uiText("Header name")}
+                aria-label={__uiText("Header name")}
                 autoComplete="off"
                 spellCheck={false}
                 className="h-10 font-mono"
@@ -245,8 +246,8 @@ export function GenericMcpConnectStep({
                 autoComplete="off"
                 value={row.value}
                 onChange={(event) => updateHeader(row.id, { value: event.target.value })}
-                placeholder="Value"
-                aria-label={row.name.trim() ? `Value for ${row.name.trim()}` : "Header value"}
+                placeholder={__uiText("Value")}
+                aria-label={row.name.trim() ? `Value for ${row.name.trim()}` : __uiText("Header value")}
                 className="h-10 font-mono"
               />
               <Button
@@ -270,12 +271,10 @@ export function GenericMcpConnectStep({
               className="-ml-2.5"
               onClick={() => onHeadersChange([...headers, newCustomHeaderRow()])}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add header
-            </Button>
+              <Plus className="h-4 w-4" aria-hidden="true" />{__uiText("Add header")}</Button>
             <p className="text-xs text-muted-foreground">Values are stored as secrets and can’t be read back.</p>
           </div>
-          {headerError ? <p role="alert" className="text-xs text-destructive">{headerError}</p> : null}
+          {headerError ? <p role="alert" className="text-xs text-destructive">{__uiText(headerError)}</p> : null}
         </div>
       );
     }
@@ -316,7 +315,7 @@ export function GenericMcpConnectStep({
                   onClick={() => void copyCallbackUrl(callbackUrl)}
                 >
                   {callbackCopied ? <Check className="mr-2 h-4 w-4" aria-hidden="true" /> : <Copy className="mr-2 h-4 w-4" aria-hidden="true" />}
-                  {callbackCopied ? "Copied" : callbackCopyFailed ? "Copy failed" : "Copy"}
+                  {callbackCopied ? __uiText("Copied") : callbackCopyFailed ? __uiText("Copy failed") : __uiText("Copy")}
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
@@ -326,30 +325,26 @@ export function GenericMcpConnectStep({
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-id">
-                Client ID
-              </label>
+              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-id">{__uiText("Client ID")}{" "}</label>
               <Input
                 id="generic-mcp-client-id"
                 value={oauthClientId}
                 onChange={(event) => onOAuthClientIdChange(event.target.value)}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Optional"
+                placeholder={__uiText("Optional")}
                 className="mt-2 h-10 font-mono"
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-secret">
-                Client secret
-              </label>
+              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-secret">{__uiText("Client secret")}{" "}</label>
               <Input
                 id="generic-mcp-client-secret"
                 type="password"
                 autoComplete="off"
                 value={oauthClientSecret}
                 onChange={(event) => onOAuthClientSecretChange(event.target.value)}
-                placeholder="Optional"
+                placeholder={__uiText("Optional")}
                 className="mt-2 h-10 font-mono"
               />
             </div>
@@ -403,7 +398,7 @@ export function GenericMcpConnectStep({
               disabled={submitting || choiceNeedsInput || machine}
               data-testid="generic-mcp-sign-in-toggle"
             >
-              {expanded ? "Done" : "Change"}
+              {expanded ? __uiText("Done") : __uiText("Change")}
             </Button>
           </CollapsibleTrigger>
         </div>
@@ -471,12 +466,10 @@ export function GenericMcpConnectStep({
           {defaults}
 
           <div className="mt-8 flex items-center justify-between">
-            <Button variant="ghost" onClick={onBack} disabled={submitting}>
-              Back
-            </Button>
+            <Button variant="ghost" onClick={onBack} disabled={submitting}>{__uiText("Back")}{" "}</Button>
             <Button onClick={onConnect} disabled={submitting || !canSubmit || Boolean(headerError)}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {submitting ? "Checking…" : "Check link"}
+              {submitting ? __uiText("Checking…") : "Check link"}
             </Button>
           </div>
         </>

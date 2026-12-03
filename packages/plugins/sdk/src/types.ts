@@ -1584,6 +1584,7 @@ export interface PluginIssuesClient {
   }): Promise<Issue[]>;
   get(issueId: string, companyId: string): Promise<Issue | null>;
   create(input: {
+    idempotencyKey?: string;
     companyId: string;
     projectId?: string;
     goalId?: string;
@@ -1691,7 +1692,7 @@ export interface PluginIssuesClient {
     issueId: string,
     body: string,
     companyId: string,
-    options?: { authorAgentId?: string; actorUserId?: string },
+    options?: { authorAgentId?: string; actorUserId?: string; clientRequestId?: string },
   ): Promise<IssueComment>;
   createInteraction(
     issueId: string,

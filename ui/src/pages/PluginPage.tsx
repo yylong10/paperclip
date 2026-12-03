@@ -1,3 +1,5 @@
+import { MessageIdentity } from "@/components/MessageIdentity";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "@/lib/router";
 import { useQuery } from "@tanstack/react-query";
@@ -114,12 +116,16 @@ export function PluginPage() {
 
   useEffect(() => {
     if (!pageSlot) return;
+    if (pageSlot.pluginKey === "mdaamirg.boardroom") {
+      setBreadcrumbs([{ label: "消息", href: "/chats" }, { label: pluginRouteSplat === "new" ? "新建讨论组" : "讨论组" }]);
+      return;
+    }
     if (routeSidebarActive) {
       setBreadcrumbs([{ label: resolveRouteSidebarPageTitle(pageSlot, pluginRouteSplat) }]);
       return;
     }
     setBreadcrumbs([
-      { label: "System plugins", href: "/company/settings/instance/plugins" },
+      { label: __uiText("System plugins"), href: "/company/settings/instance/plugins" },
       { label: pageSlot.pluginDisplayName },
     ]);
   }, [pageSlot, pluginRouteSplat, setBreadcrumbs, routeSidebarActive]);
@@ -136,7 +142,7 @@ export function PluginPage() {
   }
 
   if (!contributions) {
-    return <div className="text-sm text-muted-foreground">Loading…</div>;
+    return <div className="text-sm text-muted-foreground">{__uiText("Loading…")}</div>;
   }
 
   if (!pluginId && pluginRoutePath) {
@@ -163,22 +169,25 @@ export function PluginPage() {
     return <Navigate to={settingsPath} replace />;
   }
 
+  // The discussion list is owned by Messages; keep old plugin links working.
+  if (pageSlot.pluginKey === "mdaamirg.boardroom" && (!pluginRouteSplat || pluginRouteSplat === "/")) {
+    return <Navigate to="/chats" replace />;
+  }
   return (
-    <div className="space-y-4">
-      {!routeSidebarActive && (
+    <div className={pluginRoutePath === "boardroom" && pluginRouteSplat && /^[0-9a-f-]{36}$/i.test(pluginRouteSplat) ? "message-surface group-message-surface flex h-full min-h-0 flex-col overflow-hidden" : "space-y-4"}>
+      {!routeSidebarActive && pluginRoutePath !== "boardroom" && (
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild>
-            <Link to={companyPrefix ? `/${companyPrefix}/dashboard` : "/dashboard"}>
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Back
-            </Link>
+            <Link to={companyPrefix ? `/${companyPrefix}/company/settings/instance/plugins` : "/company/settings/instance/plugins"}>
+              <ArrowLeft className="h-4 w-4 mr-1" />{__uiText("Back")}{" "}</Link>
           </Button>
         </div>
       )}
+      {pluginRoutePath === "boardroom" && pluginRouteSplat && /^[0-9a-f-]{36}$/i.test(pluginRouteSplat) && <MessageIdentity roomId={pluginRouteSplat} />}
       <PluginSlotMount
         slot={pageSlot}
         context={context}
-        className="min-h-(--sz-200px)"
+        className={pluginRoutePath === "boardroom" && pluginRouteSplat && /^[0-9a-f-]{36}$/i.test(pluginRouteSplat) ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-(--sz-200px)"}
         missingBehavior="placeholder"
       />
     </div>

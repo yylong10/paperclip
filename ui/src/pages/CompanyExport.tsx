@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -735,8 +736,8 @@ export function CompanyExport() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Export" },
+      { label: __uiText("Settings"), href: "/company/settings" },
+      { label: __uiText("Export") },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs]);
 
@@ -777,7 +778,7 @@ export function CompanyExport() {
       if (request.requestId !== previewRequestIdRef.current || isAbortError(err)) return;
       pushToast({
         tone: "error",
-        title: "Export failed",
+        title: __uiText("Export failed"),
         body: previewErrorMessage(err),
       });
     },
@@ -818,7 +819,7 @@ export function CompanyExport() {
     onError: (err) => {
       pushToast({
         tone: "error",
-        title: "Export failed",
+        title: __uiText("Export failed"),
         body: describeError(err).body,
       });
     },
@@ -1038,7 +1039,7 @@ export function CompanyExport() {
         icon={Package}
         title="Export preview cancelled"
         message="The preview request was cancelled. Your export settings are unchanged."
-        action="Retry preview"
+        action={__uiText("Retry preview")}
         onAction={startPreviewRequest}
         hideActionIcon
       />
@@ -1049,10 +1050,10 @@ export function CompanyExport() {
     return (
       <EmptyState
         icon={Package}
-        title="Export preview failed"
+        title={__uiText("Export preview failed")}
         message={previewErrorMessage(exportPreviewMutation.error)}
         description="Retry the preview. You do not need to reload this page."
-        action="Retry preview"
+        action={__uiText("Retry preview")}
         onAction={startPreviewRequest}
         hideActionIcon
       />
@@ -1063,7 +1064,7 @@ export function CompanyExport() {
     return (
       <EmptyState
         icon={Package}
-        title="Export preview unavailable"
+        title={__uiText("Export preview unavailable")}
         message="No export preview is loaded."
         action="Load preview"
         onAction={startPreviewRequest}
@@ -1085,7 +1086,7 @@ export function CompanyExport() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span className="font-medium">
-              {selectedCompany?.name ?? "Organization"} export
+              {selectedCompany?.name ?? __uiText("Organization")} export
             </span>
             <span className="text-muted-foreground">
               Exporting {selectedCount.toLocaleString()} of {totalFiles.toLocaleString()} file{totalFiles === 1 ? "" : "s"}
@@ -1272,9 +1273,7 @@ export function CompanyExport() {
                   </p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={startPreviewRequest}>
-                  <RotateCcw />
-                  Retry preview
-                </Button>
+                  <RotateCcw />{__uiText("Retry preview")}{" "}</Button>
               </div>
             </div>
           ) : exportPreviewMutation.isError ? ( // query-error-ok: preview is a mutation; the previous preview stays rendered behind this overlay
@@ -1285,15 +1284,13 @@ export function CompanyExport() {
             >
               <div className="flex max-w-md flex-col items-center gap-3">
                 <div>
-                  <p className="text-sm font-medium text-destructive">Export preview failed</p>
+                  <p className="text-sm font-medium text-destructive">{__uiText("Export preview failed")}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {previewErrorMessage(exportPreviewMutation.error)}
                   </p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={startPreviewRequest}>
-                  <RotateCcw />
-                  Retry preview
-                </Button>
+                  <RotateCcw />{__uiText("Retry preview")}{" "}</Button>
               </div>
             </div>
           ) : null}

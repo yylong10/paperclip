@@ -1,3 +1,4 @@
+import { resolveManagedCodexHomeDir } from "../../../packages/adapters/codex-local/src/server/codex-home.js";
 import { enableRunFailureReporting } from "./helpers/run-failure-reporting.js";
 import { createHash, randomUUID } from "node:crypto";
 import { trace } from "@opentelemetry/api";
@@ -177,6 +178,12 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), projectId = randomUUID();
     const userId = `configuration-user-${companyId}`;
     const credential = `fixture-api-key-${companyId}`;
+    // The adapter is a test double. Supply isolated fake auth instead of relying on host login.
+    if (!managed) {
+      const codexHome = resolveManagedCodexHomeDir(process.env, companyId);
+      await mkdir(codexHome, { recursive: true });
+      await writeFile(path.join(codexHome, "auth.json"), JSON.stringify({ OPENAI_API_KEY: "fixture-only-not-a-real-key" }));
+    }
     await db.insert(authUsers).values({ id: userId, name: "Configuration user", email: `${userId}@example.test`,
       createdAt: new Date(), updatedAt: new Date() });
     await db.insert(companies).values({ id: companyId, name: "Execution configuration fixture", issuePrefix: `C${companyId.slice(0, 6)}` });
@@ -192,6 +199,25 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     await db.insert(issues).values({ id: issueId, companyId, projectId, title: "Configuration fixture", status: "todo", assigneeAgentId: agentId, responsibleUserId: userId, issueNumber: 1, assigneeAdapterOverrides: { adapterConfig: { model: "issue-model" } } });
     return { companyId, agentId, issueId, userId, credential };
   }
+
+  it("honors explicit local shared-workspace serialization without changing allow", async () => {
+    const f = await seed();
+    const [agent] = await db.select().from(agents).where(eq(agents.id, f.agentId));
+    const [issue] = await db.select().from(issues).where(eq(issues.id, f.issueId));
+    const holder = {runId: randomUUID(),agentId:randomUUID(),issueId:randomUUID(),issueIdentifier:"TEST-2"};
+    const input: HeartbeatEnvironmentSelectionInput = {
+      run: {id:randomUUID(),runtimeMode:null,runnerProfileJson:null,scheduledRetryReason:null,scheduledRetryAttempt:0}, agent,
+      task:{issueRef:{...issue,projectWorkspaceId:randomUUID()},issueContext:issue,issueId:issue.id,context:{},executionProjectId:issue.projectId,workspaceProjectContext:{hasWorkspace:true},boundSourceWorkspace:null,hasSelectedWorkspaceSource:false,taskWorkspaceIntent:null,responsibleUserId:f.userId},
+      policy:{trustPreset:{kind:"standard",preset:"standard",boundary:null,sourcePresets:{}},requestedExecutionWorkspaceMode:"shared_workspace",isolatedWorkspacesEnabled:false,projectExecutionWorkspacePolicy:null,issueExecutionWorkspaceSettings:{mode:"shared_workspace",sharedWorkspaceConcurrency:"serialize"}},
+      config:{config:{},sourceWorkspaceConfig:{},issueAssigneeOverrides:null},
+      services:{environmentsSvc:environmentService(db),executionWorkspacesSvc:executionWorkspaceService(db),instanceSettings:instanceSettingsService(db),findSharedWorkspaceHolder:vi.fn(async()=>holder),findExecutionWorkspaceHolder:vi.fn(async()=>null)},
+    };
+    await expect(selectHeartbeatEnvironment(db,input)).rejects.toMatchObject({code:"workspace_busy",holder:{runId:holder.runId}});
+    input.policy.issueExecutionWorkspaceSettings = {mode:"shared_workspace",sharedWorkspaceConcurrency:"allow"};
+    const selected = await selectHeartbeatEnvironment(db,input);
+    expect(selected.selectedEnvironmentForConfig?.driver).toBe("local");
+  });
+
 
   async function execute(f: Awaited<ReturnType<typeof seed>>) {
     const run = await heartbeat.wakeup(f.agentId, { source: "on_demand", triggerDetail: "manual", reason: "manual", payload: { issueId: f.issueId }, contextSnapshot: {
@@ -480,7 +506,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(testSkill).toMatchObject({ versionId: saved.versionId });
     expect(delivered.some(entry => entry.key === other.key)).toBe(false);
     expect(await readFile(path.join(testSkill.source, "scripts/prove.sh"), "utf8")).toBe(script);
-    expect((await stat(path.join(testSkill.source, "scripts/prove.sh"))).mode & 0o111).not.toBe(0);
+    if (process.platform !== "win32") expect((await stat(path.join(testSkill.source, "scripts/prove.sh"))).mode & 0o111).not.toBe(0);
     expect(finished.contextSnapshot).toMatchObject({ skillVersions: { [selected.key]: saved.versionId },
       paperclipSkillTest: { skillKey: selected.key, skillVersionId: saved.versionId } });
     const [unchangedAgent] = await db.select().from(agents).where(eq(agents.id, f.agentId));

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
@@ -199,18 +200,14 @@ function SortableQueuedMessage({
             title="Edit before it is sent"
             className="flex h-7 shrink-0 items-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
             data-testid={`task-chat-queued-auto-steer-edit-${entry.comment.id}`}
-          >
-            Edit
-          </button>
+          >{__uiText("Edit")}</button>
           <button
             type="button"
             onClick={onCancelAutoSteer}
             title="Keep this message in the queue"
             className="flex h-7 shrink-0 items-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             data-testid={`task-chat-queued-auto-steer-cancel-${entry.comment.id}`}
-          >
-            Cancel
-          </button>
+          >{__uiText("Cancel")}</button>
         </span>
       ) : (queue.targetRunId || queue.state === "deferred") && (!queue.targetRunId || queue.protocol === "legacy" || entry.source?.requiresFreshSession ||
         (queue.steeringDisposition !== "available" && onInterrupt) ? (
@@ -228,7 +225,7 @@ function SortableQueuedMessage({
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
           )}
-          {queue.targetRunId ? "Interrupt" : "Send"}
+          {queue.targetRunId ? __uiText("Interrupt") : __uiText("Send")}
         </button>
       ) : (
         <button
@@ -590,7 +587,7 @@ export function TaskChatQueuedMessages({
           aria-live="polite"
           className="border-t border-destructive/20 bg-destructive/5 px-3 py-1.5 text-xs text-destructive"
         >
-          {visibleError}
+          {__uiText(visibleError)}
         </div>
       ) : null}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -288,9 +289,7 @@ export function GitHubPolicyEditor({
         <h2
           id={`${id}-github-instructions-heading`}
           className="text-base font-semibold"
-        >
-          Instructions
-        </h2>
+        >{__uiText("Instructions")}{" "}</h2>
         <MarkdownEditor
           readOnly={readOnly}
           ariaLabel="Agent instructions"
@@ -458,7 +457,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Labels">
+              <GitHubSettingsDisclosure title={__uiText("Labels")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "requiredLabels",
@@ -543,8 +542,8 @@ export function GitHubPolicyEditor({
                 }
               >
                 <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
+                <option value="warning">{__uiText("Warning")}</option>
+                <option value="error">{__uiText("Error")}</option>
               </select>
               <p className="text-xs text-muted-foreground">
                 Hidden findings still count in the assessment.
@@ -733,7 +732,7 @@ export function GitHubAccessEditor({
                     {linked && (
                       <Check className="size-3.5 text-muted-foreground" />
                     )}
-                    {linked ? "Allowed" : "Unlinked"}
+                    {linked ? __uiText("Allowed") : "Unlinked"}
                   </span>
                 ) : (
                   <ToggleSwitch
@@ -779,9 +778,9 @@ export function GitHubAccessEditor({
     </div>
   );
   return (
-    <section className="space-y-6" aria-label="People">
+    <section className="space-y-6" aria-label={__uiText("People")}>
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">People</h2>
+        <h2 className="text-base font-semibold">{__uiText("People")}</h2>
         <p className="text-sm text-muted-foreground">
           Choose who can mention this bot and whose activity can start work
           automatically.
@@ -836,9 +835,7 @@ export function GitHubAccessEditor({
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
+              >{__uiText("Settings")}{" "}</Link>
               .
             </>
           ) : (
@@ -847,9 +844,7 @@ export function GitHubAccessEditor({
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
+              >{__uiText("Settings")}{" "}</Link>
               . Authorized @mentions still work.
             </>
           )}
@@ -937,7 +932,7 @@ export function GitHubAccessEditor({
       </GitHubSettingsDisclosure>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {__uiText(error)}
         </p>
       )}
       {(membersView.kind === "error" || linksView.kind === "error" || boardAccessView.kind === "error") && (
@@ -988,7 +983,7 @@ export function GitHubAccessEditor({
                 }}
               >
                 <Copy className="size-4" />
-                {linkCopied ? "Copied" : "Copy invitation link"}
+                {linkCopied ? __uiText("Copied") : "Copy invitation link"}
               </Button>
               <Link
                 ref={accountLink}
@@ -999,7 +994,7 @@ export function GitHubAccessEditor({
               </Link>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
-                  {error}
+                  {__uiText(error)}
                 </p>
               )}
             </>
@@ -1068,13 +1063,11 @@ export function GitHubAccessEditor({
               )}
               {lookupError && (
                 <p role="alert" className="text-sm text-destructive">
-                  {lookupError}
+                  {__uiText(lookupError)}
                 </p>
               )}
               <DialogFooter className="flex-row justify-between sm:justify-between">
-                <Button variant="ghost" onClick={() => setDialog(null)}>
-                  Cancel
-                </Button>
+                <Button variant="ghost" onClick={() => setDialog(null)}>{__uiText("Cancel")}{" "}</Button>
                 <Button
                   disabled={
                     !candidate ||

@@ -2,7 +2,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@paperclipai/db";
 import { agents, companyOnboardingSeeds, goals, toolConnections } from "@paperclipai/db";
 import { resolveCloudTrialModel, type ApplyOnboardingSeed } from "@paperclipai/shared";
-import { getDefaultCloudTrialInferenceController } from "./cloud-trial-inference.js";
+import { instanceSettingsService } from "./instance-settings.js";
 import { writePaperclipSkillSyncPreference } from "@paperclipai/adapter-utils/server-utils";
 import { findActiveServerAdapter } from "../adapters/registry.js";
 import { agentService } from "./agents.js";
@@ -152,16 +152,15 @@ export function onboardingSeedService(db: Db) {
       if (agentId) {
         await agentSvc.update(agentId, { name: agentName, title: agentRole });
       } else {
-        const effectiveOnboarding = await getDefaultCloudTrialInferenceController().resolveOnboardingConfig(dbx);
+        const experimental = await instanceSettingsService(dbx).getExperimental();
         const actorUserId = audit?.actorType === "user" ? audit.actorId : null;
         trackCloudTrialExposure({
           surface: "onboarding_seed",
           userId: actorUserId,
           companyId,
-          enabledOverride: effectiveOnboarding.trialInferenceEnabled,
-          onboardingVariantOverride: effectiveOnboarding.onboardingVariant,
+          enabledOverride: experimental.enableCloudTrialInference === true,
         });
-        const existingAiConnections = effectiveOnboarding.trialInferenceEnabled
+        const existingAiConnections = experimental.enableCloudTrialInference
           ? await dbx
               .select({ id: toolConnections.id })
               .from(toolConnections)
@@ -169,7 +168,7 @@ export function onboardingSeedService(db: Db) {
               .limit(1)
           : [];
         const useCloudTrial =
-          effectiveOnboarding.trialInferenceEnabled && existingAiConnections.length === 0;
+          experimental.enableCloudTrialInference && existingAiConnections.length === 0;
         const adapterType = useCloudTrial ? "paperclip_runner" : seededAgentAdapterType();
         const trialModel = resolveCloudTrialModel(process.env.PAPERCLIP_CLOUD_TRIAL_MODEL);
         const adapterConfig = useCloudTrial

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { aiConnectionCatalogSlug } from "@paperclipai/shared";
 import { AppLogo } from "@/pages/apps/AppLogo";
 import { ConnectionChoiceList } from "@/features/connections/ConnectionChoiceList";
@@ -106,7 +107,7 @@ export function AiConnectionPicker({
       ) : error ? (
         <div className="flex flex-col gap-2">
           <p role="alert" className="text-sm text-destructive">
-            {error}
+            {__uiText(error)}
           </p>
           {onRetry && (
             <Button type="button" variant="outline" onClick={onRetry}>
@@ -121,7 +122,7 @@ export function AiConnectionPicker({
             selectedId={value?.mode === "responsible_user" ? "responsible_user" : value?.connectionId}
             choices={[
               { id: "responsible_user", name: "Responsible user’s connection", disabled: !defaultCompatible, description: <>
-                <span className="block">For you: <span className={ANALYTICS_MASK_CLASS}>{personalDefault?.name ?? "Not connected"}</span></span>
+                <span className="block">For you: <span className={ANALYTICS_MASK_CLASS}>{personalDefault?.name ?? __uiText("Not connected")}</span></span>
                 <span className="block">Other users’ tasks use their own {AI_PROVIDERS[requirement.provider].name} connection.</span>
                 {!defaultCompatible && <span className="block">Incompatible with this harness and model.</span>}
               </> },

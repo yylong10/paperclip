@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TailscaleConnection } from "@paperclipai/shared";
@@ -36,7 +37,7 @@ export function TailscaleDeviceSignIn({ connection, cancel, disabled }: {
     <div className="flex flex-wrap items-center gap-3">
       {!expired && status.data?.authorizationUrl && <Button variant="outline" asChild><a href={status.data.authorizationUrl} target="_blank" rel="noopener noreferrer">Continue to Tailscale</a></Button>}
       {status.data?.needsApproval && !expired && <Button variant="outline" asChild><a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Open Tailscale devices</a></Button>}
-      {status.error && !expired && <Button variant="outline" onClick={() => void status.refetch()}>Check again</Button>}
+      {status.error && !expired && <Button variant="outline" onClick={() => void status.refetch()}>{__uiText("Check again")}</Button>}
       <Button variant="ghost" disabled={disabled} onClick={cancel}>Cancel sign-in</Button>
     </div>
   </div>;

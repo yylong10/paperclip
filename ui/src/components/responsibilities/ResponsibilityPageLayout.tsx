@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState, type ReactNode } from "react";
 import type {
   Agent,
@@ -188,9 +189,7 @@ export function ResponsibilityPageLayout({
         onClick={() => actions.newTask({ defaultTitle: signal.text })}
         aria-label={`New task for an agent: ${signal.text}`}
       >
-        <SquarePen aria-hidden="true" />
-        New task for an agent
-      </Button>
+        <SquarePen aria-hidden="true" />{__uiText("New task for an agent")}{" "}</Button>
     );
   };
 
@@ -212,7 +211,7 @@ export function ResponsibilityPageLayout({
           identifier={task.identifier ?? undefined}
           title={task.title}
           to={issueUrl(task)}
-          trailing={task.status === "blocked" ? <span className="text-xs text-(--status-task-icon-blocked)">Blocked</span> : null}
+          trailing={task.status === "blocked" ? <span className="text-xs text-(--status-task-icon-blocked)">{__uiText("Blocked")}</span> : null}
         />
         {viaProject ? (
           <p className="pb-2 pl-12 text-xs text-muted-foreground">
@@ -264,9 +263,7 @@ export function ResponsibilityPageLayout({
           <div className="flex shrink-0 items-center gap-2">
             {isActive ? (
               <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
-                <SquarePen aria-hidden="true" />
-                New task for an agent
-              </Button>
+                <SquarePen aria-hidden="true" />{__uiText("New task for an agent")}{" "}</Button>
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -335,7 +332,7 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-routines-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-routines-heading"
-          title="Routines"
+          title={__uiText("Routines")}
           count={responsibility.routines.length}
           question="Tasks that repeat."
           action={editable ? picker("routine") : null}
@@ -379,7 +376,7 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-projects-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-projects-heading"
-          title="Projects"
+          title={__uiText("Projects")}
           count={responsibility.projects.length}
           question="What groups of work move the number?"
           action={editable ? picker("project") : null}
@@ -426,7 +423,7 @@ export function ResponsibilityPageLayout({
       <section aria-labelledby="responsibility-tasks-heading" className="flex flex-col gap-2">
         <SectionHeading
           id="responsibility-tasks-heading"
-          title="Tasks"
+          title={__uiText("Tasks")}
           count={responsibility.rollup.openTasks}
           question="Open work, done or not done."
           action={editable ? picker("task") : null}
@@ -447,8 +444,7 @@ export function ResponsibilityPageLayout({
           <div className="flex flex-col gap-1">
             <Button size="sm" variant="ghost" className="w-fit" aria-expanded={showDone} onClick={() => setShowDone((value) => !value)}>
               <ChevronDown aria-hidden="true" className={cn("transition-transform", !showDone && "-rotate-90")} />
-              {showDone ? "Hide" : "Show"} {tasks.done.length} done
-            </Button>
+              {showDone ? __uiText("Hide") : __uiText("Show")} {tasks.done.length}{" "}{__uiText("done")}{" "}</Button>
             {showDone ? <ul className="flex flex-col">{tasks.done.map(renderTask)}</ul> : null}
           </div>
         ) : null}

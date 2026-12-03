@@ -8,6 +8,7 @@ import type {
 } from "@paperclipai/adapter-utils";
 import {
   buildPersistentSkillSnapshot,
+  buildRuntimeMountedSkillSnapshot,
   ensurePaperclipSkillSymlink,
   readPaperclipRuntimeSkillEntries,
   readInstalledSkillTargets,
@@ -21,6 +22,8 @@ function asString(value: unknown): string | null {
 }
 
 export function resolveGeminiSkillsHome(config: Record<string, unknown>) {
+  const explicitDir = asString(config.runtimeSkillsDir);
+  if (explicitDir) return path.resolve(explicitDir);
   const env =
     typeof config.env === "object" && config.env !== null && !Array.isArray(config.env)
       ? (config.env as Record<string, unknown>)
@@ -33,6 +36,10 @@ export function resolveGeminiSkillsHome(config: Record<string, unknown>) {
 async function buildGeminiSkillSnapshot(config: Record<string, unknown>): Promise<AdapterSkillSnapshot> {
   const availableEntries = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
   const desiredSkills = resolveLegacyPaperclipDesiredSkillNames(config, availableEntries);
+  if (config.engine === "acp") return buildRuntimeMountedSkillSnapshot({
+    adapterType: "gemini_local", availableEntries, desiredSkills,
+    configuredDetail: "下次运行时加载 Paperclip 分配的 Skill，并提供本次运行的读取路径。",
+  });
   const skillsHome = resolveGeminiSkillsHome(config);
   const installed = await readInstalledSkillTargets(skillsHome);
   return buildPersistentSkillSnapshot({
@@ -56,6 +63,7 @@ export async function syncGeminiSkills(
   ctx: AdapterSkillContext,
   desiredSkills: string[],
 ): Promise<AdapterSkillSnapshot> {
+  if (ctx.config.engine === "acp") return buildGeminiSkillSnapshot(ctx.config);
   const availableEntries = await readPaperclipRuntimeSkillEntries(ctx.config, __moduleDir);
   const desiredSet = new Set([
     ...resolveLegacyPaperclipDesiredSkillNames({}, availableEntries),

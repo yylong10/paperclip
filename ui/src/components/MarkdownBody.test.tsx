@@ -362,7 +362,7 @@ describe("MarkdownBody", () => {
     expect(html).toContain('href="/issues/BRA-1"');
     expect(html).toContain("var(--status-task-icon-in_queue)");
     expect(html).not.toContain("var(--status-task-icon-blocked)");
-    expect(html).toContain('aria-label="Blocked · waiting on 4 active sub-tasks"');
+    expect(html).toContain('aria-label="受阻 · 等待 4 项子任务完成"');
   });
 
   it("holds the quicklook preview until an issue mention is confirmed readable (PAP-16070)", () => {
@@ -633,7 +633,7 @@ describe("MarkdownBody", () => {
     ].join("\n"));
 
     expect(html).toContain('class="paperclip-markdown-table-scroll max-w-full overflow-x-auto"');
-    expect(html).toContain('aria-label="Scrollable table"');
+    expect(html).toContain('aria-label="可横向滚动的表格"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain("<table>");
     expect(html).toContain('style="overflow-wrap:anywhere;word-break:normal"');
@@ -773,7 +773,7 @@ describe("MarkdownBody", () => {
     expect(html).toContain('aria-label="Wrap lines"');
     expect(html).toContain("position:static;opacity:1;display:inline-flex");
     expect(html).toContain("paperclip-markdown-codeblock-copy");
-    expect(html).toContain('aria-label="Copy code"');
+    expect(html).toContain('aria-label="复制代码"');
     expect(html).toContain("lucide-copy");
   });
 
@@ -872,4 +872,31 @@ describe("MarkdownBody", () => {
     expect(html).toContain('href="/ACME/issues/ACME-1"');
   });
 
+});
+
+describe("shared rich message rendering", () => {
+  it("renders inline, display and fenced math without turning code into math", () => {
+    const html = renderMarkdown("Inline $x^2$\n\n$$\n\\frac{1}{2}\n$$\n\n```math\nx+y\n```\n\n```json\n{\"formula\":\"$x$\"}\n```");
+    expect(html).toContain('class="katex"');
+    expect(html).toContain('katex-display');
+    expect(html).toContain('encoding="application/x-tex"');
+    expect(html).toContain('$x$');
+    expect(html).toContain('language-json');
+  });
+  it("keeps unknown fenced languages and incomplete math readable", () => {
+    const html = renderMarkdown("```unknown-lang\n$x$ <unsafe>\n```\n\nUnfinished $x");
+    expect(html).toContain('language-unknown-lang');
+    expect(html).toContain('&lt;unsafe&gt;');
+    expect(html).not.toContain('class="katex"');
+  });
+  it("does not execute HTML or trusted TeX commands", () => {
+    const html = renderMarkdown("$\\href{javascript:alert(1)}{click}$\n\n<script>alert(1)</script>");
+    expect(html).not.toContain('href="javascript:');
+    expect(html).not.toContain('<script>');
+  });
+  it("does not split math markup into streaming word wrappers", () => {
+    const html = renderMarkdown("$x^2$", [], {}, true);
+    expect(html).toContain('class="katex"');
+    expect(html).not.toContain('conversation-stream-word');
+  });
 });

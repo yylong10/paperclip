@@ -1,0 +1,21 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import plugin from './testable.mjs';
+test('host lifecycle: isolated state, concurrent observations, native dispatch, reflection, idle and restart',async()=>{
+ const companyId='c',agentId='a',events={},jobs={},store=new Map(),issues=new Map();let calls=0,creates=0,wakes=0;const cfg={enabled:true,ownerUserId:'u',projectId:'p',agents:{a:{persona:'认真，好奇'}}};
+ const ctx={config:{get:async()=>cfg},agents:{get:async id=>({id,companyId,status:'idle'})},state:{get:async k=>{calls++;return structuredClone(store.get(k.scopeId));},set:async(k,v)=>{calls++;store.set(k.scopeId,structuredClone(v));}},events:{on:(e,f)=>events[e]=f},jobs:{register:(e,f)=>jobs[e]=f},activity:{log:async()=>{}},logger:{warn:()=>{}},db:{query:async(sql,args)=>{calls++;return [{id:args[2],status:'running',context_snapshot:{issueId:args[2]==='reflection'?'task':null}}];}},issues:{create:async p=>{creates++;const i={id:'task',status:'todo',...p};issues.set(i.id,i);return i;},get:async id=>{calls++;return issues.get(id);},requestWakeup:async()=>{wakes++;return {queued:true,runId:'reflection'};}}};
+ await plugin.setup(ctx);await plugin.onConfigChanged(cfg,{companyId});
+ const req=(body,actor={actorType:'agent',agentId,actorId:agentId,runId:'source'})=>plugin.onApiRequest({routeKey:'action',body,actor,companyId,query:{}});
+ assert.equal((await req({action:'read'})).body.version,1);
+ const before=calls;await jobs.settle();await jobs.settle();assert.equal(calls,before,'idle does no host reads');
+ await Promise.all(['一','二'].map(topic=>req({action:'observe',topic,kind:'surprise',reason:'实际经历'})));
+ assert.equal((await req({action:'read'})).body.pending.length,2);
+ await events['agent.run.finished']({companyId,entityId:'source'});assert.equal(creates,1);assert.equal(wakes,1);
+ await events['agent.run.finished']({companyId,entityId:'source'});assert.equal(creates,1,'duplicate event does not create second task');
+ const state=(await req({action:'read'})).body;
+ const done=await req({action:'reflect',version:state.version,evidenceIds:state.pending.map(x=>x.id),conclusion:'根据实际结果保留认真，并尝试更清楚的表达'},{actorType:'agent',agentId,actorId:agentId,runId:'reflection'});assert.equal(done.body.version,2);
+ issues.get('task').status='done';await events['agent.run.finished']({companyId,entityId:'reflection'});
+ await plugin.onConfigChanged(cfg,{companyId});assert.equal((await req({action:'read'})).body.persona,'认真，好奇');
+ const after=calls;await jobs.settle();await jobs.settle();assert.equal(calls,after,'completed history stays idle');
+ const owner={actorType:'user',actorId:'u',userId:'u'};await req({action:'pause',agentId},owner);assert.equal((await req({action:'observe',topic:'三',kind:'interest',reason:'新的'})).status,400);
+ assert.equal((await req({action:'edit',agentId,version:2,persona:'非法'}, {actorType:'user',actorId:'stranger'})).status,403);
+ assert.equal((await req({action:'read'}, {actorType:'agent',agentId:'other',actorId:'other',runId:'r'})).status,400);
+});

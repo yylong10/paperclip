@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   RESPONSIBILITY_DUE_SOON_DAYS,
   RESPONSIBILITY_RECENTLY_COMPLETED_DAYS,
@@ -54,7 +55,7 @@ export const DASHBOARD_VIEW_OPTIONS: readonly ViewOption<DashboardView>[] = [
   { value: "full", label: "Full" },
   { value: "outline", label: "Outline" },
   { value: "outline_v2", label: "Outline v2" },
-  { value: "board", label: "Board" },
+  { value: "board", label: __uiText("Board") },
   { value: "exceptions", label: "Exceptions" },
   { value: "automation", label: "Automation" },
   { value: "agent_status", label: "Agent status" },

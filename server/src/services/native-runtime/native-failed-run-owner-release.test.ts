@@ -584,4 +584,24 @@ describe("failed native run owner release", () => {
       expect(await coordinator(runId)).toMatchObject({ phase: "observed", leaseOwner: expect.any(String) });
     }
   });
+  it.each(["done", "unassigned", "reassigned", "reviewer"])("verified fault: timeout lock cleanup for %s", async kind => {
+    const runId=randomUUID(),issueId=randomUUID(); await db.insert(issues).values({id:issueId,companyId,title:"Timeout fixture",status:"in_progress",assigneeAgentId:agentId}); await db.insert(heartbeatRuns).values({id:runId,companyId,agentId,status:"running",contextSnapshot:{issueId},executionControlDeadlineAt:new Date(0)});
+    const other=randomUUID(),primary=randomUUID();
+    await db.insert(agents).values({id:other,companyId,name:"Primary",adapterType:"codex_local",status:"idle"});
+    await db.insert(heartbeatRuns).values({id:primary,companyId,agentId:other,status:"running",contextSnapshot:{issueId}});
+    await db.update(issues).set({
+      status:kind==="done"?"done":kind==="reviewer"?"in_review":"in_progress",
+      assigneeAgentId:kind==="unassigned"?null:kind==="reassigned"||kind==="reviewer"?other:agentId,
+      executionRunId:runId,checkoutRunId:kind==="reviewer"?primary:runId,
+      ...(kind==="reviewer"?{executionState:{status:"pending",currentStageId:randomUUID(),currentStageIndex:0,currentStageType:"review",currentParticipant:{type:"agent",agentId},returnAssignee:{type:"agent",agentId:other},completedStageIds:[],lastDecisionId:null,lastDecisionOutcome:null}}:{}),
+    }).where(eq(issues.id,issueId));
+    await reconcileAbandonedExecutionControl(db);
+    const [task]=await db.select().from(issues).where(eq(issues.id,issueId));
+    expect(task.executionRunId).toBeNull();expect(task.checkoutRunId).toBe(kind==="reviewer"?primary:null);
+    const actions=await db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.sourceIssueId,issueId));
+    expect(actions.length).toBe(kind==="reviewer"?1:0);
+    if(kind==="reviewer")expect(actions[0].evidence).toMatchObject({runId,reviewParticipantAgentId:agentId});
+  });
+
 });
+

@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { ReactNode } from "react";
 import type { ProviderFailure } from "@paperclipai/shared";
 import { InlineBanner } from "./InlineBanner";
@@ -19,7 +20,7 @@ export function ProviderFailureNotice({ failure, actions, children, className }:
         <p className="whitespace-pre-wrap break-words">{failure.message}</p>
         <p className="text-xs text-muted-foreground">
           {/* Provider codes and HTTP statuses stay in the run's diagnostics, not in front of people. */}
-          {failure.phase === "startup" ? "Failed before work started" : "Failed during work"}
+          {failure.phase === "startup" ? __uiText("Failed before work started") : __uiText("Failed during work")}
         </p>
         {failure.requestId && <p className="font-mono text-xs text-muted-foreground">Request: {failure.requestId}</p>}
         {children}

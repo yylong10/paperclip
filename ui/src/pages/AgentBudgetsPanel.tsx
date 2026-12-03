@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AgentDetail as AgentDetailRecord, BudgetOverview, BudgetPolicySummary } from "@paperclipai/shared";
 import { budgetsApi } from "../api/budgets";
@@ -94,7 +95,7 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
           {incident.error && incident.variables?.incidentId === entry.id ? (
             <p role="alert" className="text-sm text-destructive">
               {incident.variables.action === "keep_paused" ? "Could not keep this agent paused." : "Could not raise the budget and resume."}{" "}
-              {incident.error instanceof Error && incident.error.message ? incident.error.message : "Try again."}
+              {incident.error instanceof Error && incident.error.message ? incident.error.message : __uiText("Try again.")}
             </p>
           ) : null}
         </div>

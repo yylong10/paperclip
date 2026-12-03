@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -47,8 +48,7 @@ export function PhotonConnectStep({
     <div className="space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-bold">Connect iMessage Photon</h1>
-        <p className="text-sm text-muted-foreground">
-          Connect {agentName} to Photon Cloud. Pro supports direct messages through
+        <p className="text-sm text-muted-foreground">{__uiText("Connect")}{" "}{agentName} to Photon Cloud. Pro supports direct messages through
           a shared line. Dedicated numbers also support individually enabled groups.
         </p>
         <p className="text-sm">
@@ -78,9 +78,7 @@ export function PhotonConnectStep({
           to reuse the saved connection.
         </p>
       )}
-      <label className="grid gap-2 text-sm font-medium">
-        Project ID
-        <Input
+      <label className="grid gap-2 text-sm font-medium">{__uiText("Project ID")}{" "}<Input
           value={projectId}
           autoComplete="off"
           disabled={pending || inspection.isPending || !!endpoint.botExternalId}
@@ -181,7 +179,7 @@ export function PhotonConnectStep({
           }
         >
           {pending
-            ? "Connecting…"
+            ? __uiText("Connecting…")
             : repairing
               ? "Reconnect Photon"
               : inspection.data?.allocation === "shared" ? "Connect shared DMs" : "Connect selected number"}

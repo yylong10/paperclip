@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import {
   CircleCheck,
   CircleAlert,
@@ -12,38 +13,38 @@ export type TestState = "idle" | "running" | "pass" | "fail";
 
 const copy = {
   idle: {
-    title: "Test your agent",
-    description: "Check that your runtime and model can respond.",
+    title: __uiText("Test your agent"),
+    description: __uiText("Check that your runtime and model can respond."),
     action: "Run test",
   },
   running: {
-    title: "Testing connection",
-    description: "Checking the runtime and waiting for a model response…",
+    title: __uiText("Testing connection"),
+    description: __uiText("Checking the runtime and waiting for a model response…"),
     action: "Testing…",
   },
   pass: {
-    title: "Connection successful",
-    description: "Your runtime checks passed. Review the details below.",
+    title: __uiText("Connection successful"),
+    description: __uiText("Your runtime checks passed. Review the details below."),
     action: "Test again",
   },
   warn: {
-    title: "Connection needs attention",
-    description: "Review the test details before running your agent.",
+    title: __uiText("Connection needs attention"),
+    description: __uiText("Review the test details before running your agent."),
     action: "Test again",
   },
   fail: {
-    title: "Couldn't connect",
-    description: "Check your model and provider connection, then try again.",
+    title: __uiText("Couldn't connect"),
+    description: __uiText("Check your model and provider connection, then try again."),
     action: "Retry test",
   },
 } as const;
 
 const prerequisiteCopy = {
-  idle: { title: "Check prerequisites", description: "Check instance settings and public connection configuration.", action: "Check setup" },
-  running: { title: "Checking prerequisites", description: "Checking instance settings and public connection configuration…", action: "Checking…" },
-  pass: { title: "Setup checks passed", description: "Review the setup details before assigning work.", action: "Check again" },
-  warn: { title: "Pairing required", description: "Create this agent, then pair it and verify event delivery.", action: "Check again" },
-  fail: { title: "Prerequisite check failed", description: "Review the setup details and retry.", action: "Retry check" },
+  idle: { title: __uiText("Check prerequisites"), description: __uiText("Check instance settings and public connection configuration."), action: "Check setup" },
+  running: { title: __uiText("Checking prerequisites"), description: __uiText("Checking instance settings and public connection configuration…"), action: "Checking…" },
+  pass: { title: __uiText("Setup checks passed"), description: __uiText("Review the setup details before assigning work."), action: "Check again" },
+  warn: { title: __uiText("Pairing required"), description: __uiText("Create this agent, then pair it and verify event delivery."), action: "Check again" },
+  fail: { title: __uiText("Prerequisite check failed"), description: __uiText("Review the setup details and retry."), action: "Retry check" },
 } as const;
 
 export function RuntimeTestCard({
@@ -86,7 +87,7 @@ export function RuntimeTestCard({
           : Play;
   return (
     <section
-      aria-label="Runtime test"
+      aria-label={__uiText("Runtime test")}
       data-agent-tile={tone === "tile" ? "" : undefined}
       className={tone === "tile" ? "rounded-lg bg-(--agent-detail-tile)" : "rounded-lg border border-border bg-card"}
     >
@@ -128,7 +129,7 @@ export function RuntimeTestCard({
             disabled={disabled || state === "running"}
             onClick={onTest}
           >
-            {content.action}
+            {__uiText(content.action)}
           </Button>
         </div>
       </div>

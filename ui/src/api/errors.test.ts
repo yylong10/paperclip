@@ -1,5 +1,5 @@
 import { CancelledError } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api-error";
 import {
   apiErrorMessage,
@@ -321,4 +321,10 @@ describe("parseRetryAfter", () => {
     expect(parseRetryAfter("soon")).toBeNull();
     expect(parseRetryAfter(null)).toBeNull();
   });
+});
+
+// Keep the original classification suite in English; errors.zh.test.ts covers Chinese display.
+vi.mock("@/i18n/ui-text", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/ui-text")>();
+  return { ...actual, currentUiLanguage: "en", uiText: (source: string) => source };
 });

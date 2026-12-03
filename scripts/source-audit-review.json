@@ -1,0 +1,6 @@
+{
+  "packages/paperclip-runner/runner/crates/runner-core/src/durable/state.rs": {
+    "sha256": "f75276a70adc110ca70fc986f90e37f80c69b675767acab6c419b1e30e242f1d",
+    "reason": "已核对为Rust单元测试的ExamplePrivateMaterial与TestSecretMaterial模拟材料，不是真实密钥；文件变化后须重新核对。"
+  }
+}

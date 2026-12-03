@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Loader2, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
@@ -425,7 +426,7 @@ export function ImportFromVaultDialog({
       onImportComplete?.(result);
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
-          title: "Import failed",
+          title: __uiText("Import failed"),
           body: `No secrets were imported from ${vaultName}.`,
           tone: "error",
         });
@@ -439,7 +440,7 @@ export function ImportFromVaultDialog({
     },
     onError: (error) => {
       toast.pushToast({
-        title: "Import failed",
+        title: __uiText("Import failed"),
         body: readableErrorMessage(error),
         tone: "error",
       });
@@ -709,9 +710,7 @@ export function ImportFromVaultDialog({
           )}
         >
           {step === "select" && (
-            <Button type="button" variant="ghost" onClick={() => handleClose()}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => handleClose()}>{__uiText("Cancel")}{" "}</Button>
           )}
           {step === "review" &&
             (retrying ? (
@@ -720,9 +719,7 @@ export function ImportFromVaultDialog({
                 variant="ghost"
                 onClick={() => handleClose(true)}
                 disabled={importing}
-              >
-                Close
-              </Button>
+              >{__uiText("Close")}{" "}</Button>
             ) : (
               <Button
                 type="button"
@@ -732,13 +729,11 @@ export function ImportFromVaultDialog({
                   setStep("select");
                 }}
                 disabled={importing}
-              >
-                Back
-              </Button>
+              >{__uiText("Back")}{" "}</Button>
             ))}
           {showContinue && (
             <Button type="button" onClick={handleContinue}>
-              {totalSelected > 0 ? `Continue with ${totalSelected}` : "Continue"}
+              {totalSelected > 0 ? `Continue with ${totalSelected}` : __uiText("Continue")}
             </Button>
           )}
           {step === "review" && draftList.length > 0 && (
@@ -747,14 +742,12 @@ export function ImportFromVaultDialog({
               {importing
                 ? "Importing…"
                 : retrying
-                  ? "Try again"
+                  ? __uiText("Try again")
                   : `Import ${draftList.length} ${secretNoun(draftList.length)}`}
             </Button>
           )}
           {step === "result" && (
-            <Button type="button" onClick={() => handleClose(true)}>
-              Done
-            </Button>
+            <Button type="button" onClick={() => handleClose(true)}>{__uiText("Done")}{" "}</Button>
           )}
         </footer>
       </DialogContent>
@@ -905,7 +898,7 @@ function SelectStep(props: SelectStepProps) {
             className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
-            {showOnlySelected ? "Show all" : "Show selected"}
+            {showOnlySelected ? __uiText("Show all") : "Show selected"}
           </button>
         </p>
       )}
@@ -929,7 +922,7 @@ function SelectStep(props: SelectStepProps) {
             <Checkbox
               checked={headerCheckboxState}
               onCheckedChange={() => toggleAllLoaded()}
-              aria-label={hasNextPage ? "Select all loaded so far" : "Select all"}
+              aria-label={hasNextPage ? "Select all loaded so far" : __uiText("Select all")}
               disabled={selectableInLoaded.length === 0}
               data-testid="vault-select-all"
             />
@@ -998,7 +991,7 @@ function SelectStep(props: SelectStepProps) {
                 data-testid="vault-load-more"
               >
                 {pageLoading && <Loader2 className="animate-spin" aria-hidden />}
-                {pageLoading ? "Loading…" : `Load ${PAGE_SIZE} more`}
+                {pageLoading ? __uiText("Loading…") : `Load ${PAGE_SIZE} more`}
               </Button>
             </div>
           )}
@@ -1025,10 +1018,10 @@ function PreviewError({
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
           {isPermission
-            ? "AWS denied access. Paperclip's role can't list the secrets in this vault."
+            ? __uiText("AWS denied access. Paperclip's role can't list the secrets in this vault.")
             : isThrottling
-              ? "AWS is limiting requests right now. Wait a moment, then try again."
-              : "Paperclip couldn't load the secrets in this vault."}{" "}
+              ? __uiText("AWS is limiting requests right now. Wait a moment, then try again.")
+              : __uiText("Paperclip couldn't load the secrets in this vault.")}{" "}
           {isPermission && onManageVaults && (
             <button type="button" className="underline underline-offset-4" onClick={onManageVaults}>
               Fix it in Vaults
@@ -1054,9 +1047,7 @@ function PreviewError({
           readableErrorMessage(error)
         )}
       </p>
-      <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>
-        Try again
-      </Button>
+      <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>{__uiText("Try again")}{" "}</Button>
     </div>
   );
 }
@@ -1190,9 +1181,7 @@ function ReviewStep({
                   </div>
                   {showDetails && (
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Key
-                        <Input
+                      <label className="flex flex-col gap-1 text-xs text-muted-foreground">{__uiText("Key")}{" "}<Input
                           value={draft.key}
                           onChange={(e) => updateDraft(ref, { key: e.target.value })}
                           onBlur={(e) =>

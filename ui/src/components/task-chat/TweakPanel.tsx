@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useCopyAction } from "@/lib/use-copy-action";
@@ -146,7 +147,7 @@ export function TweakPanel() {
           </button>
           <button
             type="button"
-            title={minimized ? "Expand" : "Minimize"}
+            title={minimized ? __uiText("Expand") : "Minimize"}
             onClick={() => setMinimized((m) => !m)}
             className="rounded p-0.5 hover:bg-accent"
           >
@@ -229,9 +230,9 @@ export function TweakPanel() {
               {/* Focusing the box copies it silently; say so, or the click looks inert. */}
               <p className="mt-1 text-(length:--text-nano) text-muted-foreground" aria-live="polite">
                 {exportCopy.copied
-                  ? "Copied to clipboard"
+                  ? __uiText("Copied to clipboard")
                   : exportCopy.failed
-                    ? "Copy failed — select the text and copy it manually"
+                    ? __uiText("Copy failed — select the text and copy it manually")
                     : "Click the box to copy"}
               </p>
             </>

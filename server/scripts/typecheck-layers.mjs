@@ -245,7 +245,7 @@ export function layerConfig(layer, { emptyLayers = new Set() } = {}) {
         };
   return {
     extends: fromOutput("tsconfig.json"),
-    compilerOptions: { ...output, rootDir: fromOutput("src") },
+    compilerOptions: { ...output, paths: { "@paperclipai/shared/telemetry": [fromOutput("../packages/shared/dist/telemetry/index.d.ts")] }, rootDir: fromOutput("src") },
     files: layer.files.map(fromOutput),
     include: [],
     references,

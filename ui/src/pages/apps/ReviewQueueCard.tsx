@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Check, Loader2, MoreHorizontal, ShieldQuestion, X } from "lucide-react";
@@ -253,7 +254,7 @@ function ReviewRow({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className={`w-72 ${ANALYTICS_MASK_CLASS}`}>
                   <DropdownMenuItem className="flex flex-col items-start gap-0.5 py-2" onSelect={() => alwaysAllow.mutate()}>
-                    <span className="text-sm text-foreground">Always allow</span>
+                    <span className="text-sm text-foreground">{__uiText("Always allow")}</span>
                     <span className="text-xs text-muted-foreground">This agent can run this action on this connection without asking again.</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -276,7 +277,7 @@ function ReviewRow({
             />
           ) : null}
           {preview ? <div className="text-sm"><MarkdownBody>{preview}</MarkdownBody></div> : null}
-          {agent ? <NeedsYouPanelNote>Requested by {agent.name}.</NeedsYouPanelNote> : null}
+          {agent ? <NeedsYouPanelNote>{__uiText("Requested by")}{" "}{agent.name}.</NeedsYouPanelNote> : null}
         </NeedsYouPanel>
         <DecisionCardFooter
           leading={item.request.issueId ? (
@@ -287,13 +288,9 @@ function ReviewRow({
           ) : undefined}
         >
           <Button type="button" variant="ghost" onClick={() => decline.mutate()} disabled={busy}>
-            {resolving === "decline" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Decline
-          </Button>
+            {resolving === "decline" ? <Loader2 className="animate-spin" aria-hidden /> : null}{__uiText("Decline")}{" "}</Button>
           <Button type="button" onClick={() => allowOnce.mutate()} disabled={busy}>
-            {resolving === "allow" || resolving === "always" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Allow once
-          </Button>
+            {resolving === "allow" || resolving === "always" ? <Loader2 className="animate-spin" aria-hidden /> : null}{__uiText("Allow once")}{" "}</Button>
         </DecisionCardFooter>
       </article>
     );
@@ -324,17 +321,11 @@ function ReviewRow({
       {item.requestedByAgentId && item.connectionId && !item.request.approvalId ? <p className="mt-2 text-xs text-muted-foreground">Always allow lets this agent use this action with different arguments on this connection, within the current project when present.</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => allowOnce.mutate()} disabled={busy}>
-          {resolving === "allow" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Check className="mr-1.5 h-3.5 w-3.5" />}
-          Allow once
-        </Button>
+          {resolving === "allow" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Check className="mr-1.5 h-3.5 w-3.5" />}{__uiText("Allow once")}{" "}</Button>
         {item.requestedByAgentId && item.connectionId && !item.request.approvalId ? <Button size="sm" variant="outline" onClick={() => alwaysAllow.mutate()} disabled={busy}>
-          {resolving === "always" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-          Always allow
-        </Button> : null}
+          {resolving === "always" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}{__uiText("Always allow")}{" "}</Button> : null}
         <Button size="sm" variant="ghost" onClick={() => decline.mutate()} disabled={busy}>
-          {resolving === "decline" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <X className="mr-1.5 h-3.5 w-3.5" />}
-          Decline
-        </Button>
+          {resolving === "decline" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <X className="mr-1.5 h-3.5 w-3.5" />}{__uiText("Decline")}{" "}</Button>
       </div>
     </div>
   );
@@ -347,7 +338,7 @@ const RISK_LABELS: Record<NonNullable<ToolActionRequestListItem["riskLevel"]>, {
   critical: { label: "Critical risk", danger: true },
   read: { label: "Reads data", danger: false },
   write: { label: "Changes data", danger: false },
-  destructive: { label: "Destructive", danger: true },
+  destructive: { label: __uiText("Destructive"), danger: true },
 };
 
 export function indexAgentsById<T extends { id: string }>(agents: readonly T[]): Map<string, T> {
@@ -366,7 +357,7 @@ function failToast(
   error: unknown,
 ) {
   pushToast({
-    title: "Couldn’t save that",
+    title: __uiText("Couldn’t save that"),
     body: describeError(error).body,
     tone: "error",
   });

@@ -1,5 +1,9 @@
+import { agentChatPinKey, useAgentChatPins } from "./AgentChatPin";
+import { RailToggle } from "./CollapsibleRail";
+import { DiscussionConversations } from "./DiscussionConversations";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronsUpDown, PanelLeftOpen, Plus, Search, Users, X } from "lucide-react";
+import { ChevronsUpDown, ChevronsRight, Plus, Search, Users, X, Pin, PinOff } from "lucide-react";
 import { SortablePinnedList, SortablePinnedRow } from "./PinnedNavigationList";
 import { Badge } from "./ui/badge";
 import type { Agent } from "@paperclipai/shared";
@@ -43,6 +47,7 @@ const contactRowClassName = "agent-pin-row agent-contact-pin-row group/agent-pin
 
 /** Searchable navigation for one conversation per agent. */
 export function AgentConversationSidebar({ agents, compact = false, mobileSwitcher = false, existingChatAgentIds, availableAgents = agents, activeId, activeAgent: providedActiveAgent, previews = {}, unreadAgentIds = [], unreadMessageCounts, loading = false, error, onRetry, initialSearch = "", onSelect, onBrowse, onAddChat, historyLoading, historyError, onRetryHistory, onCreateAgent, renderAgentAction, pinnedAgentIds = NO_PINNED_AGENTS, onReorderPins }: AgentConversationSidebarProps) {
+  const contextPins = useAgentChatPins();
   const navigate = useNavigate();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState(initialSearch);
@@ -65,7 +70,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
   }, [activeId, mobileSwitcher, unreadMessageCounts]);
   const pickerTrigger = compact ? (
     <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Browse chats" title="Browse chats">
-      <PanelLeftOpen className="size-4" aria-hidden />
+      <ChevronsRight className="size-4" aria-hidden />
     </Button>
   ) : mobileSwitcher ? (
     <Button
@@ -81,7 +86,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         ) : (
           <Users className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         )}
-        <span className="truncate">{activeAgent ? activeAgent.name : "Choose an agent"}</span>
+        <span className="truncate">{activeAgent ? activeAgent.name : __uiText("Choose an agent")}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
         {otherUnreadCount > 0 ? (
@@ -112,12 +117,13 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
     return (
       <div className="flex flex-col gap-1.5 border-b border-border bg-background px-3 py-1.5">
         {picker}
+        <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">讨论组会话</summary><DiscussionConversations /></details>
         {historyError ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
-            <p className="text-xs text-muted-foreground">Some chat history couldn’t load.</p>
+            <p className="text-xs text-muted-foreground">部分聊天记录未能加载。</p>
             {onRetryHistory ? (
               <Button variant="outline" size="sm" onClick={onRetryHistory}>
-                Retry chat history
+                重试加载记录
               </Button>
             ) : null}
           </div>
@@ -138,25 +144,28 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
     setSearch("");
     searchRef.current?.focus();
   }
-  return <aside aria-labelledby={headingId} className="flex h-full min-h-0 flex-col border-r border-border bg-background">
-    <h2 id={headingId} className="sr-only">Chat contacts</h2>
+  return <aside aria-labelledby={headingId} className="conversation-list flex h-full min-h-0 flex-col border-r border-border bg-background">
+    <h2 id={headingId} className="sr-only">消息会话</h2>
     <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-5">
       <div className="relative min-w-0 flex-1">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input ref={searchRef} aria-label="Search chats" placeholder="Search chats" value={search} onChange={event => setSearch(event.target.value)}
+        <Input ref={searchRef} aria-label="搜索会话" placeholder="搜索私聊与讨论组" value={search} onChange={event => setSearch(event.target.value)}
           onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setSearch(""); } }}
           className="h-9 pl-8 pr-8 text-xs md:text-xs" />
-        {search && <Button variant="ghost" size="icon-xs" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
+        {search && <Button variant="ghost" size="icon-xs" aria-label={__uiText("Clear search")} className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
       </div>
+      <span className="conversation-rail-toggle"><RailToggle /></span>
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 scrollbar-auto-hide">
+      <DiscussionConversations search={search} />
+      <div className="flex items-center justify-between px-2 py-1"><span className="text-xs font-medium text-muted-foreground">私聊</span><Button variant="ghost" size="icon-xs" aria-label="发起私聊" onClick={() => setPickerOpen(true)}><Plus className="size-4" /></Button></div>
       <span role="status" className="sr-only">{loading ? "Loading agents" : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
-      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">Loading chat history…</p>}
+      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">正在加载聊天记录…</p>}
       {historyError && <div role="alert" className="flex flex-col items-start gap-2 px-2 py-3">
         <p className="text-xs text-muted-foreground">Some chat history couldn’t load.</p>
         <Button variant="outline" size="sm" onClick={onRetryHistory}>Retry chat history</Button>
       </div>}
-      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">Couldn’t load your chats.</p><Button variant="outline" size="sm" onClick={onRetry}>Try again</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
+      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">会话加载失败。</p><Button variant="outline" size="sm" onClick={onRetry}>{__uiText("Try again")}</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
         {[0, 1, 2, 3].map(index => <div key={index} className="flex items-center gap-3 rounded-md px-2 py-3 motion-safe:animate-pulse">
           <div className="size-8 shrink-0 rounded-lg bg-muted" />
           <div className="flex flex-1 flex-col gap-2"><div className="h-3 w-2/3 rounded-sm bg-muted" /><div className="h-2 w-full rounded-sm bg-muted" /></div>
@@ -168,6 +177,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
           const hasUnread = unreadCount > 0 || unreadIds.has(agent.id);
           const canReorder = pinnedIds.has(agent.id) && !!onReorderPins;
           const content = <><Link to={`/chats/${encodeURIComponent(agent.status === "terminated" ? agent.id : agentRouteRef(agent))}`}
+          contextActions={[{ label: contextPins.keys.has(agentChatPinKey(agent.companyId, agent.id)) ? "取消置顶" : "置顶", icon: contextPins.keys.has(agentChatPinKey(agent.companyId, agent.id)) ? PinOff : Pin, disabled: !contextPins.canPin, onSelect: () => contextPins.toggle(agentChatPinKey(agent.companyId, agent.id)) }]}
           aria-current={activeId === agent.id ? "page" : undefined}
           title={`${agent.name}${agent.title ? ` · ${agent.title}` : ""}`}
           onClick={event => { if (onSelect) { event.preventDefault(); onSelect(agent); } }}
@@ -175,7 +185,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
           <AgentAvatar agent={agent} size={40} />
           <span className="agent-pin-text flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-medium">{agent.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
+            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? __uiText("Terminated") : agent.title ?? agent.role}</span>
           </span>
           {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
             : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className="size-2 shrink-0 rounded-full bg-primary" />}
@@ -186,20 +196,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         })}
         </SortablePinnedList>
       </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
-        <p className="text-sm font-medium">{agents.length ? "No agents found" : "No chats yet"}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? "Try another name or role." : "Choose an agent to start a conversation."}</p>
-        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>Choose an agent</Button>}
-        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>Clear search</Button>}
+        <p className="text-sm font-medium">{agents.length ? "没有匹配的私聊" : "暂无私聊"}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? "试试其他名称或岗位。" : "选择一个 Agent 开始对话。"}</p>
+        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>{__uiText("Choose an agent")}</Button>}
+        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>{__uiText("Clear search")}</Button>}
       </div>}
       {onCreateAgent && !loading && !error && <button type="button" onClick={onCreateAgent}
         className="flex min-w-0 items-center gap-3 rounded-md px-2.5 py-3 text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center"><span className="agent-contact-create flex size-8 items-center justify-center bg-muted"><Plus className="size-5 text-foreground" /></span></span>
-        <span className="text-sm font-medium">Create a new agent</span>
+        <span className="text-sm font-medium">创建 Agent</span>
       </button>}
     </div>
     {onBrowse && <div className="shrink-0 px-3 py-4">
       <Button variant="ghost" size="sm" className="w-full justify-start gap-2 px-2 text-muted-foreground" onClick={onBrowse}>
-        <Users className="size-4" />Browse all agents
+        <Users className="size-4" />浏览全部 Agent
       </Button>
     </div>}
     {picker}

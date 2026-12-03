@@ -1,3 +1,4 @@
+import { uiText } from "@/i18n/ui-text";
 // @vitest-environment jsdom
 import { act, useEffect, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -115,7 +116,7 @@ describe("BreadcrumbBar mobile behavior", () => {
       );
     });
 
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>(`button[aria-label="${uiText('Show properties')}"]`);
     expect(toggle).not.toBeNull();
     act(() => {
       toggle!.click();

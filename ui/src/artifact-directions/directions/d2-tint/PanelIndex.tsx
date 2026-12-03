@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabKind } from "../../kit";
@@ -63,13 +64,11 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
   const behind = kinds.length - shown.length;
   return (
     <div role="group" aria-label="Filter artifacts" data-index className="flex flex-wrap items-center gap-1">
-      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>
-        All <Count value={artifacts.length} />
+      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>{__uiText("All")}{" "}<Count value={artifacts.length} />
       </Chip>
       {review > 0 ? (
         <Chip pressed={filter === "review"} onPress={() => toggle("review")} name={`Review ${review} waiting`}>
-          <StateDot review="needs_review" />
-          Review <Count value={review} />
+          <StateDot review="needs_review" />{__uiText("Review")}{" "}<Count value={review} />
         </Chip>
       ) : null}
       {shown.map(({ kind, count }) => {

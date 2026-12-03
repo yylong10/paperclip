@@ -1,3 +1,4 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { attentionReceiptText, type AttentionItem, type AttentionFeedView, type AttentionPersonalView, type DecisionHistoryItem, type DecisionHistoryOutcomeFilter, type DecisionHistoryScope } from "@paperclipai/shared";
 import { queryKeys } from "./queryKeys";
 import { isInlineResolvable } from "./attention";
@@ -77,14 +78,14 @@ export function pendingDecisionTaskIds(items: AttentionItem[]) {
  * it is not an outcome here.
  */
 export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHistoryOutcomeFilter; label: string }> = [
-  { value: "accepted", label: "Approved" },
+  { value: "accepted", label: __uiText("Approved") },
   { value: "answered", label: "Answered" },
-  { value: "rejected", label: "Changes requested" },
+  { value: "rejected", label: __uiText("Changes requested") },
   { value: "decided", label: "Decided" },
   { value: "withdrawn", label: "Withdrawn" },
-  { value: "expired", label: "Expired" },
+  { value: "expired", label: __uiText("Expired") },
   { value: "issue_closed", label: "Closed with task" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "cancelled", label: __uiText("Cancelled") },
 ];
 
 /**

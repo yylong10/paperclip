@@ -1,3 +1,6 @@
+import { applyCompanyPrefix } from "@/lib/company-routes";
+import { AppContextMenu } from "@/components/AppContextMenu";
+import { uiText as __uiText } from "@/i18n/ui-text";
 import { AdapterMark } from "@/components/AdapterMark";
 import { models as claudeModels } from "@paperclipai/adapter-claude-local";
 import { models as codexModels } from "@paperclipai/adapter-codex-local";
@@ -9,7 +12,7 @@ import { useResourceMemberships, useResourceMembershipMutation } from "@/hooks/u
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useMemo, useCallback, useId, useImperativeHandle, type Ref } from "react";
-import { Link, useNavigate, useLocation } from "@/lib/router";
+import { Link, useNavigate, useLocation, useActiveCompanyPrefix } from "@/lib/router";
 import { useQuery } from "@tanstack/react-query";
 import { heartbeatsApi } from "../api/heartbeats";
 import { issuesApi } from "../api/issues";
@@ -136,6 +139,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
+  const contextCompanyPrefix = useActiveCompanyPrefix();
   const location = useLocation();
   const simulateTasks = import.meta.env.DEV && new URLSearchParams(location.search).get("orgTasks") === "demo";
   // Import is floored server-side on cloud-managed instances (403 cloud_managed), so the
@@ -236,7 +240,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
     observer?.observe(container); window.addEventListener("resize", measure);
     return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
   }, [orgTree]);
-  const arrangement = useMemo(() => layoutOrganization(orgTree ?? [], { width: viewport.width, height: Math.max(0, viewport.height - topInset) }, geometry), [orgTree, viewport, geometry, topInset]);
+  const arrangement = useMemo(() => layoutOrganization((orgTree ?? []).map(function classify(node): OrgNode { const agent = agents?.find(a => a.id === node.id); const title = agent?.title?.trim() ?? ""; return { ...node, departmentHead: /^(主策划|主策|美术总监|主美|首席架构师|首架|音频总监|测试经理|运营总监)$/.test(title) || /^(ceo|cto|cmo)$/.test(node.role), reports: node.reports.map(classify) }; }), { width: viewport.width, height: Math.max(0, viewport.height - topInset) }, geometry), [orgTree, agents, viewport, geometry, topInset]);
   const layout = arrangement.roots;
   const allNodes = useMemo(() => flattenLayout(layout), [layout]);
   const nodesById = useMemo(() => new Map(allNodes.map(node => [node.id, node])), [allNodes]);
@@ -458,7 +462,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   useImperativeHandle(actionsRef, () => cameraActions, [cameraActions]);
   const controls = (
     <OrgChartControls {...cameraActions}>
-      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />Tasks</Button>}
+      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />{__uiText("Tasks")}</Button>}
     </OrgChartControls>
   );
   const taskWidth = Math.min(geometry.taskLabelWidth, Math.max(0, viewport.width - geometry.padding * 2));
@@ -596,8 +600,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
             const openAgent = () => navigate(agent ? agentUrl(agent) : `/agents/${node.id}`);
 
             return (
-              <Card
-                key={node.id}
+              <AppContextMenu key={node.id} href={applyCompanyPrefix(agent ? agentUrl(agent) : `/agents/${node.id}`, contextCompanyPrefix)} onNavigate={navigate}><Card
                 data-org-card
                 data-leader={node.leader}
                 data-tier={node.tier}
@@ -668,7 +671,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
                     )}
                   </div>
                 )}
-              </Card>
+              </Card></AppContextMenu>
             );
           })}
         </div>

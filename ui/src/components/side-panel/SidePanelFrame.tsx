@@ -1,5 +1,6 @@
+import { uiText as __uiText } from "@/i18n/ui-text";
 import type { CSSProperties, ReactNode } from "react";
-import { Maximize2, Minimize2, PanelRightClose, PanelRightOpen, X } from "lucide-react";
+import { Maximize2, Minimize2, ChevronsRight, ChevronsLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ export function SidePanelFrame({
   open = true,
   maximized = false,
   resizing = false,
-  label = "Side panel",
+  label = __uiText("Side panel"),
   headerSize = "default",
   className,
   bodyClassName,
@@ -127,7 +128,7 @@ export function SidePanelToggleButton({
             className,
           )}
         >
-          {open ? <PanelRightClose aria-hidden /> : <PanelRightOpen aria-hidden />}
+          {open ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">
@@ -156,8 +157,8 @@ export function SidePanelWindowControls({
         size="icon-sm"
         className="h-(--side-panel-tab-height) w-(--side-panel-tab-height) text-muted-foreground hover:text-foreground focus-visible:text-foreground"
         onClick={() => onMaximizedChange(!maximized)}
-        aria-label={maximized ? "Restore side panel" : "Maximize side panel"}
-        title={maximized ? "Restore side panel" : "Maximize side panel"}
+        aria-label={maximized ? __uiText("Restore side panel") : __uiText("Maximize side panel")}
+        title={maximized ? __uiText("Restore side panel") : __uiText("Maximize side panel")}
       >
         {maximized ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
       </Button>
